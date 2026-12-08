@@ -53,6 +53,7 @@ describe("admin service", () => {
       password: "client-pass-123",
     });
     if (!created.ok || !created.user) throw new Error("setup failed");
+    const clientId = created.user.id;
     expect(created.user.role).toBe("client");
 
     // The credential password actually signs in.
@@ -60,7 +61,7 @@ describe("admin service", () => {
 
     // The client lands on the default Free package and can create an event.
     const event = await createEvent({
-      ownerId: created.user.id,
+      ownerId: clientId,
       templateKey: "wedding-classic",
       title: "First event",
       locale: "en",
@@ -70,7 +71,7 @@ describe("admin service", () => {
     // The creation was audited.
     const audit = await listAuditLog(10);
     expect(
-      audit.some((r) => r.action === "client.create" && r.target === created.user.id),
+      audit.some((r) => r.action === "client.create" && r.target === clientId),
     ).toBe(true);
   });
 
