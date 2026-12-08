@@ -70,3 +70,12 @@ jobs:
         env:
           # The rate-limit middleware peppers keys with AUTH_SECRET.
           AUTH_SECRET: smoke-e2e-secret
+
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: E2E (Playwright)
+        run: pnpm test:e2e
+        env:
+          AUTH_SECRET: e2e-secret-e2e-secret-e2e-secret
+          APP_URL: http://localhost:3100
