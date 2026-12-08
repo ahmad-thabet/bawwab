@@ -58,6 +58,7 @@ off, because guest links are public) — is in
 ## Docs
 
 - [Deployment guide](docs/deploy.md)
+- [Email (optional, off by default)](docs/email.md)
 - [Templates: how they work, how to add one](docs/templates.md)
 - [i18n and RTL](docs/i18n.md)
 - [Architecture](docs/architecture.md)

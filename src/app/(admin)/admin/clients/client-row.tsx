@@ -75,7 +75,14 @@ export function ClientRow({
               );
               if (!password) return;
               const result = await resetPasswordAction(client.id, password);
-              setMessage(result.error ?? "Password reset.");
+              setMessage(
+                result.error ??
+                  (result.emailed
+                    ? "Password reset and emailed to the client."
+                    : result.emailFailed
+                      ? "Password reset, but the email failed to send."
+                      : "Password reset."),
+              );
             }}
           >
             Reset password

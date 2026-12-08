@@ -91,6 +91,17 @@ export async function resetClientPassword(
   return { ok: true };
 }
 
+/** Returns a user's login email, or null when the user does not exist. */
+export async function getUserEmail(userId: string): Promise<string | null> {
+  const db = getDb();
+  const rows = await db
+    .select({ email: schema.user.email })
+    .from(schema.user)
+    .where(eq(schema.user.id, userId))
+    .limit(1);
+  return rows[0]?.email ?? null;
+}
+
 export async function setClientDisabled(
   adminId: string,
   userId: string,
