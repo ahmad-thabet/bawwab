@@ -1,0 +1,197 @@
+import { randomUUID } from "node:crypto";
+
+import { count, desc, eq, sql } from "drizzle-orm";
+
+import { getDb, schema } from "../db";
+import { hashPassword } from "../password";
+
+export type ClientRow = typeof schema.user.$inferSelect;
+
+export type AdminResult =
+  | { ok: true; user?: ClientRow }
+  | { ok: false; error: "not_found" | "email_taken" };
+
+/** Every admin action writes an audit row (plan section 4). */
+export async function logAudit(
+  adminId: string,
+  action: string,
+  target: string,
+  detail?: string,
+): Promise<void> {
+  await getDb().insert(schema.auditLog).values({
+    id: randomUUID(),
+    adminId,
+    action,
+    target,
+    detail,
+  });
+}
+
+// --- Clients ---
+
+/** Admin-created clients only (plan section 2: no self-signup in MVP). */
+export async function createClient(
+  adminId: string,
+  input: { name: string; email: string; password: string; locale?: string },
+): Promise<AdminResult> {
+  const db = getDb();
+  const existing = await db
+    .select({ id: schema.user.id })
+    .from(schema.user)
+    .where(eq(schema.user.email, input.email))
+    .limit(1);
+  if (existing.length > 0) return { ok: false, error: "email_taken" };
+  const userId = randomUUID();
+  const passwordHash = await hashPassword(input.password);
+  await db.transaction(async (tx) => {
+    await tx.insert(schema.user).values({
+      id: userId,
+      name: input.name,
+      email: input.email,
+      role: "client",
+      locale: input.locale ?? "en",
+    });
+    await tx.insert(schema.account).values({
+      id: randomUUID(),
+      accountId: userId,
+      providerId: "credential",
+      userId,
+      password: passwordHash,
+    });
+  });
+  await logAudit(adminId, "client.create", userId, input.email);
+  const rows = await db
+    .select()
+    .from(schema.user)
+    .where(eq(schema.user.id, userId));
+  return { ok: true, user: rows[0] };
+}
+
+export async function listClients(): Promise<ClientRow[]> {
+  return getDb()
+    .select()
+    .from(schema.user)
+    .orderBy(desc(schema.user.createdAt));
+}
+
+/** Manual password reset (plan section 2: email optional in MVP). */
+export async function resetClientPassword(
+  adminId: string,
+  userId: string,
+  newPassword: string,
+): Promise<AdminResult> {
+  const db = getDb();
+  const rows = await db
+    .update(schema.account)
+    .set({ password: await hashPassword(newPassword) })
+    .where(eq(schema.account.userId, userId))
+    .returning({ id: schema.account.id });
+  if (rows.length === 0) return { ok: false, error: "not_found" };
+  await logAudit(adminId, "client.reset_password", userId);
+  return { ok: true };
+}
+
+export async function setClientDisabled(
+  adminId: string,
+  userId: string,
+  disabled: boolean,
+): Promise<AdminResult> {
+  const db = getDb();
+  const rows = await db
+    .update(schema.user)
+    .set({ disabled, updatedAt: new Date() })
+    .where(eq(schema.user.id, userId))
+    .returning({ id: schema.user.id });
+  if (rows.length === 0) return { ok: false, error: "not_found" };
+  await logAudit(adminId, disabled ? "client.disable" : "client.enable", userId);
+  return { ok: true };
+}
+
+// --- Site settings ---
+
+export async function getSetting(key: string): Promise<string | null> {
+  const rows = await getDb()
+    .select()
+    .from(schema.siteSetting)
+    .where(eq(schema.siteSetting.key, key))
+    .limit(1);
+  return rows[0]?.value ?? null;
+}
+
+export async function setSetting(
+  adminId: string,
+  key: string,
+  value: string,
+): Promise<void> {
+  await getDb()
+    .insert(schema.siteSetting)
+    .values({ key, value })
+    .onConflictDoUpdate({ target: schema.siteSetting.key, set: { value } });
+  await logAudit(adminId, "setting.update", key);
+}
+
+// --- Template enable/disable ---
+
+export async function isTemplateEnabled(key: string): Promise<boolean> {
+  const rows = await getDb()
+    .select()
+    .from(schema.templateSetting)
+    .where(eq(schema.templateSetting.key, key))
+    .limit(1);
+  return rows[0]?.enabled ?? true; // default: enabled
+}
+
+export async function setTemplateEnabled(
+  adminId: string,
+  key: string,
+  enabled: boolean,
+): Promise<void> {
+  await getDb()
+    .insert(schema.templateSetting)
+    .values({ key, enabled })
+    .onConflictDoUpdate({
+      target: schema.templateSetting.key,
+      set: { enabled },
+    });
+  await logAudit(adminId, enabled ? "template.enable" : "template.disable", key);
+}
+
+export async function listTemplateSettings(): Promise<
+  Record<string, boolean>
+> {
+  const rows = await getDb().select().from(schema.templateSetting);
+  return Object.fromEntries(rows.map((r) => [r.key, r.enabled]));
+}
+
+// --- Usage overview ---
+
+export async function usageOverview(): Promise<{
+  clients: number;
+  events: number;
+  guests: number;
+  opens: number;
+}> {
+  const db = getDb();
+  const clients = (
+    await db
+      .select({ n: count() })
+      .from(schema.user)
+      .where(eq(schema.user.role, "client"))
+  )[0].n;
+  const events = (await db.select({ n: count() }).from(schema.event))[0].n;
+  const guests = (await db.select({ n: count() }).from(schema.guest))[0].n;
+  const opens = (
+    await db
+      .select({ n: sql<number>`coalesce(sum(${schema.guest.openCount}), 0)` })
+      .from(schema.guest)
+  )[0].n;
+  return { clients, events, guests, opens };
+}
+
+export async function listAuditLog(limit = 50) {
+  return getDb()
+    .select()
+    .from(schema.auditLog)
+    .orderBy(desc(schema.auditLog.createdAt))
+    .limit(limit);
+}

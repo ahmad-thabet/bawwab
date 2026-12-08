@@ -183,3 +183,25 @@ export const subscription = pgTable("subscription", {
     .notNull()
     .defaultNow(),
 }, (table) => [index("subscription_user_id_idx").on(table.userId)]);
+
+// --- Admin area (plan M9, section 4) ---
+
+/** Per-template enable/disable, managed by the operator. */
+export const templateSetting = pgTable("template_setting", {
+  key: text("key").primaryKey(), // template registry key
+  enabled: boolean("enabled").notNull().default(true),
+});
+
+/** Audit trail of admin actions (plan section 4). */
+export const auditLog = pgTable("audit_log", {
+  id: text("id").primaryKey(),
+  adminId: text("admin_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  action: text("action").notNull(), // e.g. client.create, package.assign
+  target: text("target").notNull(), // e.g. user id, package id, setting key
+  detail: text("detail"), // small JSON or free text, never secrets
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+}, (table) => [index("audit_log_created_at_idx").on(table.createdAt)]);

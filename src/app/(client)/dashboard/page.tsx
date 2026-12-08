@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { requireUser } from "@/server/guards";
+import { listTemplateSettings } from "@/server/services/admin";
 import { listEvents } from "@/server/services/events";
 import { getUsage } from "@/server/services/packages";
 import { listTemplates, templateName } from "@/templates";
@@ -29,7 +30,10 @@ export default async function DashboardPage({
   const user = await requireUser();
   const { error } = await searchParams;
   const events = await listEvents(user.id);
-  const templates = listTemplates();
+  const templateSettings = await listTemplateSettings();
+  const templates = listTemplates().filter(
+    (t) => templateSettings[t.manifest.key] ?? true,
+  );
   const usage = await getUsage(user.id);
   return (
     <main className="mx-auto max-w-3xl p-6">
