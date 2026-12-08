@@ -80,6 +80,16 @@ export function PackageForm() {
         <input type="checkbox" name="rsvp" defaultChecked />
         RSVP
       </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="uploads" />
+        Image uploads
+      </label>
+      <div>
+        <label htmlFor="maxUploadMb" className="text-sm font-medium">
+          Upload storage in MB (empty = unlimited)
+        </label>
+        <input id="maxUploadMb" name="maxUploadMb" type="number" min={1} className={inputClass} />
+      </div>
       <button
         type="submit"
         disabled={pending}

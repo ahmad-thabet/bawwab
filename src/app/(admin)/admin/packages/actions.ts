@@ -28,6 +28,9 @@ function readForm(formData: FormData) {
     personalLinks: formData.get("personalLinks") === "on",
     csvImport: formData.get("csvImport") === "on",
     rsvp: formData.get("rsvp") === "on",
+    uploads: formData.get("uploads") === "on",
+    // Entered in MB, stored in bytes.
+    maxUploadBytes: Math.round(Number(formData.get("maxUploadMb")) * 1024 * 1024) || null,
   };
 }
 
