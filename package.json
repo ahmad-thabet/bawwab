@@ -15,7 +15,8 @@
     "test:integration": "vitest run -c vitest.integration.config.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "create-admin": "tsx scripts/create-admin.ts"
+    "create-admin": "tsx scripts/create-admin.ts",
+    "db:seed": "tsx scripts/seed-demo.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.30",

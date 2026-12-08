@@ -1,20 +1,87 @@
 # Bawwab
 
 Bawwab (بوّاب, "the doorman") is an open-source, self-hostable digital
-invitation system: clients build invitations (weddings, birthdays,
+invitation system. Clients build invitations (weddings, birthdays,
 graduations, events) from templates and share them as a public link or
-per-guest personal links.
+per-guest personal links. Deploy it once and sell it to customers as a
+service through packages with limits.
 
-**Status: under construction.** The build plan lives in
-[docs/plan.md](docs/plan.md); docs and a full README land in milestone M10.
+## Features
+
+- **Templates with live preview** — code-based templates with validated,
+  localized content fields.
+- **Public and personal links** — a generic link per event
+  (`/i/{slug}`) plus a personal link per guest (`/g/{code}`) with a
+  personal greeting. Revoke or regenerate any link.
+- **Open tracking** — see who opened their invitation. Preview bots
+  (WhatsApp, Telegram, Facebook, Slack, ...) never count, and nothing is
+  tracked beyond open counters: no cookies, no IP addresses, no
+  fingerprinting.
+- **English and Arabic** with full RTL, one codebase via logical CSS.
+- **Packages and limits** — sell tiers with event/guest limits, template
+  allow-lists and feature flags, all enforced server-side. Expired
+  subscriptions keep links working (grace) but block new content.
+- **Admin area** — onboard clients, reset passwords, manage packages and
+  templates, site settings, usage overview, and an audit log.
+- **Privacy by design** — guest names never appear in URLs or metadata;
+  public pages are `noindex` with no third-party scripts or fonts.
+
+## Quickstart (local)
+
+You need Node, pnpm and any Postgres database.
+
+```bash
+pnpm install
+cp .env.example .env   # set DATABASE_URL, AUTH_SECRET, SETUP_TOKEN
+pnpm db:migrate
+pnpm dev
+```
+
+Then:
+
+```bash
+pnpm db:seed       # optional demo data (prints demo logins + a live invite link)
+```
+
+Or create your admin at `/setup` with your `SETUP_TOKEN` (the page locks
+permanently afterwards), or via `pnpm create-admin`.
+
+## Deploy to Vercel
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/ahmad-thabet/bawwab)
+
+The full guide — Neon setup, environment variables, migrations, first
+admin, and the one Vercel setting you must flip (Deployment Protection
+off, because guest links are public) — is in
+[docs/deploy.md](docs/deploy.md).
+
+## Docs
+
+- [Deployment guide](docs/deploy.md)
+- [Templates: how they work, how to add one](docs/templates.md)
+- [i18n and RTL](docs/i18n.md)
+- [Architecture](docs/architecture.md)
+- [Build plan](docs/plan.md)
 
 ## Stack
 
-Next.js (App Router) + TypeScript, Postgres (Neon in production) via Drizzle
-ORM, Tailwind CSS, Zod, Vitest, pnpm.
+Next.js (App Router) + TypeScript, Postgres (Neon in production) via
+Drizzle ORM, Better Auth with argon2id, Tailwind CSS, Zod, Vitest, pnpm.
+
+## Reseller notes
+
+MIT permits commercial hosting and resale. Operators are the data
+controller for guest data and need their own privacy policy and terms of
+service. Template fonts and images use licenses that allow
+redistribution and commercial use (OFL fonts, original or properly
+licensed images). The name "Bawwab" is not a trademark grant; forks
+should rebrand.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Good starting points are labeled
+`good first issue`.
 
 ## License
 
-MIT - commercial hosting and resale are permitted (see docs/plan.md section 7
-for operator obligations). The name "Bawwab" is not a trademark grant; forks
-should rebrand.
+[MIT](LICENSE)
