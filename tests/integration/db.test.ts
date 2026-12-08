@@ -12,8 +12,11 @@ describe("database", () => {
 
   it("has the site_setting table migrated", async () => {
     const result = await getDb().execute(
-      sql`select key from site_setting limit 1`,
+      sql`select key, value from site_setting`,
     );
-    expect(result.rows).toEqual([]);
+    // Migration 0005 seeds the default Free package pointer (plan M8).
+    expect(result.rows).toEqual([
+      { key: "default_package_id", value: "pkg_default_free" },
+    ]);
   });
 });

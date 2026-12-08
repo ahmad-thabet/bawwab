@@ -54,12 +54,13 @@ export async function createEvent(input: {
 }): Promise<EventResult> {
   const template = getTemplate(input.templateKey);
   if (!template) return { ok: false, error: "unknown_template" };
-  // Package enforcement (plan M8): template allow-list and event limit.
+  // Package enforcement (plan M8): event limit first (an expired
+  // package reports no_subscription), then the template allow-list.
+  const within = await assertWithinLimit(input.ownerId, "create_event", 1);
+  if (!within.ok) return { ok: false, error: within.error };
   if (!(await templateAllowed(input.ownerId, input.templateKey))) {
     return { ok: false, error: "template_not_allowed" };
   }
-  const within = await assertWithinLimit(input.ownerId, "create_event", 1);
-  if (!within.ok) return { ok: false, error: within.error };
   const defaults: EventContent = {};
   for (const field of template.manifest.fields) {
     if (field.default !== undefined) defaults[field.id] = field.default;
