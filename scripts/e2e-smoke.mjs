@@ -10,7 +10,7 @@ async function main() {
   const { seed } = await import("tsx/esm/api").then((m) =>
     m.tsImport("../scripts/e2e-seed.ts", import.meta.url),
   );
-  const { slug, draftSlug } = await seed();
+  const { slug, draftSlug, guestCode, revokedCode } = await seed();
 
   const expect = (cond, msg) => {
     if (!cond) {
@@ -38,6 +38,17 @@ async function main() {
 
   const bogus = await fetch(`${base}/i/no-such-slug-12345`);
   expect(bogus.status === 404, "unknown slug returns 404");
+
+  const personal = await fetch(`${base}/g/${guestCode}`);
+  expect(personal.status === 200, "personal link returns 200");
+  const personalHtml = await personal.text();
+  expect(personalHtml.includes("Frank E2E"), "personal link greets the guest");
+
+  const revoked = await fetch(`${base}/g/${revokedCode}`);
+  expect(revoked.status === 404, "revoked personal link returns 404");
+
+  const bogusGuest = await fetch(`${base}/g/AAAAAAAAAAAAAAAAAAAAAA`);
+  expect(bogusGuest.status === 404, "unknown guest code returns 404");
 
   console.log("smoke e2e passed");
 }

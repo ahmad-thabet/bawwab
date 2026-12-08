@@ -33,5 +33,16 @@ export async function seed() {
     locale: "en",
   });
   if (!draft.ok) throw new Error("draft create failed");
-  return { slug: pub.event.slug, draftSlug: draft.event.slug };
+  const { addGuest, revokeGuest } = await import("../src/server/services/guests");
+  const guest = await addGuest(pub.event.id, owner.id, { name: "Frank E2E" });
+  if (!guest.ok || !guest.guest) throw new Error("guest create failed");
+  const revoked = await addGuest(pub.event.id, owner.id, { name: "Revoked E2E" });
+  if (!revoked.ok || !revoked.guest) throw new Error("revoked guest create failed");
+  await revokeGuest(revoked.guest.id, pub.event.id, owner.id);
+  return {
+    slug: pub.event.slug,
+    draftSlug: draft.event.slug,
+    guestCode: guest.guest.code,
+    revokedCode: revoked.guest.code,
+  };
 }
