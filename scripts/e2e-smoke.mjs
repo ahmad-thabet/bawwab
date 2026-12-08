@@ -7,10 +7,10 @@ const base = process.env.SMOKE_BASE_URL ?? "http://localhost:3100";
 
 async function main() {
   // Seed through the app itself: create admin, event, publish via psql-free path.
-  const seed = await import("tsx/esm/api").then((m) =>
+  const { seed } = await import("tsx/esm/api").then((m) =>
     m.tsImport("../scripts/e2e-seed.ts", import.meta.url),
   );
-  const { slug, draftSlug } = await seed.default();
+  const { slug, draftSlug } = await seed();
 
   const expect = (cond, msg) => {
     if (!cond) {

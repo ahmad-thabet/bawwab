@@ -1,5 +1,5 @@
 /** Seeds a published EN invite and a draft invite for the smoke e2e. */
-export default async function seed() {
+export async function seed() {
   process.env.AUTH_SECRET ||= "e2e-secret-e2e-secret-e2e-secret";
   const { createAdminUser } = await import("../src/server/services/setup");
   const { createEvent, updateEvent } = await import("../src/server/services/events");
