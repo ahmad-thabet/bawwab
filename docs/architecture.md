@@ -51,12 +51,25 @@ scripts/                  # create-admin, seed, vercel-build
   addresses, no user agents — and filters preview bots.
 - **Grace on expiry.** An expired subscription keeps existing public
   links working; only new content is blocked.
+- **Rate limiting (plan v0.2.0).** Fixed-window limits backed by
+  Postgres (`rate_limit_bucket`): middleware on `/i/*` and `/g/*`
+  (Node.js runtime, 100 requests/minute per hashed IP per route
+  family, 429 + Retry-After when exceeded), Better Auth sign-in and
+  password endpoints (3 per 10 s via `customStorage`), and RSVP
+  submissions (10/minute per hashed IP + guest code). Every key is an
+  HMAC-SHA256 peppered with `AUTH_SECRET`; raw IPs are never stored or
+  logged. The window is coarse: a burst straddling two windows can
+  pass up to ~2x the limit. On serverless all instances share
+  Postgres, so the limit is global, at the cost of one DB round trip
+  per checked request. If the DB is unreachable the limiter fails
+  open so an outage never takes the site down.
 
 ## Data model (drizzle/)
 
 Auth tables (`user`, `account`, `session`, `verification`), `event`,
 `guest` (with personal-link code and open counters), `package`,
-`subscription`, `site_setting`, `template_setting`, `audit_log`.
+`subscription`, `site_setting`, `template_setting`, `audit_log`,
+`rsvp_response`, `rate_limit_bucket` (hashed rate-limit keys).
 
 ## CI
 

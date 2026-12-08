@@ -96,6 +96,17 @@ export const rateLimit = pgTable("rate_limit", {
   lastRequest: bigint("last_request", { mode: "number" }),
 });
 
+/**
+ * App-wide fixed-window rate limiting (plan v0.2.0). Keys are HMAC-SHA256
+ * hashes peppered with AUTH_SECRET; raw IPs are never stored or logged.
+ * One row per hashed key; the count resets when the window rolls over.
+ */
+export const rateLimitBucket = pgTable("rate_limit_bucket", {
+  keyHash: text("key_hash").primaryKey(),
+  count: integer("count").notNull(),
+  windowStartedAt: bigint("window_started_at", { mode: "number" }).notNull(),
+});
+
 /** An invitation built from a template by a client (plan section 9). */
 export const event = pgTable("event", {
   id: text("id").primaryKey(),

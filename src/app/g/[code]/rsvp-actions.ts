@@ -1,9 +1,17 @@
 "use server";
 
+import { headers } from "next/headers";
+
+import { clientIpFromHeaders, consumeRateLimit } from "@/server/rate-limit";
 import { submitRsvp } from "@/server/services/rsvp";
 
 export type RsvpFormState = {
-  error?: "not_available" | "rsvp_disabled" | "deadline_passed" | "invalid_input";
+  error?:
+    | "not_available"
+    | "rsvp_disabled"
+    | "deadline_passed"
+    | "invalid_input"
+    | "rate_limited";
   saved?: boolean;
 };
 
@@ -12,6 +20,10 @@ export async function submitRsvpAction(
   _prev: RsvpFormState,
   formData: FormData,
 ): Promise<RsvpFormState> {
+  const headerList = await headers();
+  const ip = clientIpFromHeaders((name) => headerList.get(name));
+  const { allowed } = await consumeRateLimit(`rsvp:${ip}:${code}`, 60, 10);
+  if (!allowed) return { error: "rate_limited" };
   const status = String(formData.get("status") ?? "");
   const partySizeRaw = String(formData.get("partySize") ?? "");
   const result = await submitRsvp(code, {

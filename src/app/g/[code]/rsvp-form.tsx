@@ -19,6 +19,7 @@ const STRINGS = {
     thanks: "Thank you! Your response was saved.",
     update: "Update response",
     deadlinePassed: "The RSVP deadline has passed.",
+    rateLimited: "Too many attempts. Please wait a minute and try again.",
     error: "Something went wrong. Please try again.",
   },
   ar: {
@@ -32,6 +33,7 @@ const STRINGS = {
     thanks: "شكرًا! تم حفظ ردّك.",
     update: "تحديث الرد",
     deadlinePassed: "انتهى موعد الرد على الدعوة.",
+    rateLimited: "محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.",
     error: "حدث خطأ ما. حاول مرة أخرى.",
   },
 } as const;
@@ -89,7 +91,11 @@ export function RsvpForm({
       )}
       {state.error && (
         <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-center text-sm text-red-800">
-          {state.error === "deadline_passed" ? t.deadlinePassed : t.error}
+          {state.error === "deadline_passed"
+            ? t.deadlinePassed
+            : state.error === "rate_limited"
+              ? t.rateLimited
+              : t.error}
         </p>
       )}
       <form action={formAction} className="mt-4 space-y-4">
