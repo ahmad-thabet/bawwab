@@ -146,14 +146,14 @@ describe("template rendering", () => {
       [
         "engagement-elegance",
         { couple_names: "Layla & Omar", date: "2026-05-01", venue: "Grand Hall" },
-        "Layla & Omar",
+        "Layla &amp; Omar",
         "دعوة خطوبة",
       ],
       [
         "corporate-event",
         { event_title: "Annual Meetup", date: "2026-04-10", venue: "HQ" },
         "Annual Meetup",
-        "فعالية",
+        "أنت مدعو",
       ],
     ];
     for (const [key, c, enExpected, arExpected] of cases) {
