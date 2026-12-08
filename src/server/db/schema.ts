@@ -170,10 +170,36 @@ export const pkg = pgTable("package", {
   personalLinks: boolean("personal_links").notNull().default(true),
   csvImport: boolean("csv_import").notNull().default(true),
   rsvp: boolean("rsvp").notNull().default(true),
+  uploads: boolean("uploads").notNull().default(false),
+  /** Total bytes of uploaded images allowed; null = unlimited. */
+  maxUploadBytes: bigint("max_upload_bytes", { mode: "number" }),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
     .notNull()
     .defaultNow(),
 }, (table) => [index("package_name_idx").on(table.name)]);
+
+/**
+ * An uploaded image (plan v0.2.0). The URL points at the blob store
+ * (Vercel Blob in production); bytes drive the package storage limit.
+ */
+export const upload = pgTable("upload", {
+  id: text("id").primaryKey(),
+  ownerId: text("owner_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  eventId: text("event_id")
+    .notNull()
+    .references(() => event.id, { onDelete: "cascade" }),
+  url: text("url").notNull(),
+  bytes: integer("bytes").notNull(),
+  mime: text("mime").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+}, (table) => [
+  index("upload_owner_id_idx").on(table.ownerId),
+  index("upload_event_id_idx").on(table.eventId),
+]);
 
 /**
  * A client's subscription to a package. An expired subscription keeps

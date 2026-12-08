@@ -19,6 +19,8 @@ export type PackageInput = {
   personalLinks: boolean;
   csvImport: boolean;
   rsvp?: boolean;
+  uploads?: boolean;
+  maxUploadBytes?: number | null;
 };
 
 // --- Package CRUD (operator side) ---
@@ -39,6 +41,8 @@ export async function createPackage(input: PackageInput): Promise<Package> {
       personalLinks: input.personalLinks,
       csvImport: input.csvImport,
       rsvp: input.rsvp ?? true,
+      uploads: input.uploads ?? false,
+      maxUploadBytes: input.maxUploadBytes ?? null,
     })
     .returning();
   return rows[0];
@@ -62,6 +66,8 @@ export async function updatePackage(
       personalLinks: input.personalLinks,
       csvImport: input.csvImport,
       rsvp: input.rsvp ?? true,
+      uploads: input.uploads ?? false,
+      maxUploadBytes: input.maxUploadBytes ?? null,
     })
     .where(eq(schema.pkg.id, id))
     .returning();
@@ -277,7 +283,7 @@ export async function getUsage(userId: string): Promise<{
   };
 }
 
-export type FeatureFlag = "personal_links" | "csv_import" | "rsvp";
+export type FeatureFlag = "personal_links" | "csv_import" | "rsvp" | "uploads";
 
 /** Server-side feature-flag check (plan M8). */
 export async function hasFeature(
@@ -288,6 +294,7 @@ export async function hasFeature(
   if (!effective) return false;
   if (flag === "personal_links") return effective.pkg.personalLinks;
   if (flag === "csv_import") return effective.pkg.csvImport;
+  if (flag === "uploads") return effective.pkg.uploads;
   return effective.pkg.rsvp;
 }
 

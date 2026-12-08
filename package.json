@@ -19,6 +19,7 @@
     "db:seed": "tsx scripts/seed-demo.ts"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "better-auth": "^1.7.30",
     "drizzle-orm": "^0.44.7",
     "hash-wasm": "^4.13.0",
