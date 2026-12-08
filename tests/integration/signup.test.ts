@@ -5,7 +5,7 @@ import { setSetting } from "@/server/services/admin";
 import { createPackage } from "@/server/services/packages";
 import { createAdminUser } from "@/server/services/setup";
 import { createEvent } from "@/server/services/events";
-import { eq } from "drizzle-orm";
+import { and, count, eq, gte } from "drizzle-orm";
 import {
   signUpClient,
   SIGNUP_DAILY_CAP_KEY,
@@ -91,7 +91,20 @@ describe("signUpClient", () => {
   });
 
   it("enforces the daily signup cap", async () => {
-    await enableSignup("1");
+    // Other tests in this file already created trial signups today;
+    // the cap must allow exactly one more.
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const existing = await getDb()
+      .select({ n: count() })
+      .from(schema.subscription)
+      .where(
+        and(
+          eq(schema.subscription.source, "trial"),
+          gte(schema.subscription.createdAt, todayStart),
+        ),
+      );
+    await enableSignup(String(existing[0].n + 1));
     const first = await signUpClient({
       name: "Cap One",
       email: "cap-one@example.com",
