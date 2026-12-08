@@ -9,7 +9,7 @@ import {
 
 const admin = {
   name: "Test Admin",
-  email: "admin@example.com",
+  email: `admin-${Date.now()}@example.com`,
   password: "super-secret-123",
 };
 
@@ -39,7 +39,7 @@ describe("first-admin setup", () => {
   it("locks setup once an admin exists", async () => {
     const result = await createFirstAdmin({
       ...admin,
-      email: "second@example.com",
+      email: `second-${Date.now()}@example.com`,
       token: "test-setup-token",
     });
     expect(result).toEqual({ ok: false, error: "setup_locked" });

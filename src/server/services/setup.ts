@@ -1,9 +1,9 @@
-import { timingSafeEqual } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 
 import { eq } from "drizzle-orm";
 
-import { getAuth } from "../auth";
 import { getDb, schema } from "../db";
+import { hashPassword } from "../password";
 
 export type SetupResult =
   | { ok: true }
@@ -24,20 +24,33 @@ export async function adminExists(): Promise<boolean> {
   return rows.length > 0;
 }
 
-/** Creates an admin user with a verified credential account. */
+/**
+ * Creates an admin user with a credential account, the same shape Better
+ * Auth writes (public signup stays disabled, plan section 2).
+ */
 export async function createAdminUser(input: {
   name: string;
   email: string;
   password: string;
 }): Promise<void> {
-  const result = await getAuth().api.signUpEmail({
-    body: { name: input.name, email: input.email, password: input.password },
+  const db = getDb();
+  const userId = randomUUID();
+  const passwordHash = await hashPassword(input.password);
+  await db.transaction(async (tx) => {
+    await tx.insert(schema.user).values({
+      id: userId,
+      name: input.name,
+      email: input.email,
+      role: "admin",
+    });
+    await tx.insert(schema.account).values({
+      id: randomUUID(),
+      accountId: userId,
+      providerId: "credential",
+      userId,
+      password: passwordHash,
+    });
   });
-  if (!result.user?.id) throw new Error("signup failed");
-  await getDb()
-    .update(schema.user)
-    .set({ role: "admin" })
-    .where(eq(schema.user.id, result.user.id));
 }
 
 /** First-admin setup flow behind the one-time SETUP_TOKEN (plan section 10). */
