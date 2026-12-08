@@ -1,0 +1,81 @@
+/** CSV cell sanitization: strips spreadsheet formula triggers on import. */
+export function sanitizeCell(value: string): string {
+  return value.trim().replace(/^[=+\-@]+/, "");
+}
+
+export type GuestRow = { name: string; group?: string; notes?: string };
+
+export const CSV_MAX_ROWS = 500;
+
+/**
+ * Parses a guest CSV: header optional; columns name[,group][,notes].
+ * Handles UTF-8 (Arabic names), quoted fields and commas inside quotes.
+ */
+export function parseGuestCsv(text: string): {
+  rows: GuestRow[];
+  errors: string[];
+} {
+  const lines = text.replace(/^\uFEFF/, "").split(/\r\n|\r|\n/);
+  const rows: GuestRow[] = [];
+  const errors: string[] = [];
+  let start = 0;
+  const firstCells = splitCsvLine(lines[0] ?? "");
+  const headerLike =
+    firstCells.length > 0 &&
+    ["name", "الاسم"].includes(firstCells[0].trim().toLowerCase());
+  if (headerLike) start = 1;
+  for (let i = start; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim()) continue;
+    if (rows.length >= CSV_MAX_ROWS) {
+      errors.push(`Stopped at ${CSV_MAX_ROWS} rows (line ${i + 1}).`);
+      break;
+    }
+    const cells = splitCsvLine(line).map(sanitizeCell);
+    if (!cells[0]) {
+      errors.push(`Line ${i + 1}: missing name.`);
+      continue;
+    }
+    rows.push({ name: cells[0], group: cells[1] || undefined, notes: cells[2] || undefined });
+  }
+  return { rows, errors };
+}
+
+function splitCsvLine(line: string): string[] {
+  const cells: string[] = [];
+  let current = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') {
+          current += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        current += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      cells.push(current);
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  cells.push(current);
+  return cells;
+}
+
+/** Also accepts one name per line (paste list). */
+export function parseGuestList(text: string): GuestRow[] {
+  return text
+    .split(/\r\n|\r|\n/)
+    .map(sanitizeCell)
+    .filter(Boolean)
+    .map((name) => ({ name }));
+}

@@ -117,3 +117,22 @@ export const event = pgTable("event", {
     .notNull()
     .defaultNow(),
 }, (table) => [index("event_owner_id_idx").on(table.ownerId)]);
+
+/** A guest of an event, with their personal-link code (plan section 9). */
+export const guest = pgTable("guest", {
+  id: text("id").primaryKey(),
+  eventId: text("event_id")
+    .notNull()
+    .references(() => event.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  group: text("group"),
+  notes: text("notes"),
+  code: text("code").notNull().unique(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true, mode: "date" }),
+  firstOpenedAt: timestamp("first_opened_at", { withTimezone: true, mode: "date" }),
+  lastOpenedAt: timestamp("last_opened_at", { withTimezone: true, mode: "date" }),
+  openCount: integer("open_count").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+}, (table) => [index("guest_event_id_idx").on(table.eventId)]);

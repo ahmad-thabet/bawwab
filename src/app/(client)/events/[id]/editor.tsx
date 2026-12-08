@@ -123,7 +123,12 @@ export function Editor({
     <main className="mx-auto grid max-w-6xl gap-8 p-6 lg:grid-cols-2">
       <section>
         <div className="flex items-baseline justify-between">
-          <h1 className="text-xl font-bold">Edit invitation</h1>
+          <h1 className="text-xl font-bold">
+            Edit invitation{" "}
+            <a href={`/events/${eventId}/guests`} className="text-sm font-normal text-neutral-500 underline">
+              Guests
+            </a>
+          </h1>
           <p className="text-sm text-neutral-500">
             {saveState === "saving" && "Saving..."}
             {saveState === "saved" && "Saved"}
