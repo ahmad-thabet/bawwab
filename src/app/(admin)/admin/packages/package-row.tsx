@@ -35,6 +35,12 @@ export function PackageRow({ pkg }: { pkg: Package }) {
             {!pkg.personalLinks && " - no personal links"}
             {!pkg.csvImport && " - no CSV import"}
             {!pkg.rsvp && " - no RSVP"}
+            {pkg.uploads &&
+              ` - uploads${
+                pkg.maxUploadBytes != null
+                  ? ` (${Math.floor(pkg.maxUploadBytes / 1024 / 1024)} MB)`
+                  : ""
+              }`}
           </p>
         </div>
         <button
