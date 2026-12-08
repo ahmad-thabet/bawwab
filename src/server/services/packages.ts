@@ -9,8 +9,12 @@ export type Subscription = typeof schema.subscription.$inferSelect;
 
 export type PackageInput = {
   name: string;
+  description?: string;
+  priceNote?: string;
+  durationDays?: number;
   maxEvents: number;
   maxGuestsPerEvent: number;
+  maxTotalGuests?: number;
   allowedTemplates: string[];
   personalLinks: boolean;
   csvImport: boolean;
@@ -24,8 +28,12 @@ export async function createPackage(input: PackageInput): Promise<Package> {
     .values({
       id: randomUUID(),
       name: input.name,
+      description: input.description ?? "",
+      priceNote: input.priceNote,
+      durationDays: input.durationDays,
       maxEvents: input.maxEvents,
       maxGuestsPerEvent: input.maxGuestsPerEvent,
+      maxTotalGuests: input.maxTotalGuests,
       allowedTemplates: JSON.stringify(input.allowedTemplates),
       personalLinks: input.personalLinks,
       csvImport: input.csvImport,
@@ -42,8 +50,12 @@ export async function updatePackage(
     .update(schema.pkg)
     .set({
       name: input.name,
+      description: input.description ?? "",
+      priceNote: input.priceNote,
+      durationDays: input.durationDays,
       maxEvents: input.maxEvents,
       maxGuestsPerEvent: input.maxGuestsPerEvent,
+      maxTotalGuests: input.maxTotalGuests,
       allowedTemplates: JSON.stringify(input.allowedTemplates),
       personalLinks: input.personalLinks,
       csvImport: input.csvImport,
@@ -87,15 +99,35 @@ export async function assignPackage(
   return rows[0];
 }
 
+async function getDefaultPackage(): Promise<Package | null> {
+  const db = getDb();
+  const setting = await db
+    .select()
+    .from(schema.siteSetting)
+    .where(eq(schema.siteSetting.key, "default_package_id"))
+    .limit(1);
+  if (!setting[0]) return null;
+  const rows = await db
+    .select()
+    .from(schema.pkg)
+    .where(eq(schema.pkg.id, setting[0].value))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
 /**
- * The user's effective package: their active, unexpired subscription's
- * package, or null (no subscription / expired = grace: links keep
- * working, new content blocked).
+ * The user's effective package (plan M8):
+ * - an active, unexpired subscription wins;
+ * - an expired subscription means grace: null (links keep working, new
+ *   content blocked);
+ * - a user who never had a subscription falls back to the operator's
+ *   default package.
  */
 export async function getEffectivePackage(
   userId: string,
-): Promise<{ pkg: Package; subscription: Subscription } | null> {
-  const rows = await getDb()
+): Promise<{ pkg: Package; subscription: Subscription | null } | null> {
+  const db = getDb();
+  const rows = await db
     .select({ pkg: schema.pkg, subscription: schema.subscription })
     .from(schema.subscription)
     .innerJoin(schema.pkg, eq(schema.subscription.packageId, schema.pkg.id))
@@ -108,11 +140,22 @@ export async function getEffectivePackage(
     .orderBy(desc(schema.subscription.createdAt))
     .limit(1);
   const row = rows[0];
-  if (!row) return null;
-  if (row.subscription.endsAt && row.subscription.endsAt < new Date()) {
-    return null;
+  if (row) {
+    if (row.subscription.endsAt && row.subscription.endsAt < new Date()) {
+      return null; // expired = grace
+    }
+    return row;
   }
-  return row;
+  // Any expired subscription at all? Then the user is in grace, not on
+  // the default package.
+  const expired = await db
+    .select({ id: schema.subscription.id })
+    .from(schema.subscription)
+    .where(eq(schema.subscription.userId, userId))
+    .limit(1);
+  if (expired.length > 0) return null;
+  const pkg = await getDefaultPackage();
+  return pkg ? { pkg, subscription: null } : null;
 }
 
 export type LimitAction = "create_event" | "add_guests" | "publish";
@@ -171,9 +214,56 @@ export async function assertWithinLimit(
         message: `Your package allows ${pkg.maxGuestsPerEvent} guests per event.`,
       };
     }
+    if (pkg.maxTotalGuests != null) {
+      const totals = await db
+        .select({ n: count() })
+        .from(schema.guest)
+        .innerJoin(schema.event, eq(schema.guest.eventId, schema.event.id))
+        .where(eq(schema.event.ownerId, userId));
+      if (totals[0].n + delta > pkg.maxTotalGuests) {
+        return {
+          ok: false,
+          error: "limit_exceeded",
+          message: `Your package allows ${pkg.maxTotalGuests} guests in total.`,
+        };
+      }
+    }
   }
 
   return { ok: true };
+}
+
+/** Usage meter data for the client UI (plan M8; never the only check). */
+export async function getUsage(userId: string): Promise<{
+  packageName: string;
+  eventsUsed: number;
+  maxEvents: number;
+  guestsUsed: number;
+  maxTotalGuests: number | null;
+} | null> {
+  const effective = await getEffectivePackage(userId);
+  if (!effective) return null;
+  const db = getDb();
+  const eventsUsed = (
+    await db
+      .select({ n: count() })
+      .from(schema.event)
+      .where(eq(schema.event.ownerId, userId))
+  )[0].n;
+  const guestsUsed = (
+    await db
+      .select({ n: count() })
+      .from(schema.guest)
+      .innerJoin(schema.event, eq(schema.guest.eventId, schema.event.id))
+      .where(eq(schema.event.ownerId, userId))
+  )[0].n;
+  return {
+    packageName: effective.pkg.name,
+    eventsUsed,
+    maxEvents: effective.pkg.maxEvents,
+    guestsUsed,
+    maxTotalGuests: effective.pkg.maxTotalGuests,
+  };
 }
 
 export type FeatureFlag = "personal_links" | "csv_import";

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { requireUser } from "@/server/guards";
 import { listEvents } from "@/server/services/events";
+import { getUsage } from "@/server/services/packages";
 import { listTemplates, templateName } from "@/templates";
 
 import { createEventAction } from "./actions";
@@ -12,16 +13,48 @@ export const dynamic = "force-dynamic";
 const inputClass =
   "mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none";
 
-export default async function DashboardPage() {
+const ERROR_MESSAGES: Record<string, string> = {
+  unknown_template: "Unknown template.",
+  template_not_allowed: "Your package does not include that template.",
+  limit_exceeded: "You have reached your package limit.",
+  no_subscription:
+    "Your package has expired. Existing links keep working, but creating new content is blocked.",
+};
+
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   const user = await requireUser();
+  const { error } = await searchParams;
   const events = await listEvents(user.id);
   const templates = listTemplates();
+  const usage = await getUsage(user.id);
   return (
     <main className="mx-auto max-w-3xl p-6">
       <div className="flex items-baseline justify-between">
         <h1 className="text-2xl font-bold">Your events</h1>
         <SignOutButton />
       </div>
+      {error && (
+        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+          {ERROR_MESSAGES[error] ?? "Something went wrong."}
+        </p>
+      )}
+      {usage && (
+        <p className="mt-4 text-sm text-neutral-600">
+          Package: <span className="font-medium">{usage.packageName}</span>
+          <span className="ms-3">
+            Events: {usage.eventsUsed} / {usage.maxEvents}
+          </span>
+          {usage.maxTotalGuests != null && (
+            <span className="ms-3">
+              Guests: {usage.guestsUsed} / {usage.maxTotalGuests}
+            </span>
+          )}
+        </p>
+      )}
       <section className="mt-6 rounded-lg border border-neutral-200 p-4">
         <h2 className="text-lg font-semibold">New event</h2>
         <form action={createEventAction} className="mt-3 grid gap-3 sm:grid-cols-2">

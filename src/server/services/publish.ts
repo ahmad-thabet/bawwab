@@ -6,10 +6,14 @@ import type { EventContent } from "@/templates/types";
 
 import { getDb, schema } from "../db";
 import { getEvent, type EventRow } from "./events";
+import { assertWithinLimit } from "./packages";
 
 export type PublishResult =
   | { ok: true; event: EventRow }
-  | { ok: false; error: "not_found" | "invalid_content" };
+  | {
+      ok: false;
+      error: "not_found" | "invalid_content" | "no_subscription" | "limit_exceeded";
+    };
 
 export async function publishEvent(
   id: string,
@@ -17,6 +21,10 @@ export async function publishEvent(
 ): Promise<PublishResult> {
   const existing = await getEvent(id, ownerId);
   if (!existing) return { ok: false, error: "not_found" };
+  // Package enforcement (plan M8): an expired package blocks new
+  // published content; existing links keep working (grace).
+  const within = await assertWithinLimit(ownerId, "publish", 0);
+  if (!within.ok) return { ok: false, error: within.error };
   const template = getTemplate(existing.templateKey);
   if (!template) return { ok: false, error: "invalid_content" };
   try {

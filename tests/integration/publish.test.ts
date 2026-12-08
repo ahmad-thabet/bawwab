@@ -8,6 +8,7 @@ import {
   publishEvent,
   unpublishEvent,
 } from "@/server/services/publish";
+import { grantTestPackage } from "./helpers";
 
 let ownerId: string;
 
@@ -20,6 +21,7 @@ beforeAll(async () => {
   });
   const users = await getDb().select().from(schema.user);
   ownerId = users.find((u) => u.name === "Publisher")!.id;
+  await grantTestPackage(ownerId);
 });
 
 const fullContent = {

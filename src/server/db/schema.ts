@@ -146,8 +146,12 @@ export const guest = pgTable("guest", {
 export const pkg = pgTable("package", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  priceNote: text("price_note"), // free text for MVP (plan section 7)
+  durationDays: integer("duration_days"), // nullable = no expiry
   maxEvents: integer("max_events").notNull(),
   maxGuestsPerEvent: integer("max_guests_per_event").notNull(),
+  maxTotalGuests: integer("max_total_guests"), // nullable = unlimited
   allowedTemplates: text("allowed_templates").notNull(), // JSON array of template keys
   personalLinks: boolean("personal_links").notNull().default(true),
   csvImport: boolean("csv_import").notNull().default(true),
@@ -168,7 +172,7 @@ export const subscription = pgTable("subscription", {
   packageId: text("package_id")
     .notNull()
     .references(() => pkg.id, { onDelete: "restrict" }),
-  status: text("status", { enum: ["active", "expired"] })
+  status: text("status", { enum: ["active", "expired", "cancelled"] })
     .notNull()
     .default("active"),
   startsAt: timestamp("starts_at", { withTimezone: true, mode: "date" })

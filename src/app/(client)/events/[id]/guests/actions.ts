@@ -15,6 +15,19 @@ import {
 
 export type GuestFormState = { error?: string; imported?: number };
 
+const ERROR_MESSAGES: Record<string, string> = {
+  event_not_found: "Event not found.",
+  guest_not_found: "Guest not found.",
+  limit_exceeded: "You have reached your package's guest limit.",
+  feature_disabled: "Your package does not include that feature.",
+  no_subscription:
+    "Your package has expired. Existing links keep working, but adding guests is blocked.",
+};
+
+function friendlyError(code: string): string {
+  return ERROR_MESSAGES[code] ?? "Something went wrong.";
+}
+
 export async function addGuestAction(
   eventId: string,
   formData: FormData,
@@ -27,7 +40,7 @@ export async function addGuestAction(
     group: String(formData.get("group") ?? "").trim() || undefined,
     notes: String(formData.get("notes") ?? "").trim() || undefined,
   });
-  if (!result.ok) return { error: result.error };
+  if (!result.ok) return { error: friendlyError(result.error) };
   revalidatePath(`/events/${eventId}/guests`);
   return {};
 }
@@ -42,7 +55,7 @@ export async function importGuestsAction(
   const rows = mode === "csv" ? parseGuestCsv(text).rows : parseGuestList(text);
   if (rows.length === 0) return { error: "No valid guest rows found." };
   const result = await addGuests(eventId, user.id, rows);
-  if (!result.ok) return { error: result.error };
+  if (!result.ok) return { error: friendlyError(result.error) };
   revalidatePath(`/events/${eventId}/guests`);
   return { imported: result.count };
 }

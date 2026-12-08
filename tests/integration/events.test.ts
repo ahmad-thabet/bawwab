@@ -11,6 +11,7 @@ import {
   listEvents,
   updateEvent,
 } from "@/server/services/events";
+import { grantTestPackage } from "./helpers";
 
 let ownerId: string;
 let otherId: string;
@@ -31,6 +32,8 @@ beforeAll(async () => {
   const users = await getDb().select().from(schema.user);
   ownerId = users.find((u) => u.name === "Owner")!.id;
   otherId = users.find((u) => u.name === "Other")!.id;
+  await grantTestPackage(ownerId);
+  await grantTestPackage(otherId);
 });
 
 describe("events service", () => {

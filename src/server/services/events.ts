@@ -8,6 +8,7 @@ import type { EventContent } from "@/templates/types";
 
 import { getDb, schema } from "../db";
 import { newSlug } from "../slug";
+import { assertWithinLimit, templateAllowed } from "./packages";
 
 export type EventRow = typeof schema.event.$inferSelect;
 
@@ -15,7 +16,10 @@ export type ServiceError =
   | "not_found"
   | "forbidden"
   | "unknown_template"
-  | "invalid_content";
+  | "invalid_content"
+  | "no_subscription"
+  | "limit_exceeded"
+  | "template_not_allowed";
 
 export type EventResult =
   | { ok: true; event: EventRow }
@@ -50,6 +54,12 @@ export async function createEvent(input: {
 }): Promise<EventResult> {
   const template = getTemplate(input.templateKey);
   if (!template) return { ok: false, error: "unknown_template" };
+  // Package enforcement (plan M8): template allow-list and event limit.
+  if (!(await templateAllowed(input.ownerId, input.templateKey))) {
+    return { ok: false, error: "template_not_allowed" };
+  }
+  const within = await assertWithinLimit(input.ownerId, "create_event", 1);
+  if (!within.ok) return { ok: false, error: within.error };
   const defaults: EventContent = {};
   for (const field of template.manifest.fields) {
     if (field.default !== undefined) defaults[field.id] = field.default;
