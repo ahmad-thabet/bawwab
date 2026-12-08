@@ -15,6 +15,21 @@ describe("template registry", () => {
     );
   });
 
+  it("registers the v0.3.0 templates with localized names", () => {
+    const keys = listTemplates().map((t) => t.manifest.key);
+    for (const key of ["graduation-party", "engagement-elegance", "corporate-event"]) {
+      expect(keys).toContain(key);
+      const t = getTemplate(key)!;
+      expect(t.manifest.name.en.length).toBeGreaterThan(0);
+      expect(t.manifest.name.ar.length).toBeGreaterThan(0);
+      expect(t.manifest.supportsRtl).toBe(true);
+      for (const field of t.manifest.fields) {
+        expect(field.label.en.length).toBeGreaterThan(0);
+        expect(field.label.ar.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it("rejects manifests with duplicate field ids", () => {
     expect(() =>
       validateManifest({
@@ -118,5 +133,40 @@ describe("template rendering", () => {
     );
     expect(html).toContain('dir="rtl"');
     expect(html).toContain("مرحباً أحمد");
+  });
+
+  it("renders each v0.3.0 template in both locales", () => {
+    const cases: [string, Record<string, string>, string, string][] = [
+      [
+        "graduation-party",
+        { graduate_name: "Sara", date: "2026-06-15", venue: "Birzeit Hall" },
+        "Sara",
+        "حفلة تخرج",
+      ],
+      [
+        "engagement-elegance",
+        { couple_names: "Layla & Omar", date: "2026-05-01", venue: "Grand Hall" },
+        "Layla & Omar",
+        "دعوة خطوبة",
+      ],
+      [
+        "corporate-event",
+        { event_title: "Annual Meetup", date: "2026-04-10", venue: "HQ" },
+        "Annual Meetup",
+        "فعالية",
+      ],
+    ];
+    for (const [key, c, enExpected, arExpected] of cases) {
+      const t = getTemplate(key)!;
+      const en = renderToStaticMarkup(
+        createElement(t.Component, { content: c, locale: "en" }),
+      );
+      expect(en).toContain(enExpected);
+      const ar = renderToStaticMarkup(
+        createElement(t.Component, { content: c, locale: "ar" }),
+      );
+      expect(ar).toContain('dir="rtl"');
+      expect(ar).toContain(arExpected);
+    }
   });
 });

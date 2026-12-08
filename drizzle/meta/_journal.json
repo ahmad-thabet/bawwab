@@ -85,6 +85,13 @@
       "when": 1796773127147,
       "tag": "0011_jazzy_jasper_sitwell",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796773853628,
+      "tag": "0012_new_templates_free_package",
+      "breakpoints": true
     }
   ]
 }
