@@ -66,6 +66,14 @@ export async function updatePackage(
 }
 
 export async function deletePackage(id: string): Promise<boolean> {
+  // Refuse to delete a package that still has subscriptions
+  // (subscription.package_id is ON DELETE RESTRICT).
+  const subs = await getDb()
+    .select({ id: schema.subscription.id })
+    .from(schema.subscription)
+    .where(eq(schema.subscription.packageId, id))
+    .limit(1);
+  if (subs.length > 0) return false;
   const rows = await getDb()
     .delete(schema.pkg)
     .where(eq(schema.pkg.id, id))

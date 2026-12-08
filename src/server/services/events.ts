@@ -8,6 +8,7 @@ import type { EventContent } from "@/templates/types";
 
 import { getDb, schema } from "../db";
 import { newSlug } from "../slug";
+import { isTemplateEnabled } from "./admin";
 import { assertWithinLimit, templateAllowed } from "./packages";
 
 export type EventRow = typeof schema.event.$inferSelect;
@@ -19,7 +20,8 @@ export type ServiceError =
   | "invalid_content"
   | "no_subscription"
   | "limit_exceeded"
-  | "template_not_allowed";
+  | "template_not_allowed"
+  | "template_disabled";
 
 export type EventResult =
   | { ok: true; event: EventRow }
@@ -60,6 +62,9 @@ export async function createEvent(input: {
   if (!within.ok) return { ok: false, error: within.error };
   if (!(await templateAllowed(input.ownerId, input.templateKey))) {
     return { ok: false, error: "template_not_allowed" };
+  }
+  if (!(await isTemplateEnabled(input.templateKey))) {
+    return { ok: false, error: "template_disabled" };
   }
   const defaults: EventContent = {};
   for (const field of template.manifest.fields) {

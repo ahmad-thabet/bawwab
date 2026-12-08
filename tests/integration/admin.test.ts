@@ -1,0 +1,142 @@
+import { beforeAll, describe, expect, it } from "vitest";
+
+import { getDb, schema } from "@/server/db";
+import {
+  createClient,
+  isTemplateEnabled,
+  listAuditLog,
+  resetClientPassword,
+  setClientDisabled,
+  setSetting,
+  setTemplateEnabled,
+  getSetting,
+  usageOverview,
+} from "@/server/services/admin";
+import { createAdminUser } from "@/server/services/setup";
+import { createEvent } from "@/server/services/events";
+import { grantTestPackage } from "./helpers";
+
+process.env.AUTH_SECRET = "test-auth-secret-test-auth-secret";
+
+
+async function signInOk(email: string, password: string): Promise<boolean> {
+  const { getAuth } = await import("@/server/auth");
+  try {
+    const result = await getAuth().api.signInEmail({
+      body: { email, password },
+    });
+    return Boolean(result?.user);
+  } catch {
+    return false; // Better Auth throws on bad credentials
+  }
+}
+
+let adminId: string;
+const stamp = Date.now();
+
+beforeAll(async () => {
+  await createAdminUser({
+    name: "Boss",
+    email: `boss-${stamp}@example.com`,
+    password: "password-123",
+  });
+  const users = await getDb().select().from(schema.user);
+  adminId = users.find((u) => u.name === "Boss")!.id;
+});
+
+describe("admin service", () => {
+  it("onboards a client end to end: create, sign in, create an event", async () => {
+    const email = `client-${stamp}@example.com`;
+    const created = await createClient(adminId, {
+      name: "New Client",
+      email,
+      password: "client-pass-123",
+    });
+    if (!created.ok || !created.user) throw new Error("setup failed");
+    expect(created.user.role).toBe("client");
+
+    // The credential password actually signs in.
+    expect(await signInOk(email, "client-pass-123")).toBe(true);
+
+    // The client lands on the default Free package and can create an event.
+    const event = await createEvent({
+      ownerId: created.user.id,
+      templateKey: "wedding-classic",
+      title: "First event",
+      locale: "en",
+    });
+    expect(event.ok).toBe(true);
+
+    // The creation was audited.
+    const audit = await listAuditLog(10);
+    expect(
+      audit.some((r) => r.action === "client.create" && r.target === created.user.id),
+    ).toBe(true);
+  });
+
+  it("rejects a duplicate email", async () => {
+    const dup = await createClient(adminId, {
+      name: "Dup",
+      email: `client-${stamp}@example.com`,
+      password: "client-pass-123",
+    });
+    expect(dup).toEqual({ ok: false, error: "email_taken" });
+  });
+
+  it("resets a client password and the new one signs in", async () => {
+    const email = `reset-${stamp}@example.com`;
+    const created = await createClient(adminId, {
+      name: "Resettable",
+      email,
+      password: "old-pass-123",
+    });
+    if (!created.ok || !created.user) throw new Error("setup failed");
+    const reset = await resetClientPassword(adminId, created.user.id, "new-pass-456");
+    expect(reset.ok).toBe(true);
+    expect(await signInOk(email, "old-pass-123")).toBe(false);
+    expect(await signInOk(email, "new-pass-456")).toBe(true);
+  });
+
+  it("disables and re-enables a client", async () => {
+    const created = await createClient(adminId, {
+      name: "Toggle",
+      email: `toggle-${stamp}@example.com`,
+      password: "client-pass-123",
+    });
+    if (!created.ok || !created.user) throw new Error("setup failed");
+    expect((await setClientDisabled(adminId, created.user.id, true)).ok).toBe(true);
+    const users = await getDb().select().from(schema.user);
+    expect(users.find((u) => u.id === created.user!.id)?.disabled).toBe(true);
+    expect((await setClientDisabled(adminId, created.user.id, false)).ok).toBe(true);
+  });
+
+  it("template enable/disable is enforced in createEvent", async () => {
+    await setTemplateEnabled(adminId, "birthday-fun", false);
+    expect(await isTemplateEnabled("birthday-fun")).toBe(false);
+    expect(await isTemplateEnabled("wedding-classic")).toBe(true); // untouched
+
+    const created = await createClient(adminId, {
+      name: "Picked",
+      email: `picked-${stamp}@example.com`,
+      password: "client-pass-123",
+    });
+    if (!created.ok || !created.user) throw new Error("setup failed");
+    await grantTestPackage(created.user.id);
+    const blocked = await createEvent({
+      ownerId: created.user.id,
+      templateKey: "birthday-fun",
+      title: "Nope",
+      locale: "en",
+    });
+    expect(blocked).toEqual({ ok: false, error: "template_disabled" });
+    await setTemplateEnabled(adminId, "birthday-fun", true);
+  });
+
+  it("stores site settings and reports usage overview", async () => {
+    await setSetting(adminId, "site_name", "Test Site");
+    expect(await getSetting("site_name")).toBe("Test Site");
+    const overview = await usageOverview();
+    expect(overview.clients).toBeGreaterThan(0);
+    expect(overview.events).toBeGreaterThan(0);
+  });
+});
