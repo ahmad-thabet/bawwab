@@ -42,10 +42,23 @@ export function GuestRow({
               revoked
             </span>
           )}
-          {guest.openCount > 0 && (
-            <span className="ms-2 rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-800">
+          {guest.openCount > 0 ? (
+            <span
+              className="ms-2 rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-800"
+              title={
+                guest.lastOpenedAt
+                  ? `Last opened ${new Date(guest.lastOpenedAt).toLocaleString()}`
+                  : undefined
+              }
+            >
               opened {guest.openCount}x
             </span>
+          ) : (
+            !revoked && (
+              <span className="ms-2 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600">
+                not opened
+              </span>
+            )
           )}
         </div>
         <div className="flex flex-wrap gap-1">

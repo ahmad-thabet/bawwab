@@ -32,6 +32,11 @@ export default async function GuestsPage({
       <h1 className="mt-2 text-2xl font-bold">Guests - {event.title}</h1>
       <p className="mt-1 text-sm text-neutral-600">
         {stats?.total ?? 0} active guests
+        {stats && stats.total > 0 && (
+          <span className="ms-2">
+            - {stats.opened} of {stats.total} opened
+          </span>
+        )}
         {event.status !== "published" && (
           <span className="ms-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">
             Publish the event before sharing links
