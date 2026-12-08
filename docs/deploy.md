@@ -32,6 +32,8 @@ project by hand, copy the pooled connection string.
 | `AUTH_SECRET` | yes | Long random string (32+ characters) that signs sessions. Generate one with `openssl rand -base64 32`. |
 | `APP_URL` | yes | The public URL of the deployment, e.g. `https://invites.example.com`. Used to build guest links. |
 | `SETUP_TOKEN` | yes | One-time token that gates the first-admin page. Any long random string. |
+| `BLOB_READ_WRITE_TOKEN` | no | Vercel Blob token. Enables image uploads; without it the uploads package flag stays inert and uploads report "storage is not configured". Create a Blob store in the Vercel dashboard and connect it to the project to set this automatically. |
+| `EMAIL_FROM`, `RESEND_API_KEY` or `SMTP_URL` | no | Optional email adapter (password reset). See [email.md](email.md). |
 
 Redeploy after adding variables so the build picks them up.
 

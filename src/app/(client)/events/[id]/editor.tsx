@@ -4,22 +4,97 @@ import { useEffect, useRef, useState } from "react";
 
 import type { EventContent, TemplateField, TemplateManifest } from "@/templates/types";
 
-import { publishEventAction, saveEventAction, unpublishEventAction } from "./actions";
+import {
+  publishEventAction,
+  saveEventAction,
+  unpublishEventAction,
+  uploadImageAction,
+} from "./actions";
 
 const inputClass =
   "mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none";
+
+function ImageFieldInput({
+  label,
+  value,
+  onChange,
+  eventId,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  eventId: string;
+}) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div>
+      <input
+        aria-label={label}
+        type="url"
+        className={inputClass}
+        maxLength={300}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <div className="mt-1 flex items-center gap-2">
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          className="hidden"
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file) return;
+            setUploading(true);
+            setError(null);
+            const formData = new FormData();
+            formData.set("file", file);
+            const result = await uploadImageAction(eventId, formData);
+            setUploading(false);
+            if (result.error) setError(result.error);
+            else if (result.url) onChange(result.url);
+          }}
+        />
+        <button
+          type="button"
+          disabled={uploading}
+          className="rounded-md border border-neutral-300 px-2 py-1 text-xs disabled:opacity-50"
+          onClick={() => fileRef.current?.click()}
+        >
+          {uploading ? "Uploading..." : "Upload image"}
+        </button>
+        {error && <span className="text-xs text-red-600">{error}</span>}
+      </div>
+    </div>
+  );
+}
 
 function FieldInput({
   field,
   value,
   onChange,
   label,
+  eventId,
 }: {
   field: TemplateField;
   value: string;
   onChange: (value: string) => void;
   label: string;
+  eventId: string;
 }) {
+  if (field.type === "image") {
+    return (
+      <ImageFieldInput
+        label={label}
+        value={value}
+        onChange={onChange}
+        eventId={eventId}
+      />
+    );
+  }
   switch (field.type) {
     case "longtext":
       return (
@@ -61,11 +136,11 @@ function FieldInput({
         </select>
       );
     default:
-      // text, location, image (image is a URL field in the MVP)
+      // text, location (image fields render via ImageFieldInput above)
       return (
         <input
           aria-label={label}
-          type={field.type === "image" ? "url" : "text"}
+          type="text"
           className={inputClass}
           maxLength={field.constraints?.maxLength ?? 300}
           value={value}
@@ -270,6 +345,7 @@ export function Editor({
               <FieldInput
                 field={field}
                 label={field.label.en}
+                eventId={eventId}
                 value={content[field.id] ?? ""}
                 onChange={(value) =>
                   setContent((c) => ({ ...c, [field.id]: value }))

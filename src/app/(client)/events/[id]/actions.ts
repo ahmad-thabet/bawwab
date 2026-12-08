@@ -1,6 +1,7 @@
 "use server";
 
 import { updateEvent } from "@/server/services/events";
+import { uploadImage } from "@/server/services/uploads";
 import { requireUser } from "@/server/guards";
 
 export type SaveState = {
@@ -60,4 +61,19 @@ export async function unpublishEventAction(id: string): Promise<SaveState> {
   return result.ok
     ? { status: "saved" }
     : { status: "error", error: result.error };
+}
+
+/** Uploads one image for an event (plan v0.2.0). Ownership, package flag,
+ * type, size and storage budget are enforced in the uploads service. */
+export async function uploadImageAction(
+  eventId: string,
+  formData: FormData,
+): Promise<{ url?: string; error?: string }> {
+  const user = await requireUser();
+  const file = formData.get("file");
+  if (!(file instanceof File)) return { error: "Choose an image file." };
+  const data = new Uint8Array(await file.arrayBuffer());
+  const result = await uploadImage(user.id, eventId, { data, mime: file.type });
+  if (!result.ok) return { error: result.message };
+  return { url: result.upload.url };
 }
