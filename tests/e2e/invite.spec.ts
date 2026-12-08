@@ -26,7 +26,10 @@ test("client publishes an invite and a guest RSVPs", async ({ page, browser }) =
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: /sign in/i }).click();
-  await page.waitForURL("**/dashboard");
+  // The seeded user is an admin and lands on /admin; the client
+  // dashboard is where events are created.
+  await page.waitForURL("**/admin");
+  await page.goto("/dashboard");
 
   // 2. Create an event
   await page.getByLabel("Title").fill(eventTitle);
