@@ -13,6 +13,9 @@ export async function saveEventAction(input: {
   title: string;
   locale: string;
   content: unknown;
+  rsvpEnabled?: boolean;
+  rsvpDeadline?: string | null;
+  maxPartySize?: number | null;
 }): Promise<SaveState> {
   const user = await requireUser();
   const result = await updateEvent({
@@ -21,6 +24,19 @@ export async function saveEventAction(input: {
     title: input.title,
     locale: input.locale,
     content: input.content,
+    rsvpEnabled: input.rsvpEnabled,
+    rsvpDeadline:
+      input.rsvpDeadline === undefined
+        ? undefined
+        : input.rsvpDeadline
+          ? new Date(`${input.rsvpDeadline}T23:59:59Z`)
+          : null,
+    maxPartySize:
+      input.maxPartySize === undefined
+        ? undefined
+        : input.maxPartySize && input.maxPartySize >= 1
+          ? Math.min(100, Math.floor(input.maxPartySize))
+          : null,
   });
   if (!result.ok) {
     return { status: "error", error: result.error };

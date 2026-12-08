@@ -76,6 +76,10 @@ export function PackageForm() {
         <input type="checkbox" name="csvImport" defaultChecked />
         CSV import
       </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="rsvp" defaultChecked />
+        RSVP
+      </label>
       <button
         type="submit"
         disabled={pending}

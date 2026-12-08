@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/server/guards";
 import { getEvent } from "@/server/services/events";
 import { listGuests } from "@/server/services/guests";
+import { listRsvps } from "@/server/services/rsvp";
 
-/** Downloads name,link rows. Links only - notes stay in the app. */
+/** Downloads name,link (+ RSVP when enabled). Notes stay in the app. */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -16,9 +17,23 @@ export async function GET(
   const guests = (await listGuests(id, user.id)) ?? [];
   const appUrl = process.env.APP_URL ?? "";
   const escape = (value: string) => `"${value.replaceAll('"', '""')}"`;
+  const rsvpByGuest = new Map(
+    event.rsvpEnabled
+      ? (((await listRsvps(id, user.id)) ?? []).map((r) => [r.guest.id, r.rsvp]))
+      : [],
+  );
+  const header = event.rsvpEnabled
+    ? "name,link,rsvp_status,rsvp_party_size"
+    : "name,link";
   const body = [
-    "name,link",
-    ...guests.map((g) => `${escape(g.name)},${appUrl}/g/${g.code}`),
+    header,
+    ...guests.map((g) => {
+      const rsvp = rsvpByGuest.get(g.id);
+      const base = `${escape(g.name)},${appUrl}/g/${g.code}`;
+      return event.rsvpEnabled
+        ? `${base},${rsvp?.status ?? ""},${rsvp?.partySize ?? ""}`
+        : base;
+    }),
   ].join("\n");
   return new Response(body, {
     headers: {

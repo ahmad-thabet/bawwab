@@ -5,8 +5,12 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n";
 import { recordGuestOpen } from "@/server/open-tracking";
 import { resolveGuestCode } from "@/server/services/guests";
+import { hasFeature } from "@/server/services/packages";
+import { getRsvpForGuest } from "@/server/services/rsvp";
 import { getTemplate } from "@/templates";
 import { validateContent } from "@/templates/content-schema";
+
+import { RsvpForm } from "./rsvp-form";
 
 export const dynamic = "force-dynamic";
 
@@ -37,11 +41,28 @@ export default async function GuestInvitationPage({
     JSON.parse(resolved.event.content),
   );
   const locale = isLocale(resolved.event.locale) ? resolved.event.locale : "en";
+  const rsvpAvailable =
+    resolved.event.rsvpEnabled &&
+    (await hasFeature(resolved.event.ownerId, "rsvp"));
+  const existingRsvp = rsvpAvailable
+    ? await getRsvpForGuest(resolved.guest.id)
+    : null;
   return (
-    <template.Component
-      content={content}
-      guestName={resolved.guest.name}
-      locale={locale}
-    />
+    <>
+      <template.Component
+        content={content}
+        guestName={resolved.guest.name}
+        locale={locale}
+      />
+      {rsvpAvailable && (
+        <RsvpForm
+          code={code}
+          locale={locale}
+          existing={existingRsvp}
+          maxPartySize={resolved.event.maxPartySize}
+          deadline={resolved.event.rsvpDeadline}
+        />
+      )}
+    </>
   );
 }
