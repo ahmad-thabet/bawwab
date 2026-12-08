@@ -79,6 +79,8 @@ export default async function GuestsPage({
             guest={guest}
             eventId={id}
             appUrl={appUrl}
+            eventTitle={event.title}
+            eventLocale={event.locale === "ar" ? "ar" : "en"}
             rsvp={rsvpByGuest.get(guest.id) ?? null}
           />
         ))}

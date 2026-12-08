@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import type { Locale } from "@/i18n";
+import { shareMessage, whatsappShareUrl } from "@/lib/share";
 import type { Guest } from "@/server/services/guests";
 import type { Rsvp } from "@/server/services/rsvp";
 
@@ -18,15 +20,26 @@ export function GuestRow({
   guest,
   eventId,
   appUrl,
+  eventTitle,
+  eventLocale,
   rsvp,
 }: {
   guest: Guest;
   eventId: string;
   appUrl: string;
+  eventTitle: string;
+  eventLocale: Locale;
   rsvp?: Rsvp | null;
 }) {
   const [copied, setCopied] = useState(false);
+  const [msgCopied, setMsgCopied] = useState(false);
+  const [shareLang, setShareLang] = useState<Locale>(eventLocale);
   const link = `${appUrl}/g/${guest.code}`;
+  const message = shareMessage(shareLang, {
+    guestName: guest.name,
+    eventTitle,
+    link,
+  });
   const revoked = Boolean(guest.revokedAt);
   return (
     <li className="rounded-lg border border-neutral-200 p-3">
@@ -88,6 +101,39 @@ export function GuestRow({
           >
             {copied ? "Copied" : "Copy link"}
           </button>
+          <button
+            type="button"
+            className={btn}
+            onClick={async () => {
+              await navigator.clipboard.writeText(message);
+              setMsgCopied(true);
+              setTimeout(() => setMsgCopied(false), 1500);
+            }}
+          >
+            {msgCopied ? "Copied" : "Copy message"}
+          </button>
+          <a
+            className={btn}
+            href={whatsappShareUrl(message)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            WhatsApp
+          </a>
+          <span className="inline-flex overflow-hidden rounded-md border border-neutral-300">
+            {(["en", "ar"] as const).map((l) => (
+              <button
+                key={l}
+                type="button"
+                className={`px-2 py-1 text-xs ${
+                  shareLang === l ? "bg-neutral-900 text-white" : "bg-white"
+                }`}
+                onClick={() => setShareLang(l)}
+              >
+                {l === "en" ? "EN" : "ع"}
+              </button>
+            ))}
+          </span>
           <button
             type="button"
             className={btn}
