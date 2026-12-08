@@ -27,3 +27,21 @@ export async function saveEventAction(input: {
   }
   return { status: "saved" };
 }
+
+export async function publishEventAction(id: string): Promise<SaveState> {
+  const user = await requireUser();
+  const { publishEvent } = await import("@/server/services/publish");
+  const result = await publishEvent(id, user.id);
+  return result.ok
+    ? { status: "saved" }
+    : { status: "error", error: result.error };
+}
+
+export async function unpublishEventAction(id: string): Promise<SaveState> {
+  const user = await requireUser();
+  const { unpublishEvent } = await import("@/server/services/publish");
+  const result = await unpublishEvent(id, user.id);
+  return result.ok
+    ? { status: "saved" }
+    : { status: "error", error: result.error };
+}

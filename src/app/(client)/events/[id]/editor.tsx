@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { EventContent, TemplateField, TemplateManifest } from "@/templates/types";
 
-import { saveEventAction } from "./actions";
+import { publishEventAction, saveEventAction, unpublishEventAction } from "./actions";
 
 const inputClass =
   "mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none";
@@ -81,7 +81,9 @@ export function Editor({
   initialLocale,
   initialContent,
   manifest,
-  status,
+  status: initialStatus,
+  slug,
+  appUrl,
 }: {
   eventId: string;
   initialTitle: string;
@@ -89,12 +91,16 @@ export function Editor({
   initialContent: EventContent;
   manifest: TemplateManifest;
   status: string;
+  slug: string;
+  appUrl: string;
 }) {
   const [title, setTitle] = useState(initialTitle);
   const [locale, setLocale] = useState(initialLocale);
   const [content, setContent] = useState<EventContent>(initialContent);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [previewVersion, setPreviewVersion] = useState(0);
+  const [status, setStatus] = useState(initialStatus);
+  const publicUrl = `${appUrl}/i/${slug}`;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Debounced auto-save; the preview refreshes after each save.
@@ -125,6 +131,29 @@ export function Editor({
             <span className="ms-2 rounded-full bg-neutral-100 px-2 py-0.5 text-xs">
               {status}
             </span>
+            {status === "draft" ? (
+              <button
+                type="button"
+                onClick={async () => {
+                  const r = await publishEventAction(eventId);
+                  if (r.status === "saved") setStatus("published");
+                }}
+                className="ms-3 rounded-md bg-neutral-900 px-3 py-1 text-xs font-medium text-white"
+              >
+                Publish
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={async () => {
+                  const r = await unpublishEventAction(eventId);
+                  if (r.status === "saved") setStatus("draft");
+                }}
+                className="ms-3 rounded-md border border-neutral-300 px-3 py-1 text-xs font-medium"
+              >
+                Unpublish
+              </button>
+            )}
           </p>
         </div>
         <div className="mt-4 space-y-4">
@@ -153,6 +182,21 @@ export function Editor({
               <option value="ar">العربية</option>
             </select>
           </div>
+          {status === "published" && (
+            <div className="rounded-md border border-green-200 bg-green-50 p-3 text-sm">
+              <p className="font-medium text-green-900">Your invitation is live</p>
+              <div className="mt-1 flex items-center gap-2">
+                <code className="flex-1 truncate text-green-800">{publicUrl}</code>
+                <button
+                  type="button"
+                  onClick={() => navigator.clipboard.writeText(publicUrl)}
+                  className="rounded-md border border-green-300 px-2 py-1 text-xs"
+                >
+                  Copy
+                </button>
+              </div>
+            </div>
+          )}
           {manifest.fields.map((field) => (
             <div key={field.id}>
               <label className="text-sm font-medium">

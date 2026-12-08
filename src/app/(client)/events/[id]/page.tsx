@@ -27,6 +27,8 @@ export default async function EventEditorPage({
       initialContent={JSON.parse(event.content)}
       manifest={template.manifest}
       status={event.status}
+      slug={event.slug}
+      appUrl={process.env.APP_URL ?? ""}
     />
   );
 }
