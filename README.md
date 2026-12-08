@@ -62,6 +62,7 @@ off, because guest links are public) — is in
 - [i18n and RTL](docs/i18n.md)
 - [Architecture](docs/architecture.md)
 - [Build plan](docs/plan.md)
+- [Changelog](CHANGELOG.md)
 
 ## Stack
 
