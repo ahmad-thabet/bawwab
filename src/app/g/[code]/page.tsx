@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { isLocale } from "@/i18n";
+import { recordGuestOpen } from "@/server/open-tracking";
 import { resolveGuestCode } from "@/server/services/guests";
 import { getTemplate } from "@/templates";
 import { validateContent } from "@/templates/content-schema";
@@ -24,6 +26,10 @@ export default async function GuestInvitationPage({
   const { code } = await params;
   const resolved = await resolveGuestCode(code);
   if (!resolved) notFound();
+  // Open tracking: bots are filtered inside recordGuestOpen; nothing
+  // about the visitor is stored beyond the three counters (plan section 6).
+  const userAgent = (await headers()).get("user-agent");
+  await recordGuestOpen(resolved.guest.id, userAgent);
   const template = getTemplate(resolved.event.templateKey);
   if (!template) notFound();
   const content = validateContent(
