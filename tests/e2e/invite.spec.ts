@@ -52,7 +52,7 @@ test("client publishes an invite and a guest RSVPs", async ({ page, browser }) =
   // 5. Add a guest and grab their personal link
   await page.getByRole("link", { name: "Guests" }).click();
   await page.waitForURL("**/guests");
-  await page.getByLabel("Name").fill("Frank E2E");
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill("Frank E2E");
   await page.getByRole("button", { name: /add/i }).click();
   const row = page.locator("li", { hasText: "Frank E2E" }).first();
   await expect(row).toBeVisible();
