@@ -92,6 +92,9 @@ export async function updateEvent(input: {
   title?: string;
   locale?: string;
   content?: unknown;
+  rsvpEnabled?: boolean;
+  rsvpDeadline?: Date | null;
+  maxPartySize?: number | null;
 }): Promise<EventResult> {
   const existing = await getEvent(input.id, input.ownerId);
   if (!existing) return { ok: false, error: "not_found" };
@@ -112,6 +115,15 @@ export async function updateEvent(input: {
       title: input.title?.trim() || existing.title,
       locale: input.locale ?? existing.locale,
       content,
+      rsvpEnabled: input.rsvpEnabled ?? existing.rsvpEnabled,
+      rsvpDeadline:
+        input.rsvpDeadline === undefined
+          ? existing.rsvpDeadline
+          : input.rsvpDeadline,
+      maxPartySize:
+        input.maxPartySize === undefined
+          ? existing.maxPartySize
+          : input.maxPartySize,
       updatedAt: new Date(),
     })
     .where(eq(schema.event.id, existing.id))

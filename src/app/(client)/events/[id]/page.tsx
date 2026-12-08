@@ -25,6 +25,11 @@ export default async function EventEditorPage({
       initialTitle={event.title}
       initialLocale={event.locale}
       initialContent={JSON.parse(event.content)}
+      initialRsvpEnabled={event.rsvpEnabled}
+      initialRsvpDeadline={
+        event.rsvpDeadline ? event.rsvpDeadline.toISOString().slice(0, 10) : null
+      }
+      initialMaxPartySize={event.maxPartySize}
       manifest={template.manifest}
       status={event.status}
       slug={event.slug}

@@ -27,6 +27,7 @@ function readForm(formData: FormData) {
       .filter(Boolean),
     personalLinks: formData.get("personalLinks") === "on",
     csvImport: formData.get("csvImport") === "on",
+    rsvp: formData.get("rsvp") === "on",
   };
 }
 

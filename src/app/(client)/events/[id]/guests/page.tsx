@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/server/guards";
 import { getEvent } from "@/server/services/events";
 import { guestStats, listGuests } from "@/server/services/guests";
+import { listRsvps, rsvpStats } from "@/server/services/rsvp";
 
 import { AddGuestForm, ImportForm } from "./guest-forms";
 import { GuestRow } from "./guest-row";
@@ -21,6 +22,9 @@ export default async function GuestsPage({
   if (!event) notFound();
   const guests = (await listGuests(id, user.id)) ?? [];
   const stats = await guestStats(id, user.id);
+  const rsvps = event.rsvpEnabled ? ((await listRsvps(id, user.id)) ?? []) : [];
+  const rsvpByGuest = new Map(rsvps.map((r) => [r.guest.id, r.rsvp]));
+  const rsvpCounts = event.rsvpEnabled ? await rsvpStats(id, user.id) : null;
   const appUrl = process.env.APP_URL ?? "";
   return (
     <main className="mx-auto max-w-4xl p-6">
@@ -35,6 +39,11 @@ export default async function GuestsPage({
         {stats && stats.total > 0 && (
           <span className="ms-2">
             - {stats.opened} of {stats.total} opened
+          </span>
+        )}
+        {rsvpCounts && (
+          <span className="ms-2">
+            - {rsvpCounts.yes} yes / {rsvpCounts.no} no ({rsvpCounts.seats} seats)
           </span>
         )}
         {event.status !== "published" && (
@@ -65,7 +74,13 @@ export default async function GuestsPage({
       <ul className="mt-3 space-y-2">
         {guests.length === 0 && <li className="text-neutral-500">No guests yet.</li>}
         {guests.map((guest) => (
-          <GuestRow key={guest.id} guest={guest} eventId={id} appUrl={appUrl} />
+          <GuestRow
+            key={guest.id}
+            guest={guest}
+            eventId={id}
+            appUrl={appUrl}
+            rsvp={rsvpByGuest.get(guest.id) ?? null}
+          />
         ))}
       </ul>
     </main>

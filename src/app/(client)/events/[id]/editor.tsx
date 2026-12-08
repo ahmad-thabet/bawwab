@@ -80,6 +80,9 @@ export function Editor({
   initialTitle,
   initialLocale,
   initialContent,
+  initialRsvpEnabled,
+  initialRsvpDeadline,
+  initialMaxPartySize,
   manifest,
   status: initialStatus,
   slug,
@@ -89,6 +92,9 @@ export function Editor({
   initialTitle: string;
   initialLocale: string;
   initialContent: EventContent;
+  initialRsvpEnabled: boolean;
+  initialRsvpDeadline: string | null; // yyyy-mm-dd
+  initialMaxPartySize: number | null;
   manifest: TemplateManifest;
   status: string;
   slug: string;
@@ -96,6 +102,11 @@ export function Editor({
 }) {
   const [title, setTitle] = useState(initialTitle);
   const [locale, setLocale] = useState(initialLocale);
+  const [rsvpEnabled, setRsvpEnabled] = useState(initialRsvpEnabled);
+  const [rsvpDeadline, setRsvpDeadline] = useState(initialRsvpDeadline ?? "");
+  const [maxPartySize, setMaxPartySize] = useState(
+    initialMaxPartySize?.toString() ?? "",
+  );
   const [content, setContent] = useState<EventContent>(initialContent);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [previewVersion, setPreviewVersion] = useState(0);
@@ -108,14 +119,22 @@ export function Editor({
     setSaveState("saving");
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(async () => {
-      const result = await saveEventAction({ id: eventId, title, locale, content });
+      const result = await saveEventAction({
+        id: eventId,
+        title,
+        locale,
+        content,
+        rsvpEnabled,
+        rsvpDeadline: rsvpDeadline || null,
+        maxPartySize: maxPartySize ? Number(maxPartySize) : null,
+      });
       setSaveState(result.status === "saved" ? "saved" : "error");
       if (result.status === "saved") setPreviewVersion((v) => v + 1);
     }, 600);
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [eventId, title, locale, content]);
+  }, [eventId, title, locale, content, rsvpEnabled, rsvpDeadline, maxPartySize]);
 
   const labelLocale = (locale === "ar" ? "ar" : "en") as "en" | "ar";
 
@@ -186,6 +205,46 @@ export function Editor({
               <option value="en">English</option>
               <option value="ar">العربية</option>
             </select>
+          </div>
+          <div className="rounded-md border border-neutral-200 p-3">
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={rsvpEnabled}
+                onChange={(e) => setRsvpEnabled(e.target.checked)}
+              />
+              Collect RSVPs on personal links
+            </label>
+            {rsvpEnabled && (
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="rsvpDeadline" className="text-sm font-medium">
+                    RSVP deadline (optional)
+                  </label>
+                  <input
+                    id="rsvpDeadline"
+                    type="date"
+                    className={inputClass}
+                    value={rsvpDeadline}
+                    onChange={(e) => setRsvpDeadline(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="maxPartySize" className="text-sm font-medium">
+                    Max party size (optional)
+                  </label>
+                  <input
+                    id="maxPartySize"
+                    type="number"
+                    min={1}
+                    max={100}
+                    className={inputClass}
+                    value={maxPartySize}
+                    onChange={(e) => setMaxPartySize(e.target.value)}
+                  />
+                </div>
+              </div>
+            )}
           </div>
           {status === "published" && (
             <div className="rounded-md border border-green-200 bg-green-50 p-3 text-sm">

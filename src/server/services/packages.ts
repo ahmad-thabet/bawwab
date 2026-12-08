@@ -18,6 +18,7 @@ export type PackageInput = {
   allowedTemplates: string[];
   personalLinks: boolean;
   csvImport: boolean;
+  rsvp?: boolean;
 };
 
 // --- Package CRUD (operator side) ---
@@ -37,6 +38,7 @@ export async function createPackage(input: PackageInput): Promise<Package> {
       allowedTemplates: JSON.stringify(input.allowedTemplates),
       personalLinks: input.personalLinks,
       csvImport: input.csvImport,
+      rsvp: input.rsvp ?? true,
     })
     .returning();
   return rows[0];
@@ -59,6 +61,7 @@ export async function updatePackage(
       allowedTemplates: JSON.stringify(input.allowedTemplates),
       personalLinks: input.personalLinks,
       csvImport: input.csvImport,
+      rsvp: input.rsvp ?? true,
     })
     .where(eq(schema.pkg.id, id))
     .returning();
@@ -274,7 +277,7 @@ export async function getUsage(userId: string): Promise<{
   };
 }
 
-export type FeatureFlag = "personal_links" | "csv_import";
+export type FeatureFlag = "personal_links" | "csv_import" | "rsvp";
 
 /** Server-side feature-flag check (plan M8). */
 export async function hasFeature(
@@ -283,9 +286,9 @@ export async function hasFeature(
 ): Promise<boolean> {
   const effective = await getEffectivePackage(userId);
   if (!effective) return false;
-  return flag === "personal_links"
-    ? effective.pkg.personalLinks
-    : effective.pkg.csvImport;
+  if (flag === "personal_links") return effective.pkg.personalLinks;
+  if (flag === "csv_import") return effective.pkg.csvImport;
+  return effective.pkg.rsvp;
 }
 
 /** True when the template key is in the user's package allow-list. */

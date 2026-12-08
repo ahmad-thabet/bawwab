@@ -34,6 +34,7 @@ export function PackageRow({ pkg }: { pkg: Package }) {
             {templates.join(", ")}
             {!pkg.personalLinks && " - no personal links"}
             {!pkg.csvImport && " - no CSV import"}
+            {!pkg.rsvp && " - no RSVP"}
           </p>
         </div>
         <button

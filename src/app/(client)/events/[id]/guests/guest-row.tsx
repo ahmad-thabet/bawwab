@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import type { Guest } from "@/server/services/guests";
+import type { Rsvp } from "@/server/services/rsvp";
 
 import {
   deleteGuestAction,
@@ -17,10 +18,12 @@ export function GuestRow({
   guest,
   eventId,
   appUrl,
+  rsvp,
 }: {
   guest: Guest;
   eventId: string;
   appUrl: string;
+  rsvp?: Rsvp | null;
 }) {
   const [copied, setCopied] = useState(false);
   const link = `${appUrl}/g/${guest.code}`;
@@ -40,6 +43,18 @@ export function GuestRow({
           {revoked && (
             <span className="ms-2 rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-800">
               revoked
+            </span>
+          )}
+          {rsvp && (
+            <span
+              className={`ms-2 rounded-full px-2 py-0.5 text-xs ${
+                rsvp.status === "yes"
+                  ? "bg-emerald-100 text-emerald-800"
+                  : "bg-neutral-200 text-neutral-700"
+              }`}
+              title={rsvp.note ?? undefined}
+            >
+              {rsvp.status === "yes" ? `RSVP yes (${rsvp.partySize})` : "RSVP no"}
             </span>
           )}
           {guest.openCount > 0 ? (

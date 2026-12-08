@@ -106,6 +106,9 @@ export const event = pgTable("event", {
   title: text("title").notNull(),
   content: text("content").notNull(), // validated JSON (template manifest schema)
   locale: text("locale").notNull().default("en"),
+  rsvpEnabled: boolean("rsvp_enabled").notNull().default(false),
+  rsvpDeadline: timestamp("rsvp_deadline", { withTimezone: true, mode: "date" }),
+  maxPartySize: integer("max_party_size"), // nullable = no cap (plan Q2 default: client can cap)
   slug: text("slug").notNull().unique(),
   status: text("status", { enum: ["draft", "published"] })
     .notNull()
@@ -155,6 +158,7 @@ export const pkg = pgTable("package", {
   allowedTemplates: text("allowed_templates").notNull(), // JSON array of template keys
   personalLinks: boolean("personal_links").notNull().default(true),
   csvImport: boolean("csv_import").notNull().default(true),
+  rsvp: boolean("rsvp").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
     .notNull()
     .defaultNow(),
@@ -205,3 +209,24 @@ export const auditLog = pgTable("audit_log", {
     .notNull()
     .defaultNow(),
 }, (table) => [index("audit_log_created_at_idx").on(table.createdAt)]);
+
+/** A guest's RSVP to an event (plan v0.2.0: yes/no/count per guest). */
+export const rsvpResponse = pgTable("rsvp_response", {
+  id: text("id").primaryKey(),
+  guestId: text("guest_id")
+    .notNull()
+    .unique()
+    .references(() => guest.id, { onDelete: "cascade" }),
+  eventId: text("event_id")
+    .notNull()
+    .references(() => event.id, { onDelete: "cascade" }),
+  status: text("status", { enum: ["yes", "no"] }).notNull(),
+  partySize: integer("party_size").notNull().default(1),
+  note: text("note"),
+  respondedAt: timestamp("responded_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+}, (table) => [index("rsvp_response_event_id_idx").on(table.eventId)]);
