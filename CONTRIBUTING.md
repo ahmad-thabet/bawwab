@@ -46,3 +46,9 @@ pnpm test:integration   # needs DATABASE_URL
 
 Look for the `good first issue` label. Small templates, translations and
 docs fixes are all great starting points.
+
+## Branch and tag protection
+
+`main` is protected: changes land through pull requests (squash merge),
+and force-pushes and deletions are blocked. `v*` release tags cannot be
+moved or deleted. Only the repository owner can bypass these rules.
