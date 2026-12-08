@@ -3,6 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
 import { getDb, schema } from "./db";
 import { hashPassword, verifyPassword } from "./password";
+import { authRateLimitStorage } from "./rate-limit";
 
 function createAuth() {
   return betterAuth({
@@ -42,7 +43,10 @@ function createAuth() {
     },
     rateLimit: {
       enabled: true,
-      storage: "database",
+      // Custom Postgres storage that hashes every key (HMAC with
+      // AUTH_SECRET): the built-in database storage would persist the
+      // raw client IP, which the privacy rules forbid.
+      customStorage: authRateLimitStorage,
     },
   });
 }
