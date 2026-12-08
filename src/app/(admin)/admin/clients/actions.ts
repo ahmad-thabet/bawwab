@@ -3,15 +3,22 @@
 import { revalidatePath } from "next/cache";
 
 import { requireAdmin } from "@/server/guards";
+import { isEmailConfigured, sendEmail } from "@/server/email";
 import {
   createClient,
   resetClientPassword,
+  getUserEmail,
   setClientDisabled,
   logAudit,
 } from "@/server/services/admin";
 import { assignPackage, listPackages } from "@/server/services/packages";
 
-export type AdminFormState = { error?: string; ok?: boolean };
+export type AdminFormState = {
+  error?: string;
+  ok?: boolean;
+  emailed?: boolean;
+  emailFailed?: boolean;
+};
 
 export async function createClientAction(
   _prev: AdminFormState,
@@ -43,6 +50,23 @@ export async function resetPasswordAction(
   }
   const result = await resetClientPassword(admin.id, userId, newPassword);
   if (!result.ok) return { error: "Client not found." };
+  // Optional email adapter (plan v0.2.0): when configured, email the new
+  // temporary password to the client. Without config nothing changes.
+  if (isEmailConfigured()) {
+    const email = await getUserEmail(userId);
+    if (email) {
+      try {
+        await sendEmail({
+          to: email,
+          subject: "Your Bawwab password was reset",
+          text: `An administrator reset your Bawwab password. Your new temporary password is:\n\n${newPassword}\n\nSign in and keep it safe.`,
+        });
+        return { ok: true, emailed: true };
+      } catch {
+        return { ok: true, emailFailed: true };
+      }
+    }
+  }
   return { ok: true };
 }
 
