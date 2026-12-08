@@ -6,12 +6,21 @@ import { getDb, schema } from "../db";
 import { newGuestCode } from "../guest-code";
 import type { GuestRow } from "../csv";
 import { getEvent } from "./events";
+import { assertWithinLimit, hasFeature } from "./packages";
 
 export type Guest = typeof schema.guest.$inferSelect;
 
 export type GuestResult =
   | { ok: true; guest?: Guest; guests?: Guest[]; count?: number }
-  | { ok: false; error: "event_not_found" | "guest_not_found" };
+  | {
+      ok: false;
+      error:
+        | "event_not_found"
+        | "guest_not_found"
+        | "no_subscription"
+        | "limit_exceeded"
+        | "feature_disabled";
+    };
 
 async function ownedEvent(eventId: string, ownerId: string) {
   return getEvent(eventId, ownerId);
@@ -37,6 +46,13 @@ export async function addGuest(
   if (!(await ownedEvent(eventId, ownerId))) {
     return { ok: false, error: "event_not_found" };
   }
+  // Package enforcement (plan M8): guest limit (an expired package
+  // reports no_subscription), then the personal-links flag.
+  const within = await assertWithinLimit(ownerId, "add_guests", 1, eventId);
+  if (!within.ok) return { ok: false, error: within.error };
+  if (!(await hasFeature(ownerId, "personal_links"))) {
+    return { ok: false, error: "feature_disabled" };
+  }
   const rows = await getDb()
     .insert(schema.guest)
     .values({
@@ -58,6 +74,21 @@ export async function addGuests(
 ): Promise<GuestResult> {
   if (!(await ownedEvent(eventId, ownerId))) {
     return { ok: false, error: "event_not_found" };
+  }
+  // Package enforcement (plan M8): the per-event guest limit on the
+  // whole batch, then the personal-links and csv-import flags.
+  const within = await assertWithinLimit(
+    ownerId,
+    "add_guests",
+    inputs.length,
+    eventId,
+  );
+  if (!within.ok) return { ok: false, error: within.error };
+  if (!(await hasFeature(ownerId, "personal_links"))) {
+    return { ok: false, error: "feature_disabled" };
+  }
+  if (!(await hasFeature(ownerId, "csv_import"))) {
+    return { ok: false, error: "feature_disabled" };
   }
   if (inputs.length === 0) return { ok: true, guests: [], count: 0 };
   const rows = await getDb()

@@ -6,6 +6,7 @@ import { createAdminUser } from "@/server/services/setup";
 import { createEvent } from "@/server/services/events";
 import { addGuest } from "@/server/services/guests";
 import { eq } from "drizzle-orm";
+import { grantTestPackage } from "./helpers";
 
 let ownerId: string;
 let eventId: string;
@@ -31,6 +32,7 @@ beforeAll(async () => {
   });
   const users = await getDb().select().from(schema.user);
   ownerId = users.find((u) => u.name === "Tracker")!.id;
+  await grantTestPackage(ownerId);
   const created = await createEvent({
     ownerId,
     templateKey: "wedding-classic",

@@ -136,3 +136,50 @@ export const guest = pgTable("guest", {
     .notNull()
     .defaultNow(),
 }, (table) => [index("guest_event_id_idx").on(table.eventId)]);
+
+// --- Packages and subscriptions (plan M8, section 7) ---
+
+/**
+ * A package (plan) the operator offers: limits, allowed templates and
+ * feature flags. Limits are enforced server-side by assertWithinLimit.
+ */
+export const pkg = pgTable("package", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  priceNote: text("price_note"), // free text for MVP (plan section 7)
+  durationDays: integer("duration_days"), // nullable = no expiry
+  maxEvents: integer("max_events").notNull(),
+  maxGuestsPerEvent: integer("max_guests_per_event").notNull(),
+  maxTotalGuests: integer("max_total_guests"), // nullable = unlimited
+  allowedTemplates: text("allowed_templates").notNull(), // JSON array of template keys
+  personalLinks: boolean("personal_links").notNull().default(true),
+  csvImport: boolean("csv_import").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+}, (table) => [index("package_name_idx").on(table.name)]);
+
+/**
+ * A client's subscription to a package. An expired subscription keeps
+ * existing links working (grace) but blocks new content (plan M8).
+ */
+export const subscription = pgTable("subscription", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  packageId: text("package_id")
+    .notNull()
+    .references(() => pkg.id, { onDelete: "restrict" }),
+  status: text("status", { enum: ["active", "expired", "cancelled"] })
+    .notNull()
+    .default("active"),
+  startsAt: timestamp("starts_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+  endsAt: timestamp("ends_at", { withTimezone: true, mode: "date" }),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+}, (table) => [index("subscription_user_id_idx").on(table.userId)]);

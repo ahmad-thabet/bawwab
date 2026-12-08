@@ -14,5 +14,5 @@ export async function createEventAction(formData: FormData) {
     locale: String(formData.get("locale") ?? "en"),
   });
   if (result.ok) redirect(`/events/${result.event.id}`);
-  redirect("/dashboard?error=unknown_template");
+  redirect(`/dashboard?error=${result.error}`);
 }
