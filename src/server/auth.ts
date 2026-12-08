@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
 import { getDb, schema } from "./db";
+import { isEmailConfigured, sendEmail } from "./email";
 import { hashPassword, verifyPassword } from "./password";
 import { authRateLimitStorage } from "./rate-limit";
 
@@ -14,10 +15,22 @@ function createAuth() {
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 8,
-      // Self-signup is disabled in the MVP: clients are admin-created
-      // and the first admin comes from /setup (plan section 2).
+      // Self-signup is disabled at the auth layer: signups go through
+      // the gated signup service (plan v0.3.0).
       disableSignUp: true,
+      // Verification can only be required when the operator configured
+      // email (plan v0.2.0 adapter is off by default).
+      requireEmailVerification: isEmailConfigured(),
       password: { hash: hashPassword, verify: verifyPassword },
+    },
+    emailVerification: {
+      sendVerificationEmail: async ({ user, url }) => {
+        await sendEmail({
+          to: user.email,
+          subject: "Verify your Bawwab email",
+          text: `Confirm your email by opening this link:\n\n${url}\n\nIf you did not create an account, you can ignore this message.`,
+        });
+      },
     },
     user: {
       additionalFields: {

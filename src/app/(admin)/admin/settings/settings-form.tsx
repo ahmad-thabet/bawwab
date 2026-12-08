@@ -11,10 +11,18 @@ export function SettingsForm({
   siteName,
   logoUrl,
   defaultLocale,
+  signupEnabled,
+  trialPackageId,
+  signupDailyCap,
+  packages,
 }: {
   siteName: string;
   logoUrl: string;
   defaultLocale: string;
+  signupEnabled: boolean;
+  trialPackageId: string;
+  signupDailyCap: string;
+  packages: { id: string; name: string }[];
 }) {
   const [state, formAction, pending] = useActionState(saveSettingsAction, {});
   return (
@@ -38,6 +46,44 @@ export function SettingsForm({
           <option value="ar">العربية</option>
         </select>
       </div>
+      <fieldset className="rounded-md border border-neutral-200 p-4">
+        <legend className="px-1 text-sm font-semibold">Self-signup (off by default)</legend>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="signup_enabled" defaultChecked={signupEnabled} />
+          Open sign-up
+        </label>
+        <div className="mt-3">
+          <label htmlFor="trial_package_id" className="text-sm font-medium">
+            Trial package for new signups
+          </label>
+          <select
+            id="trial_package_id"
+            name="trial_package_id"
+            defaultValue={trialPackageId}
+            className={inputClass}
+          >
+            <option value="">None (sign-up stays closed)</option>
+            {packages.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="mt-3">
+          <label htmlFor="signup_daily_cap" className="text-sm font-medium">
+            Daily signup cap (empty = 20)
+          </label>
+          <input
+            id="signup_daily_cap"
+            name="signup_daily_cap"
+            type="number"
+            min={1}
+            defaultValue={signupDailyCap}
+            className={inputClass}
+          />
+        </div>
+      </fieldset>
       <button
         type="submit"
         disabled={pending}

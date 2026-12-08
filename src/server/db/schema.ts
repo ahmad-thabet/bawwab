@@ -216,6 +216,10 @@ export const subscription = pgTable("subscription", {
   status: text("status", { enum: ["active", "expired", "cancelled"] })
     .notNull()
     .default("active"),
+  /** Where the subscription came from: "admin" (assigned) or "trial" (self-signup). */
+  source: text("source").notNull().default("admin"),
+  /** Set for trial subscriptions; expiry rules treat it like ends_at. */
+  trialEndsAt: timestamp("trial_ends_at", { withTimezone: true, mode: "date" }),
   startsAt: timestamp("starts_at", { withTimezone: true, mode: "date" })
     .notNull()
     .defaultNow(),

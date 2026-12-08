@@ -158,8 +158,12 @@ export async function getEffectivePackage(
     .limit(1);
   const row = rows[0];
   if (row) {
-    if (row.subscription.endsAt && row.subscription.endsAt < new Date()) {
+    const now = new Date();
+    if (row.subscription.endsAt && row.subscription.endsAt < now) {
       return null; // expired = grace
+    }
+    if (row.subscription.trialEndsAt && row.subscription.trialEndsAt < now) {
+      return null; // trial over = grace
     }
     return row;
   }
