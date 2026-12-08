@@ -5,6 +5,8 @@ import { and, desc, eq, max } from "drizzle-orm";
 import { getDb, schema } from "../db";
 import { logAudit } from "./admin";
 
+export { formatAmount, invoiceNumber } from "@/lib/billing";
+
 export type Invoice = typeof schema.invoice.$inferSelect;
 export type Payment = typeof schema.payment.$inferSelect;
 
@@ -191,11 +193,3 @@ export async function voidInvoice(
   return { ok: true, invoice: rows[0] };
 }
 
-/** Display helper: INV-7 style numbers. */
-export function invoiceNumber(n: number): string {
-  return `INV-${n}`;
-}
-
-export function formatAmount(amount: number, currency: string): string {
-  return `${amount} ${currency}`;
-}

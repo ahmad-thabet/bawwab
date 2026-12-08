@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import type { InvoiceRow } from "@/server/services/billing";
-import { formatAmount, invoiceNumber } from "@/server/services/billing";
+import { formatAmount, invoiceNumber } from "@/lib/billing";
 
 import { markPaidAction, voidInvoiceAction } from "./actions";
 
