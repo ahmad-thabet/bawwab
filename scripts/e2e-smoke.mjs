@@ -24,8 +24,14 @@ async function main() {
   expect(pub.status === 200, "published invite returns 200");
   const html = await pub.text();
   expect(html.includes("Layla"), "invite shows template content");
-  expect(pub.headers.get("x-robots-tag")).toBe("noindex, nofollow");
-  expect(pub.headers.get("referrer-policy")).toBe("no-referrer");
+  expect(
+    pub.headers.get("x-robots-tag") === "noindex, nofollow",
+    "noindex header set",
+  );
+  expect(
+    pub.headers.get("referrer-policy") === "no-referrer",
+    "no-referrer header set",
+  );
 
   const draft = await fetch(`${base}/i/${draftSlug}`);
   expect(draft.status === 404, "draft invite returns 404");
