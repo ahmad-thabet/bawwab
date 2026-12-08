@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { getDb, schema } from "@/server/db";
 import { createAdminUser } from "@/server/services/setup";
-import { createEvent } from "@/server/services/events";
+import { createEvent, updateEvent } from "@/server/services/events";
 import { addGuest, addGuests, resolveGuestCode } from "@/server/services/guests";
 import { publishEvent } from "@/server/services/publish";
 import {
@@ -183,7 +183,13 @@ describe("packages and limits", () => {
     const eventId = created.event.id;
     const added = await addGuest(eventId, userId, { name: "Grace Guest" });
     if (!added.ok || !added.guest) throw new Error("setup failed");
-    await publishEvent(eventId, userId);
+    await updateEvent({
+      id: eventId,
+      ownerId: userId,
+      content: { couple_names: "A & B", date: "2026-06-20", venue: "Hall" },
+    });
+    const published = await publishEvent(eventId, userId);
+    if (!published.ok) throw new Error("setup failed: not published");
 
     // Expire the subscription (end date in the past).
     await assignPackage(userId, pkg.id, new Date(Date.now() - 60_000));
