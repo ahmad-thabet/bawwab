@@ -1,4 +1,4 @@
-import { bigint, boolean, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { bigint, boolean, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 /**
  * Key-value site settings managed by the operator (site name, logo,
@@ -95,3 +95,25 @@ export const rateLimit = pgTable("rate_limit", {
   count: integer("count"),
   lastRequest: bigint("last_request", { mode: "number" }),
 });
+
+/** An invitation built from a template by a client (plan section 9). */
+export const event = pgTable("event", {
+  id: text("id").primaryKey(),
+  ownerId: text("owner_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  templateKey: text("template_key").notNull(),
+  title: text("title").notNull(),
+  content: text("content").notNull(), // validated JSON (template manifest schema)
+  locale: text("locale").notNull().default("en"),
+  slug: text("slug").notNull().unique(),
+  status: text("status", { enum: ["draft", "published"] })
+    .notNull()
+    .default("draft"),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+}, (table) => [index("event_owner_id_idx").on(table.ownerId)]);
