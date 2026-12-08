@@ -1,4 +1,22 @@
 {
   "appName": "Bawwab",
-  "tagline": "Digital invitations, made simple"
+  "tagline": "Digital invitations, made simple",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "dashboard": "Dashboard",
+  "admin": "Admin",
+  "events": "Events",
+  "guests": "Guests",
+  "packages": "Packages",
+  "templates": "Templates",
+  "settings": "Settings",
+  "opened": "Opened",
+  "notOpened": "Not opened",
+  "revoked": "Revoked",
+  "disabled": "Disabled",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "create": "Create",
+  "loading": "Loading..."
 }

@@ -1,4 +1,22 @@
 {
-  "appName": "Bawwab",
-  "tagline": "دعوات رقمية، بكل بساطة"
+  "appName": "بوّاب",
+  "tagline": "دعوات رقمية، بكل بساطة",
+  "signIn": "تسجيل الدخول",
+  "signOut": "تسجيل الخروج",
+  "dashboard": "لوحة التحكم",
+  "admin": "الإدارة",
+  "events": "المناسبات",
+  "guests": "الضيوف",
+  "packages": "الباقات",
+  "templates": "القوالب",
+  "settings": "الإعدادات",
+  "opened": "تم الفتح",
+  "notOpened": "لم يُفتح",
+  "revoked": "ملغى",
+  "disabled": "معطّل",
+  "save": "حفظ",
+  "cancel": "إلغاء",
+  "delete": "حذف",
+  "create": "إنشاء",
+  "loading": "جارٍ التحميل..."
 }

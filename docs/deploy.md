@@ -1,0 +1,82 @@
+# Deploying Bawwab
+
+Bawwab deploys to Vercel with a Neon Postgres database in about ten
+minutes. Everything below uses free tiers.
+
+## 1. Fork or clone
+
+Fork the repository on GitHub (or push a clone to your own repo). Keep
+the fork public if you want free GitHub Actions CI.
+
+## 2. Create the database
+
+Create a Neon project at [neon.tech](https://neon.tech). The easiest
+path is the **Neon integration on Vercel** (step 3 does both at once),
+which also sets the environment variables for you. If you create the
+project by hand, copy the pooled connection string.
+
+## 3. Import into Vercel
+
+1. In Vercel, **Add New > Project** and import your fork.
+2. Vercel detects Next.js automatically. The repo's `vercel.json` sets
+   the build command, which installs dependencies, builds the app, and
+   runs database migrations on every deploy.
+3. If you did not use the Neon integration, add the Neon integration
+   from the Vercel Marketplace, or set `DATABASE_URL` manually.
+
+## 4. Environment variables
+
+| Variable | Required | What it is |
+| --- | --- | --- |
+| `DATABASE_URL` | yes | Neon pooled connection string. Set automatically by the Neon integration. |
+| `AUTH_SECRET` | yes | Long random string (32+ characters) that signs sessions. Generate one with `openssl rand -base64 32`. |
+| `APP_URL` | yes | The public URL of the deployment, e.g. `https://invites.example.com`. Used to build guest links. |
+| `SETUP_TOKEN` | yes | One-time token that gates the first-admin page. Any long random string. |
+
+Redeploy after adding variables so the build picks them up.
+
+## 5. Migrations
+
+Migrations run automatically during the Vercel build
+(`scripts/vercel-build.mjs` runs `drizzle-kit migrate` before
+`next build`). The migration that creates the packages tables also seeds
+a default **Free** package, so new clients work out of the box.
+
+To run them by hand instead:
+
+```bash
+pnpm install
+DATABASE_URL=... pnpm db:migrate
+```
+
+## 6. Create the first admin
+
+1. Visit `https://your-deployment/setup`.
+2. Enter your `SETUP_TOKEN` and the admin's name, email and password.
+3. The page locks permanently once an admin exists.
+
+Backup path if you cannot reach the page:
+
+```bash
+DATABASE_URL=... pnpm create-admin
+```
+
+## 7. Turn off Vercel Deployment Protection
+
+Guest invitation links are public. If **Deployment Protection**
+(Vercel Authentication) is enabled on the project, guests will hit a
+login wall. Turn it off under **Settings > Deployment Protection** for
+the production environment.
+
+## 8. Verify
+
+- `/` shows the landing page.
+- `/api/health` returns `{"ok":true}`.
+- Sign in at `/login`, open `/admin`, and create your first client.
+
+## Notes
+
+- Keep `SETUP_TOKEN` set even after setup; removing it is fine too,
+  since `/setup` is already locked.
+- The repo includes CI (`.github/workflows`) that runs typecheck, unit
+  tests, and integration tests against a Postgres service on every PR.
