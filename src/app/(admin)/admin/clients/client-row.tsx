@@ -9,6 +9,7 @@ import {
   resetPasswordAction,
   setDisabledAction,
 } from "./actions";
+import { InvoiceForm } from "./invoice-form";
 
 const btn = "rounded-md border border-neutral-300 px-2 py-1 text-xs";
 
@@ -22,6 +23,7 @@ export function ClientRow({
   packages: { id: string; name: string }[];
 }) {
   const [message, setMessage] = useState<string | null>(null);
+  const [showInvoiceForm, setShowInvoiceForm] = useState(false);
   return (
     <li className="rounded-lg border border-neutral-200 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -90,6 +92,13 @@ export function ClientRow({
           <button
             type="button"
             className={btn}
+            onClick={() => setShowInvoiceForm((v) => !v)}
+          >
+            New invoice
+          </button>
+          <button
+            type="button"
+            className={btn}
             onClick={async () => {
               await setDisabledAction(client.id, !client.disabled);
               setMessage(client.disabled ? "Enabled." : "Disabled.");
@@ -99,6 +108,7 @@ export function ClientRow({
           </button>
         </div>
       </div>
+      {showInvoiceForm && <InvoiceForm userId={client.id} packages={packages} />}
       {message && <p className="mt-1 text-xs text-neutral-500">{message}</p>}
     </li>
   );

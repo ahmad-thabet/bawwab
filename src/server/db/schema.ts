@@ -271,3 +271,52 @@ export const rsvpResponse = pgTable("rsvp_response", {
     .notNull()
     .defaultNow(),
 }, (table) => [index("rsvp_response_event_id_idx").on(table.eventId)]);
+
+// --- Billing (plan v0.3.0: manual payments and invoices) ---
+
+/**
+ * A manually issued invoice for a client (bank/wallet transfer; no payment
+ * provider integration in v0.3.0). When paid and packageId is set, the
+ * client's subscription moves to that package (upgrade/downgrade flow).
+ */
+export const invoice = pgTable("invoice", {
+  id: text("id").primaryKey(),
+  /** Sequential human-facing number, shown as INV-<number>. */
+  number: integer("number").notNull().unique(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  /** The package the client pays for; null = payment with no package change. */
+  packageId: text("package_id").references(() => pkg.id, { onDelete: "set null" }),
+  /** Whole currency units (manual invoices; no minor-unit arithmetic). */
+  amount: integer("amount").notNull(),
+  currency: text("currency").notNull().default("ILS"),
+  note: text("note"),
+  status: text("status", { enum: ["open", "paid", "void"] })
+    .notNull()
+    .default("open"),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+  paidAt: timestamp("paid_at", { withTimezone: true, mode: "date" }),
+}, (table) => [index("invoice_user_id_idx").on(table.userId)]);
+
+/** Record that an invoice was paid manually (transfer reference, method). */
+export const payment = pgTable("payment", {
+  id: text("id").primaryKey(),
+  invoiceId: text("invoice_id")
+    .notNull()
+    .unique()
+    .references(() => invoice.id, { onDelete: "cascade" }),
+  method: text("method", {
+    enum: ["bank_transfer", "wallet", "cash", "other"],
+  }).notNull(),
+  /** Transfer/reference number the operator typed in. */
+  reference: text("reference"),
+  recordedBy: text("recorded_by")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+});
