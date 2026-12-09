@@ -13,6 +13,8 @@ import { listRsvps, rsvpStats } from "@/server/services/rsvp";
 import { shareMessage } from "@/lib/share";
 
 import { EmailPanel } from "./email-panel";
+import { DoorPanel } from "./door-panel";
+import { doorLinkStatus } from "@/server/services/checkin";
 import { emailEnabled, emailStatusByGuest } from "@/server/services/mail";
 import { BulkBar } from "./bulk-bar";
 import { AddGuestForm, ImportForm } from "./guest-forms";
@@ -122,6 +124,17 @@ export default async function GuestsPage({
           guestIds={allGuests.filter((gu) => gu.email && !gu.sentAt && !gu.revokedAt).map((gu) => gu.id)}
         />
       </div>
+      <section className={`${cardClass} mt-6`}>
+        <h2 className="font-semibold">{t.app.doorAdmin.title}</h2>
+        <div className="mt-2">
+          <DoorPanel eventId={id} active={(await doorLinkStatus(id, user.id))?.active ?? false} />
+        </div>
+        <p className="mt-2 text-sm">
+          <Link className="font-medium hover:underline" href={`/events/${id}/checkin`}>
+            {t.app.doorAdmin.report}
+          </Link>
+        </p>
+      </section>
       <div className="mt-6 flex items-center justify-between">
         <h2 className="font-semibold">{g.listTitle}</h2>
         <a

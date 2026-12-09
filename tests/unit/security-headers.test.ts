@@ -35,6 +35,16 @@ describe("security headers", () => {
     expect(headersFor(all, "/g/:rest*")["Cache-Control"]).toBe("private, no-store");
   });
 
+  it("keeps the door link out of referrers, indexes and caches, and allows the camera there only", async () => {
+    const all = await rules();
+    const h = headersFor(all, "/door/:rest*");
+    expect(h["Referrer-Policy"]).toBe("no-referrer");
+    expect(h["X-Robots-Tag"]).toContain("noindex");
+    expect(h["Cache-Control"]).toBe("private, no-store");
+    expect(h["Permissions-Policy"]).toContain("camera=(self)");
+    expect(headersFor(all, "/:path*")["Permissions-Policy"]).toContain("camera=()");
+  });
+
   it("lets the editor frame its own preview only", async () => {
     const h = headersFor(await rules(), "/preview/:path*");
     expect(h["X-Frame-Options"]).toBe("SAMEORIGIN");
