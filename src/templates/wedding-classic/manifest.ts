@@ -5,6 +5,11 @@ export const manifest: TemplateManifest = {
   name: { en: "Classic Wedding", ar: "زفاف كلاسيكي" },
   category: "wedding",
   supportsRtl: true,
+  license: "Original layout built with CSS and system fonts. No third-party images or fonts.",
+  sample: {
+    en: { couple_names: "Layla & Omar", date: "2027-06-20", time: "18:00", venue: "Grand Hall, Ramallah" },
+    ar: { couple_names: "ليلى وعمر", date: "2027-06-20", time: "18:00", venue: "قاعة الأفراح، رام الله" },
+  },
   fields: [
     {
       id: "couple_names",

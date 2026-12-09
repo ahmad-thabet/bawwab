@@ -4,6 +4,37 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.11.0] - 2026-12-09
+
+"Get paid and grow".
+
+### Added
+
+- Payments (manual only): admins define ways to pay with English and Arabic
+  instructions; clients see them on a new Billing page and can send "I paid"
+  with a method, reference and optional receipt image; admins accept (invoice
+  marked paid) or reject with a reason. Both are audit-logged.
+- Unique readable invoice reference (for example `BW-0007-K4F2`), a due date,
+  an overdue list and an optional reminder email (works only when email is
+  configured; at most once a week per invoice). Migration 0023.
+- `PaymentMethod` interface around the manual flow, and
+  `docs/payment-methods.md` on adding a provider. No provider is included.
+- Template contributor kit: `pnpm template:new`, a required license note and
+  EN/AR sample data in every manifest, an admin preview with dummy data, a
+  checklist, and tests that fail when Arabic strings, a license note or sample
+  data are missing.
+- Three templates: baby shower, anniversary, Eid or Ramadan gathering. Own
+  CSS, system fonts, no images.
+- Landing page SEO: per-language title and description, canonical, hreflang,
+  generated Open Graph image, structured data, sitemap (landing only) and
+  robots rules. `/i`, `/g` and `/door` stay out of search.
+- Light, dark and auto theme for the signed-in areas. Invitations are unchanged.
+
+### Notes
+
+- Arabic strings are unreviewed machine-assisted translations.
+- Dark mode and the new templates were checked by tests only, not by eye.
+
 ## [0.10.0] - 2026-12-09
 
 "At the door": check-in for events.

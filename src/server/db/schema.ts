@@ -392,6 +392,12 @@ export const invoice = pgTable("invoice", {
     .notNull()
     .defaultNow(),
   paidAt: timestamp("paid_at", { withTimezone: true, mode: "date" }),
+  /** Readable unique code the client quotes on the transfer, e.g. BW-0007-A1B2. */
+  reference: text("reference").unique(),
+  /** Payment is overdue once this has passed and the invoice is still open. */
+  dueAt: timestamp("due_at", { withTimezone: true, mode: "date" }),
+  /** Last time an overdue email reminder was sent. */
+  remindedAt: timestamp("reminded_at", { withTimezone: true, mode: "date" }),
 }, (table) => [index("invoice_user_id_idx").on(table.userId)]);
 
 /** Record that an invoice was paid manually (transfer reference, method). */
@@ -479,3 +485,33 @@ export const checkin = pgTable("checkin", {
   arrived: integer("arrived").notNull().default(1),
   checkedInAt: timestamp("checked_in_at", { withTimezone: true, mode: "date" }).notNull(),
 }, (table) => [index("checkin_event_idx").on(table.eventId)]);
+
+/** A way to pay, defined by the admin with instructions in both languages (plan v0.11.0 item 1). */
+export const paymentMethod = pgTable("payment_method", {
+  id: text("id").primaryKey(),
+  kind: text("kind", { enum: ["bank_transfer", "wallet", "cash", "other"] }).notNull(),
+  nameEn: text("name_en").notNull(),
+  nameAr: text("name_ar").notNull(),
+  instructionsEn: text("instructions_en").notNull().default(""),
+  instructionsAr: text("instructions_ar").notNull().default(""),
+  enabled: boolean("enabled").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
+/** A client's "I paid" note with an optional receipt image, reviewed by the admin (item 2). */
+export const paymentSubmission = pgTable("payment_submission", {
+  id: text("id").primaryKey(),
+  invoiceId: text("invoice_id")
+    .notNull()
+    .references(() => invoice.id, { onDelete: "cascade" }),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  methodId: text("method_id").references(() => paymentMethod.id, { onDelete: "set null" }),
+  reference: text("reference"),
+  receiptUrl: text("receipt_url"),
+  status: text("status", { enum: ["pending", "accepted", "rejected"] }).notNull().default("pending"),
+  rejectReason: text("reject_reason"),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  decidedAt: timestamp("decided_at", { withTimezone: true, mode: "date" }),
+}, (table) => [index("payment_submission_status_idx").on(table.status)]);

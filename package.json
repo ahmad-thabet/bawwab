@@ -1,6 +1,6 @@
 {
   "name": "bawwab",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "description": "Bawwab - open-source digital invitation system",
   "license": "MIT",
@@ -16,6 +16,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "create-admin": "tsx scripts/create-admin.ts",
+    "template:new": "node scripts/new-template.mjs",
     "db:seed": "tsx scripts/seed-demo.ts",
     "test:e2e": "playwright test"
   },

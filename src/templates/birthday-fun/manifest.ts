@@ -5,6 +5,11 @@ export const manifest: TemplateManifest = {
   name: { en: "Fun Birthday", ar: "عيد ميلاد مرح" },
   category: "birthday",
   supportsRtl: true,
+  license: "Original layout built with CSS and system fonts. No third-party images or fonts.",
+  sample: {
+    en: { celebrant_name: "Lina", date: "2027-06-20", time: "18:00", venue: "Garden Cafe" },
+    ar: { celebrant_name: "لينا", date: "2027-06-20", time: "18:00", venue: "مقهى الحديقة" },
+  },
   fields: [
     {
       id: "celebrant_name",

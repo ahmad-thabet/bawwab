@@ -15,6 +15,9 @@ const templateArt: Record<string, string> = {
   "graduation-party": "from-sky-500 to-indigo-700",
   "engagement-elegance": "from-amber-300 to-rose-500",
   "corporate-event": "from-slate-500 to-slate-800",
+  "baby-shower": "from-teal-300 to-teal-600",
+  anniversary: "from-rose-400 to-rose-800",
+  "eid-gathering": "from-emerald-500 to-emerald-800",
 };
 
 function FeatureIcon({ index }: { index: number }) {

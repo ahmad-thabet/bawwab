@@ -1,9 +1,13 @@
 import { headers } from "next/headers";
 
+import type { Metadata } from "next";
+
 import { EventLinks } from "@/components/event-links";
 import { Landing } from "@/components/landing";
 import { defaultLocale, getMessages, isLocale, type Locale } from "@/i18n";
 import { eventLinks } from "@/lib/event-links";
+import { landingJsonLd, landingMetadata } from "@/lib/seo";
+import { requestAppUrl } from "@/server/app-url";
 import { resolveHost } from "@/server/services/domains";
 import {
   getLatestPublishedForClient,
@@ -20,6 +24,22 @@ function detectLocale(acceptLanguage: string | null, lang?: string): Locale {
   const accept = acceptLanguage?.toLowerCase() ?? "";
   if (/(^|[,;\s])ar([-,;]|$)/.test(accept)) return "ar";
   return defaultLocale;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ lang?: string }>;
+}): Promise<Metadata> {
+  const headerList = await headers();
+  const host = headerList.get("host");
+  // A mapped custom domain shows an invitation, not the landing page.
+  if (host && (await resolveHost(host).catch(() => null))) {
+    return { robots: { index: false, follow: false } };
+  }
+  const { lang } = await searchParams;
+  const locale = detectLocale(headerList.get("accept-language"), lang);
+  return landingMetadata(await requestAppUrl(), locale, getMessages(locale).landing.seo);
 }
 
 export default async function HomePage({
@@ -70,7 +90,16 @@ export default async function HomePage({
   const signupOpen =
     (await isSignupEnabled().catch(() => false)) &&
     (await trialPackageId().catch(() => null)) != null;
+  const messages = getMessages(locale);
   return (
-    <Landing locale={locale} messages={getMessages(locale)} signupOpen={signupOpen} />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(landingJsonLd(messages.landing.seo, locale)).replace(/</g, "\\u003c"),
+        }}
+      />
+      <Landing locale={locale} messages={messages} signupOpen={signupOpen} />
+    </>
   );
 }

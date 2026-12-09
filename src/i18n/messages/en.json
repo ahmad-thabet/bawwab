@@ -108,6 +108,11 @@
       "graduation": "Graduation",
       "engagement": "Engagement",
       "corporate": "Corporate"
+    },
+    "seo": {
+      "title": "Bawwab: digital invitations with RSVP, in English and Arabic",
+      "description": "Open-source digital invitations for weddings, birthdays and every occasion. Share a link, collect RSVPs and follow every open, in English and Arabic.",
+      "alt": "Bawwab digital invitations"
     }
   },
   "invite": {
@@ -142,7 +147,10 @@
       "retry": "Try again",
       "yes": "Yes",
       "no": "No",
-      "none": "None"
+      "none": "None",
+      "themeSystem": "Theme: auto",
+      "themeDark": "Theme: dark",
+      "themeLight": "Theme: light"
     },
     "auth": {
       "loginTitle": "Sign in to Bawwab",
@@ -202,7 +210,9 @@
       "domains": "Domains",
       "packages": "Packages",
       "templates": "Templates",
-      "settings": "Settings"
+      "settings": "Settings",
+      "payments": "Payments",
+      "billing": "Billing"
     },
     "dashboard": {
       "title": "Your events",
@@ -709,6 +719,71 @@
       "noGroup": "No group",
       "total": "Total",
       "exportCsv": "Download CSV"
+    },
+    "pay": {
+      "adminTitle": "Payments",
+      "pendingTitle": "Payments to check",
+      "nonePending": "Nothing waiting.",
+      "ref": "Ref {ref}",
+      "viewReceipt": "View receipt",
+      "markReceived": "Mark received",
+      "reason": "Reason",
+      "reject": "Reject",
+      "overdueTitle": "Overdue invoices",
+      "noneOverdue": "No overdue invoices.",
+      "dueOn": "Due {when}.",
+      "sendReminders": "Email reminders",
+      "emailOff": "Email is not set up.",
+      "methodsTitle": "Ways to pay",
+      "methodsIntro": "Shown to clients on their billing page. Add bank or wallet details in both languages.",
+      "kind": "Type",
+      "nameEn": "Name (English)",
+      "nameAr": "Name (Arabic)",
+      "instructionsEn": "Instructions (English)",
+      "instructionsAr": "Instructions (Arabic)",
+      "enabled": "Shown to clients",
+      "saveMethod": "Save",
+      "createMethod": "Create method",
+      "deleteMethod": "Delete",
+      "kinds": {
+        "bank_transfer": "Bank transfer",
+        "wallet": "Wallet",
+        "cash": "Cash",
+        "other": "Other"
+      },
+      "notes": {
+        "saved": "Saved.",
+        "invalid": "That did not work. Check the fields.",
+        "deleted": "Deleted.",
+        "accepted": "Invoice marked paid.",
+        "rejected": "Rejected.",
+        "reason": "A reason is required.",
+        "reminded": "Reminders sent.",
+        "emailoff": "Email is not set up."
+      },
+      "clientTitle": "Billing",
+      "noInvoices": "No invoices.",
+      "status": {
+        "open": "Open",
+        "paid": "Paid",
+        "void": "Void"
+      },
+      "quoteRef": "Quote {ref} on your transfer.",
+      "waiting": "Waiting for confirmation.",
+      "rejectedWhy": "Last payment was not accepted: {reason}",
+      "method": "How you paid",
+      "yourRef": "Your transfer reference (optional)",
+      "receipt": "Receipt photo (optional)",
+      "iPaid": "I paid",
+      "clientNotes": {
+        "sent": "Thanks. We will confirm your payment soon.",
+        "not_found": "Invoice not found.",
+        "not_open": "That invoice is not open.",
+        "already_pending": "A payment is already waiting.",
+        "bad_receipt": "The receipt must be a small JPG, PNG or WebP image.",
+        "store_unavailable": "Receipt upload is not available.",
+        "bad_input": "Check the details and try again."
+      }
     }
   }
 }
