@@ -127,6 +127,11 @@ export default async function DashboardPage({
           ))}
         </ul>
       )}
+      <p className="mt-8 text-sm">
+        <a href="/dashboard/export" download className="text-brand-700 underline">
+          {d.exportData}
+        </a>
+      </p>
     </main>
   );
 }

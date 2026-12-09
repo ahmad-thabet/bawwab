@@ -84,3 +84,11 @@ export async function uploadImageAction(
   if (!result.ok) return { error: result.error };
   return { url: result.upload.url };
 }
+
+/** Permanently deletes the event with its guests and images (v0.8.0). */
+export async function deleteEventAction(id: string): Promise<SaveState> {
+  const user = await requireUser();
+  const { deleteEventAndData } = await import("@/server/services/privacy");
+  const ok = await deleteEventAndData(id, user.id);
+  return ok ? { status: "saved" } : { status: "error", error: "not_found" };
+}

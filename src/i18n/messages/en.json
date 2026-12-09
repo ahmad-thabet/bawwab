@@ -224,7 +224,8 @@
       "errTemplateNotAllowed": "Your package does not include that template.",
       "errLimit": "You have reached your package limit.",
       "errNoSubscription": "Your package has expired. Existing links keep working, but creating new content is blocked.",
-      "errGeneric": "Something went wrong."
+      "errGeneric": "Something went wrong.",
+      "exportData": "Download all my data (JSON)"
     },
     "guests": {
       "back": "Back to editor",
@@ -602,6 +603,13 @@
       "ungrouped": "No group",
       "empty": "No guests yet, so there is nothing to summarize.",
       "back": "Back to editor"
+    },
+    "deleteEvent": {
+      "start": "Delete this event",
+      "warning": "This permanently deletes the event, its guests, RSVPs and uploaded images. It cannot be undone.",
+      "confirm": "Delete permanently",
+      "cancel": "Keep it",
+      "failed": "Could not delete the event. Try again."
     }
   }
 }
