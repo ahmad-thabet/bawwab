@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { twoFactor } from "better-auth/plugins";
 
 import { allowedAuthHosts, trustedOriginsForRequest } from "./app-url";
 import { getDb, schema } from "./db";
@@ -36,6 +37,8 @@ function createAuth() {
       // it under NODE_ENV=test, which would hide a regression here).
       disableOriginCheck: false,
     },
+    // Optional TOTP for admins (v1.0.0). Nothing changes for an account until it enables it.
+    plugins: [twoFactor({ issuer: "Bawwab" })],
     databaseHooks: {
       session: {
         create: {
