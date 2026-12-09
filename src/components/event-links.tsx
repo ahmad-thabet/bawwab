@@ -1,8 +1,8 @@
 import type { Locale } from "@/i18n";
 
 const labels = {
-  en: { calendar: "Add to calendar", maps: "Open in Maps" },
-  ar: { calendar: "أضف إلى التقويم", maps: "افتح في الخرائط" },
+  en: { calendar: "Add to calendar", maps: "Open in Maps", ics: "Download .ics" },
+  ar: { calendar: "أضف إلى التقويم", maps: "افتح في الخرائط", ics: "تنزيل ملف التقويم (.ics)" },
 } as const;
 
 function CalendarIcon() {
@@ -50,12 +50,18 @@ export function EventLinks({
   calendarUrl,
   mapsUrl,
   locale,
+  icsUrl,
+  whenLabel,
 }: {
   calendarUrl: string | null;
   mapsUrl: string | null;
   locale: Locale;
+  /** Same-origin path of the .ics download, when the event has a date. */
+  icsUrl?: string | null;
+  /** Event time with its time zone name, e.g. "18:30 - Eastern European Time". */
+  whenLabel?: string | null;
 }) {
-  if (!calendarUrl && !mapsUrl) return null;
+  if (!calendarUrl && !mapsUrl && !icsUrl) return null;
   const t = labels[locale];
   const linkClass =
     "inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 shadow-sm transition hover:border-brand-400 hover:text-brand-800";
@@ -70,6 +76,13 @@ export function EventLinks({
           {t.calendar}
         </a>
       )}
+      {icsUrl && (
+        <a href={icsUrl} download className={linkClass}>
+          <CalendarIcon />
+          {t.ics}
+        </a>
+      )}
+      {whenLabel && <p className="w-full text-center text-xs text-stone-500">{whenLabel}</p>}
       {mapsUrl && (
         <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
           <MapPinIcon />

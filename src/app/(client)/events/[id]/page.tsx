@@ -38,6 +38,7 @@ export default async function EventEditorPage({
         event.rsvpDeadline ? event.rsvpDeadline.toISOString().slice(0, 10) : null
       }
       initialMaxPartySize={event.maxPartySize}
+      initialTimeZone={event.timeZone}
       manifest={template.manifest}
       status={event.status}
       slug={event.slug}

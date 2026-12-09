@@ -123,6 +123,8 @@ export const event = pgTable("event", {
   locale: text("locale").notNull().default("en"),
   rsvpEnabled: boolean("rsvp_enabled").notNull().default(false),
   rsvpDeadline: timestamp("rsvp_deadline", { withTimezone: true, mode: "date" }),
+  /** IANA zone the event happens in (null = floating local time). */
+  timeZone: text("time_zone"),
   maxPartySize: integer("max_party_size"), // nullable = no cap (plan Q2 default: client can cap)
   slug: text("slug").notNull().unique(),
   status: text("status", { enum: ["draft", "published"] })
