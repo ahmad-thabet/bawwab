@@ -1,3 +1,5 @@
+import { plural } from "@/i18n/format";
+import { getT } from "@/i18n/server";
 import { fillDays } from "@/lib/daily";
 import type { DailyOpen } from "@/server/open-tracking";
 
@@ -5,16 +7,17 @@ import type { DailyOpen } from "@/server/open-tracking";
  * Simple CSS bar chart of daily invitation opens (plan v0.3.0). Aggregate
  * counts only - no per-visitor data exists to show.
  */
-export function OpensChart({ rows, days = 30 }: { rows: DailyOpen[]; days?: number }) {
+export async function OpensChart({ rows, days = 30 }: { rows: DailyOpen[]; days?: number }) {
+  const { t, locale } = await getT();
   const series = fillDays(rows, days);
   const max = Math.max(1, ...series.map((r) => r.count));
   const total = series.reduce((sum, r) => sum + r.count, 0);
   return (
     <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-card">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-semibold">Opens per day</h2>
+        <h2 className="font-semibold">{t.app.opens.title}</h2>
         <p className="text-sm text-stone-500">
-          {total} in the last {days} days
+          {plural(t.app.opens.total, total, locale, { days })}
         </p>
       </div>
       <div className="mt-3 flex h-24 items-end gap-0.5">

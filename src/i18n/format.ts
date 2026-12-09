@@ -32,7 +32,12 @@ export type PluralForms = { other: string } & Partial<
   Record<"zero" | "one" | "two" | "few" | "many", string>
 >;
 
-export function plural(forms: PluralForms, n: number, locale: Locale): string {
+export function plural(
+  forms: PluralForms,
+  n: number,
+  locale: Locale,
+  extra: Record<string, string | number> = {},
+): string {
   const category = new Intl.PluralRules(locale).select(n);
-  return fmt(forms[category] ?? forms.other, { n: formatNumber(n, locale) });
+  return fmt(forms[category] ?? forms.other, { ...extra, n: formatNumber(n, locale) });
 }
