@@ -40,8 +40,8 @@ Redeploy after adding variables so the build picks them up.
 ## 5. Migrations
 
 Migrations run automatically during the Vercel build
-(`scripts/vercel-build.mjs` runs `drizzle-kit migrate` before
-`next build`). The migration that creates the packages tables also seeds
+(`scripts/vercel-build.mjs` runs `next build` first, then `drizzle-kit migrate`, so a failed build never changes the database; migrations apply in one transaction).
+The migration that creates the packages tables also seeds
 a default **Free** package, so new clients work out of the box.
 
 To run them by hand instead:
