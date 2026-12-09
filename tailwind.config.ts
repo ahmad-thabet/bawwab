@@ -37,6 +37,7 @@ const config: Config = {
           400: "#c9a552",
           500: "#b08d3e",
           600: "#96752f",
+        700: "#7a5f25",
         },
       },
       fontFamily: {

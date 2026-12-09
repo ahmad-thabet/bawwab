@@ -12,6 +12,26 @@ import { getBlobStore, type BlobStore } from "../uploads/store";
  * limit are enforced on every upload. Tests inject a fake blob store.
  */
 
+/**
+ * Checks the file's first bytes against the declared type, so a script or HTML
+ * file cannot be stored by calling it image/png. SVG is not allowed at all.
+ */
+export function matchesImageSignature(data: Uint8Array, mime: string): boolean {
+  const starts = (...sig: number[]) => sig.every((b, i) => data[i] === b);
+  switch (mime) {
+    case "image/png":
+      return starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+    case "image/jpeg":
+      return starts(0xff, 0xd8, 0xff);
+    case "image/gif":
+      return starts(0x47, 0x49, 0x46, 0x38);
+    case "image/webp":
+      return starts(0x52, 0x49, 0x46, 0x46) && data[8] === 0x57 && data[9] === 0x45 && data[10] === 0x42 && data[11] === 0x50;
+    default:
+      return false;
+  }
+}
+
 export const ALLOWED_IMAGE_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -77,6 +97,14 @@ export async function uploadImage(
       ok: false,
       error: "file_too_large",
       message: `Images must be between 1 byte and ${MAX_FILE_BYTES / 1024 / 1024} MB.`,
+    };
+  }
+
+  if (!matchesImageSignature(file.data, file.mime)) {
+    return {
+      ok: false,
+      error: "invalid_type",
+      message: "The file is not a valid JPEG, PNG, WebP or GIF image.",
     };
   }
 

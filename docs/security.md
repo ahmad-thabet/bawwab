@@ -32,11 +32,14 @@ Client IPs come from the platform header and are hashed, never stored raw.
 ## Headers
 
 HSTS, `nosniff`, `X-Frame-Options`, `Referrer-Policy` and
-`Permissions-Policy` are on every route. The Content-Security-Policy is in
-**report-only** mode for this release: browsers log violations in the
-console and block nothing. Next.js needs inline scripts for hydration, so
-the script rule allows `'unsafe-inline'` for now. A nonce-based policy and
-enforcement are planned.
+`Permissions-Policy` are on every route. The Content-Security-Policy is
+**enforced** (since v0.12.0): `default-src 'self'`, no objects, no framing
+(except the editor's same-origin preview), forms post to self only. The e2e
+test fails on any CSP violation in the browser console. Next.js needs inline
+scripts for hydration, so the script and style rules still allow
+`'unsafe-inline'`; a nonce-based policy would remove that and is a possible
+later hardening. If you add a third-party script, image host or API call,
+extend the policy in `next.config.ts` and say why.
 
 ## Exports
 

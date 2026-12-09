@@ -27,6 +27,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     { href: "/admin/packages", label: n.packages },
     { href: "/admin/templates", label: n.templates },
     { href: "/admin/settings", label: n.settings },
+    { href: "/admin/security", label: n.security },
   ];
   return (
     <LocaleScope>

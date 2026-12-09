@@ -1,6 +1,6 @@
 {
   "name": "bawwab",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "description": "Bawwab - open-source digital invitation system",
   "license": "MIT",
@@ -33,6 +33,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/eslintrc": "^3.3.1",
     "@playwright/test": "^1.65.2",
     "@types/node": "^22",

@@ -4,6 +4,41 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.12.0] - 2026-12-09
+
+"Stable": hardening, audits and a recovery plan.
+
+### Added
+
+- Optional two-factor for admins: authenticator-app codes and backup codes,
+  an Admin > Security page, and a setting to require it for every admin (off
+  by default). Migration 0024.
+- Accessibility checks: axe (WCAG 2 A and AA) runs in e2e on the landing page
+  in both languages and on signed-in pages in light and dark mode.
+- Page-weight budgets for the landing page and every invitation template
+  (`docs/performance.md`).
+- Security review (`docs/security-review.md`): each checklist item has a
+  result, and the gaps are GitHub issues.
+- Restore runbook and a tested restore drill on a throwaway Neon branch
+  (`docs/backup.md`), environment variable reference
+  (`docs/environment.md`) and an upgrade guide (`docs/upgrade.md`).
+
+### Changed
+
+- The Content-Security-Policy is enforced (it was report-only).
+- Uploads and payment receipts are checked by file signature, not only by the
+  type the browser reports. SVG stays refused.
+- The last enabled admin can no longer be disabled.
+- Landing eyebrow text and dark-mode form controls fixed for contrast.
+
+### Notes
+
+- Not done: Lighthouse scores (no tool in the build environment), EXIF
+  stripping, image dimension cap, nonce-based CSP, admin password re-ask.
+  Each is an open issue.
+- The two-factor login step has no e2e test.
+- Arabic strings are unreviewed.
+
 ## [0.11.0] - 2026-12-09
 
 "Get paid and grow".

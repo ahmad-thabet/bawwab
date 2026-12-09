@@ -71,3 +71,32 @@ change, keep the last four.
 - [ ] Write down how long it took and anything that surprised you.
 
 The drill matters more than the backup: an untested backup is a hope.
+
+## 3. Restore runbook and drill (v0.12.0)
+
+### When something goes wrong
+
+1. **Stop the damage.** If a bad deploy or script is still running, roll back the deploy or disable the cron first.
+2. **Pick the restore point.** Note the time just before the damage (the audit log in Admin shows admin actions with times).
+3. **Make a safety copy.** In Neon, create a branch from the damaged state (Branches > Create branch), so nothing is lost if the restore goes wrong.
+4. **Restore.** In Neon: Branches > your production branch > Restore, choose a point in time (or another branch) and confirm. With the API this is `POST /projects/{project}/branches/{branch}/restore` with `source_branch_id` or `source_timestamp`.
+5. **Check.** Sign in as the admin, open a few events, open a guest link, and compare row counts (`select count(*)` on `user`, `event`, `guest`, `invoice`).
+6. **Tell people** if data from the gap is gone (RSVPs sent during the gap need to be sent again).
+
+If Neon itself is lost, restore a `pg_dump` file (section 2) into a new Neon project with `pg_restore --no-owner --no-privileges -d "$NEW_DATABASE_URL" file.dump`, point `DATABASE_URL` and `DATABASE_URL_UNPOOLED` at it, and redeploy. Uploaded images live in Vercel Blob and are not part of the database.
+
+### Drill result (December 9, 2026)
+
+Done on throwaway Neon branches only, with the demo data in the project (never on the production branch, which was only the parent of the copies):
+
+| Step | Result |
+| --- | --- |
+| Create two branches from main | under 1 second each |
+| Damage one copy: delete all events and guests | counts went from 1 event and 2 guests to 0 and 0 |
+| Restore that branch from the other copy (Neon restore API) | 3.3 seconds until the counts matched again |
+| Row counts after restore | identical to the snapshot (users 1, events 1, guests 2, invoices 0) |
+| Clean up | both throwaway branches deleted |
+
+Recovery time here is seconds because the database is tiny. Expect it to grow with data size, but Neon restores are copy-on-write, so it stays short.
+
+Not tested: the `pg_dump` / `pg_restore` path (the drill machine had client tools version 14 and Neon runs Postgres 18, which `pg_dump` refuses). Use client tools of version 18 or newer, and try a restore once on a throwaway database before you need it.

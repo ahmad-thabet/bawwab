@@ -6,7 +6,7 @@ import { getDb, schema } from "../db";
 import { isEmailConfigured, sendEmail, type EmailTransport } from "../email";
 import { getPaymentMethod, type PaymentKind } from "../payments/method";
 import { getBlobStore, type BlobStore } from "../uploads/store";
-import { ALLOWED_IMAGE_TYPES, MAX_FILE_BYTES } from "./uploads";
+import { ALLOWED_IMAGE_TYPES, MAX_FILE_BYTES, matchesImageSignature } from "./uploads";
 import { logAudit } from "./admin";
 
 export type PaymentMethodRow = typeof schema.paymentMethod.$inferSelect;
@@ -93,7 +93,7 @@ export async function submitPayment(
   let receiptUrl: string | null = null;
   if (input.receipt) {
     const ext = ALLOWED_IMAGE_TYPES[input.receipt.mime];
-    if (!ext || input.receipt.data.byteLength === 0 || input.receipt.data.byteLength > MAX_FILE_BYTES) {
+    if (!ext || input.receipt.data.byteLength === 0 || input.receipt.data.byteLength > MAX_FILE_BYTES || !matchesImageSignature(input.receipt.data, input.receipt.mime)) {
       return { ok: false, error: "bad_receipt" };
     }
     try {

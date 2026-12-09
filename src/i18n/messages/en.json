@@ -198,7 +198,12 @@
       "errShort": "The password must be at least 8 characters.",
       "errMismatch": "The two passwords do not match.",
       "errSame": "Choose a password different from the temporary one.",
-      "errCurrent": "The current password is not correct."
+      "errCurrent": "The current password is not correct.",
+      "authCode": "Authenticator code",
+      "backupCode": "Backup code",
+      "useBackupCode": "Use a backup code",
+      "useAuthCode": "Use an authenticator code",
+      "invalidCode": "That code did not work."
     },
     "nav": {
       "myEvents": "My events",
@@ -212,7 +217,8 @@
       "templates": "Templates",
       "settings": "Settings",
       "payments": "Payments",
-      "billing": "Billing"
+      "billing": "Billing",
+      "security": "Security"
     },
     "dashboard": {
       "title": "Your events",
@@ -784,6 +790,27 @@
         "store_unavailable": "Receipt upload is not available.",
         "bad_input": "Check the details and try again."
       }
+    },
+    "sec": {
+      "title": "Security",
+      "intro": "Protect your admin account with a code from an authenticator app.",
+      "statusOn": "Two-factor is on.",
+      "statusOff": "Two-factor is off.",
+      "password": "Your password",
+      "turnOn": "Turn on",
+      "scanHint": "Add this key in your authenticator app, then enter the 6-digit code.",
+      "key": "Setup key",
+      "code": "6-digit code",
+      "confirm": "Confirm",
+      "backupTitle": "Backup codes",
+      "backupHint": "Save these now. Each works once if you lose your device.",
+      "turnOff": "Turn off",
+      "newBackup": "Make new backup codes",
+      "require": "Require two-factor for every admin",
+      "requireHint": "Admins without it can only open this page until they set it up.",
+      "saveRequire": "Save",
+      "error": "That did not work. Check your password or code.",
+      "requiredBanner": "Two-factor is required. Turn it on to continue."
     }
   }
 }

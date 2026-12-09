@@ -63,7 +63,7 @@ test("client publishes an invite and a guest RSVPs", async ({ page, browser }) =
   // 6. Guest opens the link in a fresh (logged-out) context and RSVPs
   const guestContext = await browser.newContext();
   const guestPage = await guestContext.newPage();
-  // The CSP is report-only: browsers log violations to the console.
+  // The CSP is enforced (v0.12.0): a violation is logged to the console and fails this test.
   const cspViolations: string[] = [];
   guestPage.on("console", (msg) => {
     if (/content security policy/i.test(msg.text())) cspViolations.push(msg.text());

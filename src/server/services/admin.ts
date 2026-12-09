@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { count, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, sql } from "drizzle-orm";
 
 import { getDb, schema } from "../db";
 import { hashPassword } from "../password";
@@ -9,7 +9,7 @@ export type ClientRow = typeof schema.user.$inferSelect;
 
 export type AdminResult =
   | { ok: true; user?: ClientRow }
-  | { ok: false; error: "not_found" | "email_taken" };
+  | { ok: false; error: "not_found" | "email_taken" | "last_admin" };
 
 /** Every admin action writes an audit row (plan section 4). */
 export async function logAudit(
@@ -135,6 +135,14 @@ export async function setClientDisabled(
   disabled: boolean,
 ): Promise<AdminResult> {
   const db = getDb();
+  if (disabled) {
+    // The last enabled admin can never be disabled (plan 2.4 item 5).
+    const admins = await db
+      .select({ id: schema.user.id })
+      .from(schema.user)
+      .where(and(eq(schema.user.role, "admin"), eq(schema.user.disabled, false)));
+    if (admins.length === 1 && admins[0].id === userId) return { ok: false, error: "last_admin" };
+  }
   const rows = await db
     .update(schema.user)
     .set({ disabled, updatedAt: new Date() })
