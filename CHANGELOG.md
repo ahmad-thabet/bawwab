@@ -4,6 +4,37 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.10.0] - 2026-12-09
+
+"At the door": check-in for events.
+
+### Added
+
+- QR code on each personal guest page. It is drawn on the server (`qrcode`
+  package, no third-party calls) and holds the guest code only.
+- Door staff link: one revocable link per event, no account. The token is
+  stored hashed, shown once, replaced or revoked at any time, and expires two
+  days after the event date start (the day after the event). Rate limited,
+  audit entries for create and revoke. The door page sends no referrer, is not
+  indexed or cached, and is the only page that may use the camera.
+- Check-in screen: scan the QR code with the camera (browsers with
+  BarcodeDetector), type a code, or search by name. Distinct results for
+  valid, already checked in, revoked, wrong event, unknown code and bad link.
+  Records time and people arrived; the first check-in wins.
+- Offline tolerance: save the guest list on the phone, check in without a
+  connection, and send queued check-ins when back online. The first check-in
+  time is kept if two phones check the same guest in. A warning explains the
+  saved list; "End session" clears it, and it clears itself when the link expires.
+- Check-in report: arrived versus expected by group, with a CSV export that
+  escapes formula characters.
+
+### Notes
+
+- Migration 0022 adds the `door_link` and `checkin` tables.
+- Camera scanning needs a browser with BarcodeDetector (Chrome on Android);
+  typing a code and name search work everywhere.
+- Arabic strings are unreviewed.
+
 ## [0.9.0] - 2026-12-09
 
 "Reach your guests": send invitations and get answers.
