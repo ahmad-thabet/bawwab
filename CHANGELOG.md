@@ -4,6 +4,11 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.12.1] - 2026-12-09
+
+### Fixed
+- Vercel build now runs `next build` first and applies migrations only after it succeeds, so a failed build never changes the database (#168).
+
 ## [0.12.0] - 2026-12-09
 
 "Stable": hardening, audits and a recovery plan.
