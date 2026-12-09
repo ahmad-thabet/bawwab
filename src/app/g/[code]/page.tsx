@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n";
 import { EventLinks } from "@/components/event-links";
 import { eventLinks } from "@/lib/event-links";
+import { recordCodeMiss } from "@/server/code-lookup";
+import { clientIpFromHeaders } from "@/server/rate-limit";
 import { recordGuestOpen } from "@/server/open-tracking";
 import { resolveGuestCode } from "@/server/services/guests";
 import { hasFeature } from "@/server/services/packages";
@@ -31,7 +33,12 @@ export default async function GuestInvitationPage({
 }) {
   const { code } = await params;
   const resolved = await resolveGuestCode(code);
-  if (!resolved) notFound();
+  if (!resolved) {
+    // Unknown, revoked and unpublished all look the same: one 404.
+    const headerList = await headers();
+    await recordCodeMiss(clientIpFromHeaders((name) => headerList.get(name)));
+    notFound();
+  }
   // Open tracking: bots are filtered inside recordGuestOpen; nothing
   // about the visitor is stored beyond the three counters (plan section 6).
   const userAgent = (await headers()).get("user-agent");

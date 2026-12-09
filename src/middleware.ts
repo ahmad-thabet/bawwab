@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { isLookupBlocked } from "@/server/code-lookup";
 import { clientIpFromHeaders, consumeRateLimit } from "@/server/rate-limit";
 
 /**
@@ -13,6 +14,12 @@ const MAX_REQUESTS = 100;
 
 export async function middleware(request: NextRequest) {
   const ip = clientIpFromHeaders((name) => request.headers.get(name));
+  if (request.nextUrl.pathname.startsWith("/g") && (await isLookupBlocked(ip))) {
+    return new NextResponse("Too many requests", {
+      status: 429,
+      headers: { "Retry-After": "60" },
+    });
+  }
   const family = request.nextUrl.pathname.startsWith("/i") ? "i" : "g";
   const { allowed, retryAfter } = await consumeRateLimit(
     `public:${family}:${ip}`,
