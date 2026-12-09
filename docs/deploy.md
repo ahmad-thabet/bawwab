@@ -30,7 +30,7 @@ project by hand, copy the pooled connection string.
 | --- | --- | --- |
 | `DATABASE_URL` | yes | Neon pooled connection string. Set automatically by the Neon integration. |
 | `AUTH_SECRET` | yes | Long random string (32+ characters) that signs sessions. Generate one with `openssl rand -base64 32`. |
-| `APP_URL` | yes | The public URL of the deployment, e.g. `https://invites.example.com`. Used to build guest links. |
+| `APP_URL` | no | Optional fixed public URL, e.g. `https://invites.example.com`. Since v0.4.1 the app derives its base URL and trusted login origins from the request host, so login and guest links work on every domain of the Vercel project (and on verified custom domains) with no configuration. Set this only to pin one canonical domain, or as the fallback on a non-Vercel deploy. |
 | `SETUP_TOKEN` | yes | One-time token that gates the first-admin page. Any long random string. |
 | `BLOB_READ_WRITE_TOKEN` | no | Vercel Blob token. Enables image uploads; without it the uploads package flag stays inert and uploads report "storage is not configured". Create a Blob store in the Vercel dashboard and connect it to the project to set this automatically. |
 | `EMAIL_FROM`, `RESEND_API_KEY` or `SMTP_URL` | no | Optional email adapter (password reset). See [email.md](email.md). |

@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
+import { allowedAuthHosts, trustedOriginsForRequest } from "./app-url";
 import { getDb, schema } from "./db";
 import { isEmailConfigured, sendEmail } from "./email";
 import { hashPassword, verifyPassword } from "./password";
@@ -10,7 +11,26 @@ function createAuth() {
   return betterAuth({
     appName: "Bawwab",
     secret: process.env.AUTH_SECRET,
-    baseURL: process.env.APP_URL,
+    // Multi-domain (plan v0.4.1): resolve the base URL from the request
+    // host so login works on every domain of the Vercel project, not only
+    // the one APP_URL names. The host is checked against an allow-list
+    // (the project's *.vercel.app domains, hosts the operator configured
+    // through env, loopback in dev); APP_URL remains as the fallback for
+    // requests without a host (direct API calls, non-Vercel deploys).
+    baseURL: {
+      allowedHosts: allowedAuthHosts(),
+      protocol: "auto",
+      fallback: process.env.APP_URL ?? "http://localhost:3000",
+    },
+    // Trusted origins follow the same rule: the request's own host when
+    // it is an allowed app host or a verified custom domain, plus the
+    // origins better-auth derives from the allow-list above.
+    trustedOrigins: trustedOriginsForRequest,
+    advanced: {
+      // Keep the origin check on in every environment (better-auth skips
+      // it under NODE_ENV=test, which would hide a regression here).
+      disableOriginCheck: false,
+    },
     database: drizzleAdapter(getDb(), { provider: "pg", schema }),
     emailAndPassword: {
       enabled: true,

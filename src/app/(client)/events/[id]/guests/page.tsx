@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { badgeWarning, cardClass, PageHeader } from "@/components/ui";
+import { requestAppUrl } from "@/server/app-url";
 import { requireUser } from "@/server/guards";
 import { getEvent } from "@/server/services/events";
 import { guestStats, listGuests } from "@/server/services/guests";
@@ -26,7 +27,7 @@ export default async function GuestsPage({
   const rsvps = event.rsvpEnabled ? ((await listRsvps(id, user.id)) ?? []) : [];
   const rsvpByGuest = new Map(rsvps.map((r) => [r.guest.id, r.rsvp]));
   const rsvpCounts = event.rsvpEnabled ? await rsvpStats(id, user.id) : null;
-  const appUrl = process.env.APP_URL ?? "";
+  const appUrl = await requestAppUrl();
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
       <p className="text-sm">

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { requestAppUrl } from "@/server/app-url";
 import { requireUser } from "@/server/guards";
 import { getEvent } from "@/server/services/events";
 import { listGuests } from "@/server/services/guests";
@@ -15,7 +16,7 @@ export async function GET(
   const event = await getEvent(id, user.id);
   if (!event) notFound();
   const guests = (await listGuests(id, user.id)) ?? [];
-  const appUrl = process.env.APP_URL ?? "";
+  const appUrl = await requestAppUrl();
   const escape = (value: string) => `"${value.replaceAll('"', '""')}"`;
   const rsvpByGuest = new Map(
     event.rsvpEnabled
