@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { fmt, formatDate } from "@/i18n/format";
+import { getT } from "@/i18n/server";
 import { requireAdmin } from "@/server/guards";
 import { formatAmount, getInvoice, invoiceNumber } from "@/server/services/billing";
 
@@ -8,19 +10,15 @@ import { PrintButton } from "./print-button";
 
 export const dynamic = "force-dynamic";
 
-const methodLabel: Record<string, string> = {
-  bank_transfer: "Bank transfer",
-  wallet: "Wallet transfer",
-  cash: "Cash",
-  other: "Other",
-};
-
 export default async function InvoicePage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   await requireAdmin();
+  const { t, locale } = await getT();
+  const a = t.app.admin;
+  const methodLabel = a as unknown as Record<string, string>;
   const { id } = await params;
   const detail = await getInvoice(id);
   if (!detail) notFound();
@@ -29,7 +27,7 @@ export default async function InvoicePage({
     <main className="mx-auto max-w-2xl p-6 print:p-0">
       <div className="flex items-center justify-between print:hidden">
         <Link href="/admin/invoices" className="text-sm font-medium text-stone-500 transition hover:text-brand-700">
-          Back to invoices
+          {a.backInvoices}
         </Link>
         <PrintButton />
       </div>
@@ -38,18 +36,18 @@ export default async function InvoicePage({
         <header className="flex items-baseline justify-between border-b border-stone-200 pb-4">
           <div>
             <h1 className="font-display text-2xl font-bold tracking-tight">Bawwab</h1>
-            <p className="text-sm text-stone-500">Invitation service</p>
+            <p className="text-sm text-stone-500">{a.billTitle}</p>
           </div>
           <div className="text-end">
             <p className="text-lg font-semibold">{invoiceNumber(inv.number)}</p>
             <p className="text-sm text-stone-500">
-              {inv.createdAt.toLocaleDateString()}
+              {formatDate(inv.createdAt, locale)}
             </p>
           </div>
         </header>
 
         <section className="mt-6">
-          <h2 className="text-sm font-semibold text-stone-500">Billed to</h2>
+          <h2 className="text-sm font-semibold text-stone-500">{a.billedTo}</h2>
           <p className="mt-1 font-medium">{detail.clientName}</p>
           <p className="text-sm text-stone-600">{detail.clientEmail}</p>
         </section>
@@ -57,16 +55,16 @@ export default async function InvoicePage({
         <table className="mt-6 w-full text-sm">
           <thead>
             <tr className="border-b border-stone-200 text-start text-stone-500">
-              <th className="py-2 text-start font-medium">Item</th>
-              <th className="py-2 text-end font-medium">Amount</th>
+              <th className="py-2 text-start font-medium">{a.item}</th>
+              <th className="py-2 text-end font-medium">{a.amount}</th>
             </tr>
           </thead>
           <tbody>
             <tr className="border-b border-stone-100">
               <td className="py-2">
                 {detail.packageName
-                  ? `${detail.packageName} package subscription`
-                  : (inv.note ?? "Manual payment")}
+                  ? fmt(a.packageSub, { name: detail.packageName })
+                  : (inv.note ?? a.manualPayment)}
               </td>
               <td className="py-2 text-end">
                 {formatAmount(inv.amount, inv.currency)}
@@ -75,7 +73,7 @@ export default async function InvoicePage({
           </tbody>
           <tfoot>
             <tr>
-              <td className="py-3 font-semibold">Total</td>
+              <td className="py-3 font-semibold">{a.total}</td>
               <td className="py-3 text-end font-semibold">
                 {formatAmount(inv.amount, inv.currency)}
               </td>
@@ -84,20 +82,22 @@ export default async function InvoicePage({
         </table>
 
         {inv.note && detail.packageName && (
-          <p className="mt-2 text-sm text-stone-600">Note: {inv.note}</p>
+          <p className="mt-2 text-sm text-stone-600">{fmt(a.note, { note: inv.note })}</p>
         )}
 
         <footer className="mt-8 border-t border-stone-200 pt-4 text-sm text-stone-600">
           {inv.status === "paid" && payment ? (
             <p>
-              Paid {inv.paidAt?.toLocaleDateString()} via{" "}
-              {methodLabel[payment.method] ?? payment.method}
-              {payment.reference && ` (ref ${payment.reference})`}.
+              {fmt(a.paidVia, {
+                when: inv.paidAt ? formatDate(inv.paidAt, locale) : "",
+                method: methodLabel[payment.method] ?? payment.method,
+              })}
+              {payment.reference && ` ${fmt(a.ref, { ref: payment.reference })}`}.
             </p>
           ) : inv.status === "void" ? (
-            <p>This invoice is void.</p>
+            <p>{a.isVoid}</p>
           ) : (
-            <p>Payment due by bank or wallet transfer.</p>
+            <p>{a.due}</p>
           )}
         </footer>
       </article>

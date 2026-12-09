@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { getT } from "@/i18n/server";
 import { requireAdmin } from "@/server/guards";
 import { listClients } from "@/server/services/admin";
 import { getEffectivePackage, listPackages } from "@/server/services/packages";
@@ -11,6 +12,8 @@ export const dynamic = "force-dynamic";
 
 export default async function ClientsPage() {
   await requireAdmin();
+  const { t } = await getT();
+  const a = t.app.admin;
   const [clients, packages] = await Promise.all([listClients(), listPackages()]);
   const subs = new Map(
     await Promise.all(
@@ -24,17 +27,17 @@ export default async function ClientsPage() {
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
       <p className="text-sm">
         <Link href="/admin" className="text-sm font-medium text-stone-500 transition hover:text-brand-700">
-          Back to admin
+          {a.back}
         </Link>
       </p>
-      <h1 className="mt-2 text-2xl font-bold">Clients</h1>
+      <h1 className="mt-2 text-2xl font-bold">{a.clientsTitle}</h1>
       <section className="mt-6 rounded-lg border border-stone-200 p-4">
-        <h2 className="font-semibold">New client</h2>
+        <h2 className="font-semibold">{a.newClient}</h2>
         <ClientForm />
       </section>
       <ul className="mt-6 space-y-2">
         {clients.length === 0 && (
-          <li className="text-stone-500">No clients yet.</li>
+          <li className="text-stone-500">{a.noClients}</li>
         )}
         {clients.map((client) => (
           <ClientRow

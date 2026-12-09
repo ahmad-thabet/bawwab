@@ -20,7 +20,7 @@ export async function addDomainAction(
   const target = String(formData.get("target") ?? "");
   const [kind, id] = target.split(":", 2);
   if (!host.trim() || !id || (kind !== "event" && kind !== "client")) {
-    return { error: "A host and a target (event or client) are required." };
+    return { error: "domain_fields" };
   }
   const result = await addCustomDomain(admin.id, {
     host,
@@ -31,12 +31,12 @@ export async function addDomainAction(
     return {
       error:
         result.error === "host_taken"
-          ? "That host is already registered."
+          ? "host_taken"
           : result.error === "bad_host"
-            ? "That does not look like a domain name."
+            ? "bad_host"
             : result.error === "provider"
-              ? "The domain provider rejected it."
-              : "Pick an event or a client.",
+              ? "provider"
+              : "pick_target",
     };
   }
   revalidatePath("/admin/domains");
@@ -47,7 +47,7 @@ export async function verifyDomainAction(id: string): Promise<DomainFormState> {
   const admin = await requireAdmin();
   const result = await verifyCustomDomain(admin.id, id);
   if (!result.ok) {
-    return { error: "Verification failed. Is the DNS pointing here?" };
+    return { error: "verify_failed" };
   }
   revalidatePath("/admin/domains");
   return { ok: true };

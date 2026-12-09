@@ -518,6 +518,17 @@
       "remove": "Remove",
       "confirmRemove": "Remove {host}?",
       "removed": "Removed."
+    },
+    "nav2": {
+      "menu": "Menu",
+      "close": "Close menu",
+      "mainNav": "Main navigation"
+    },
+    "states": {
+      "loading": "Loading...",
+      "errorTitle": "Something went wrong",
+      "errorBody": "The page could not load. Your data is safe. Try again.",
+      "retry": "Try again"
     }
   }
 }

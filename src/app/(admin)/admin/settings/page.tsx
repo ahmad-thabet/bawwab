@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { getT } from "@/i18n/server";
 import { requireAdmin } from "@/server/guards";
 import { getSetting } from "@/server/services/admin";
 import { listPackages } from "@/server/services/packages";
@@ -10,6 +11,8 @@ export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
   await requireAdmin();
+  const { t } = await getT();
+  const a = t.app.admin;
   const [siteName, logoUrl, defaultLocale, signupEnabled, trialPackageId, signupDailyCap, packages] =
     await Promise.all([
       getSetting("site_name"),
@@ -24,10 +27,10 @@ export default async function SettingsPage() {
     <main className="mx-auto max-w-2xl p-6">
       <p className="text-sm">
         <Link href="/admin" className="text-sm font-medium text-stone-500 transition hover:text-brand-700">
-          Back to admin
+          {a.back}
         </Link>
       </p>
-      <h1 className="mt-2 text-2xl font-bold">Site settings</h1>
+      <h1 className="mt-2 text-2xl font-bold">{a.settingsTitle}</h1>
       <SettingsForm
         siteName={siteName ?? "Bawwab"}
         logoUrl={logoUrl ?? ""}

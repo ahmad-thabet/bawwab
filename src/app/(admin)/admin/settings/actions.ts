@@ -15,9 +15,9 @@ export async function saveSettingsAction(
   const siteName = String(formData.get("site_name") ?? "").trim();
   const logoUrl = String(formData.get("logo_url") ?? "").trim();
   const defaultLocale = String(formData.get("default_locale") ?? "en");
-  if (!siteName) return { error: "Site name is required." };
+  if (!siteName) return { error: "site_name_required" };
   if (!["en", "ar"].includes(defaultLocale)) {
-    return { error: "Default language must be en or ar." };
+    return { error: "bad_locale" };
   }
   await setSetting(admin.id, "site_name", siteName);
   await setSetting(admin.id, "logo_url", logoUrl);
@@ -33,7 +33,7 @@ export async function saveSettingsAction(
   await setSetting(admin.id, "trial_package_id", trialPackageId);
   const dailyCap = String(formData.get("signup_daily_cap") ?? "").trim();
   if (dailyCap && (!Number.isInteger(Number(dailyCap)) || Number(dailyCap) < 1)) {
-    return { error: "Daily signup cap must be a positive number." };
+    return { error: "bad_cap" };
   }
   await setSetting(admin.id, "signup_daily_cap", dailyCap);
   revalidatePath("/admin/settings");

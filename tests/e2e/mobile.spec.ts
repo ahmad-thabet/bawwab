@@ -39,3 +39,26 @@ test("admin creates an event on a phone; footer shows version and GitHub", async
   );
   expect(overflow).toBe(false);
 });
+
+test("language switch flips the page to Arabic RTL, and admin nav opens as a drawer", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.locator("[dir=ltr][lang=en]").first()).toBeVisible();
+  await page.locator("button[lang=ar]").click();
+  await expect(page.locator("[dir=rtl][lang=ar]").first()).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(overflow).toBe(false);
+  // Back to English so later tests keep their default.
+  await page.locator("button[lang=en]").click();
+  await expect(page.locator("[dir=ltr][lang=en]").first()).toBeVisible();
+
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: /sign in/i }).click();
+  await page.waitForURL("**/admin");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
