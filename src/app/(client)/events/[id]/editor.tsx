@@ -263,6 +263,12 @@ export function Editor({
             >
               {e.guests}
             </a>
+            <a
+              href={`/events/${eventId}/summary`}
+              className={`${buttonSecondary} ${buttonSmall}`}
+            >
+              {t.app.summary.link}
+            </a>
           </div>
           <p className="flex flex-wrap items-center gap-2 text-sm text-stone-500">
             <span role="status" aria-live="polite">

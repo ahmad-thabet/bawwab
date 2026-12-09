@@ -584,6 +584,22 @@
       "back": "Back",
       "sample": "Download sample CSV",
       "showingFirst": "Showing the first 50 rows."
+    },
+    "summary": {
+      "title": "Summary - {event}",
+      "link": "Summary",
+      "invited": "Invited",
+      "opened": "Opened",
+      "answered": "Answered",
+      "yes": "Yes",
+      "no": "No",
+      "noReply": "No reply",
+      "headcount": "Headcount",
+      "sent": "Sent",
+      "byGroup": "By group",
+      "ungrouped": "No group",
+      "empty": "No guests yet, so there is nothing to summarize.",
+      "back": "Back to editor"
     }
   }
 }
