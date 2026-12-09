@@ -8,28 +8,28 @@ import { formatAmount, invoiceNumber } from "@/lib/billing";
 
 import { markPaidAction, voidInvoiceAction } from "./actions";
 
-const btn = "rounded-md border border-neutral-300 px-2 py-1 text-xs";
+const btn = "rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-semibold text-stone-700 transition hover:border-brand-400 hover:text-brand-800";
 
 const statusStyle: Record<string, string> = {
   open: "bg-amber-100 text-amber-800",
   paid: "bg-green-100 text-green-800",
-  void: "bg-neutral-200 text-neutral-500",
+  void: "bg-stone-200 text-stone-600",
 };
 
 export function InvoiceRowItem({ row }: { row: InvoiceRow }) {
   const [message, setMessage] = useState<string | null>(null);
   const inv = row.invoice;
   return (
-    <li className="rounded-lg border border-neutral-200 p-3">
+    <li className="rounded-lg border border-stone-200 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <Link
             href={`/admin/invoices/${inv.id}`}
-            className="font-medium underline"
+            className="font-medium text-brand-700 hover:underline"
           >
             {invoiceNumber(inv.number)}
           </Link>
-          <span className="ms-2 text-sm text-neutral-600">
+          <span className="ms-2 text-sm text-stone-600">
             {row.clientName} ({row.clientEmail})
           </span>
           <span className="ms-2 text-sm">{formatAmount(inv.amount, inv.currency)}</span>
@@ -79,12 +79,12 @@ export function InvoiceRowItem({ row }: { row: InvoiceRow }) {
           </div>
         )}
       </div>
-      <p className="mt-1 text-xs text-neutral-500">
+      <p className="mt-1 text-xs text-stone-500">
         Created {inv.createdAt.toLocaleString()}
         {inv.paidAt && ` · paid ${inv.paidAt.toLocaleString()}`}
         {inv.note && ` · ${inv.note}`}
       </p>
-      {message && <p className="mt-1 text-xs text-neutral-500">{message}</p>}
+      {message && <p className="mt-1 text-xs text-stone-500">{message}</p>}
     </li>
   );
 }

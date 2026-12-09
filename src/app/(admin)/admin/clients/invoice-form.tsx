@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { createInvoiceAction } from "../invoices/actions";
 
 const inputClass =
-  "mt-1 block w-full rounded-md border border-neutral-300 px-2 py-1 text-xs";
+  "mt-1 block w-full rounded-md border border-stone-300 px-2 py-1 text-xs";
 
 /** Inline form on a client row: issue a manual invoice for this client. */
 export function InvoiceForm({
@@ -19,7 +19,7 @@ export function InvoiceForm({
   return (
     <form
       action={formAction}
-      className="mt-2 grid gap-2 rounded-md bg-neutral-50 p-2 sm:grid-cols-4"
+      className="mt-2 grid gap-2 rounded-xl bg-sand-100 p-3 sm:grid-cols-4"
     >
       <input type="hidden" name="userId" value={userId} />
       {state.error && <p className="text-xs text-red-600 sm:col-span-4">{state.error}</p>}
@@ -72,7 +72,7 @@ export function InvoiceForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-neutral-900 px-2 py-1 text-xs text-white disabled:opacity-50 sm:col-span-4 sm:justify-self-start"
+        className="rounded-full bg-brand-700 px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-800 disabled:opacity-50 sm:col-span-4 sm:justify-self-start"
       >
         {pending ? "Creating..." : "Create invoice"}
       </button>

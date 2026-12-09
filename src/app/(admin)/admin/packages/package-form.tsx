@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { createPackageAction } from "./actions";
 
 const inputClass =
-  "mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none";
+  "mt-1 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm transition placeholder:text-stone-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100";
 
 export function PackageForm() {
   const [state, formAction, pending] = useActionState(createPackageAction, {});
@@ -93,7 +93,7 @@ export function PackageForm() {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50 sm:col-span-2"
+        className="rounded-full bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800 disabled:opacity-50 sm:col-span-2"
       >
         {pending ? "Creating..." : "Create package"}
       </button>
