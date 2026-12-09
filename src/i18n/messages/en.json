@@ -529,6 +529,61 @@
       "errorTitle": "Something went wrong",
       "errorBody": "The page could not load. Your data is safe. Try again.",
       "retry": "Try again"
+    },
+    "groups": {
+      "title": "Groups",
+      "newName": "New group name",
+      "create": "Create group",
+      "rename": "Rename",
+      "delete": "Delete",
+      "save": "Save",
+      "cancel": "Cancel",
+      "guestsCount": {
+        "one": "{n} guest",
+        "other": "{n} guests"
+      },
+      "confirmDelete": "Delete group \"{name}\"? Its guests stay, without a group.",
+      "none": "No groups yet.",
+      "filterAll": "All groups",
+      "filterNone": "No group",
+      "errExists": "A group with that name already exists.",
+      "errNotFound": "Group not found.",
+      "exportGroup": "Export this group (CSV)",
+      "filters": "Filters"
+    },
+    "sent": {
+      "badge": "sent",
+      "filterAll": "All",
+      "filterNotSent": "Not sent",
+      "markSent": "Mark as sent",
+      "markNotSent": "Mark as not sent",
+      "bulkCopy": "Copy all messages",
+      "bulkCopied": "Copied {n} messages",
+      "bulkNone": "No guests to copy.",
+      "markAllSent": "Mark shown as sent"
+    },
+    "party": {
+      "label": "Max party for this guest",
+      "hint": "Empty = event default",
+      "save": "Save"
+    },
+    "preview": {
+      "button": "Preview import",
+      "title": "Import preview",
+      "rows": {
+        "one": "{n} row ready",
+        "other": "{n} rows ready"
+      },
+      "limit": "You can add {n} more guests to this event.",
+      "limitOver": "This import has more rows than your package allows ({n} left). Saving will be refused.",
+      "noLimit": "No per-event guest limit on your package.",
+      "duplicates": "Possible duplicates (already on the list or repeated in the file): {names}",
+      "errMissingName": "Line {line}: missing name, row skipped.",
+      "errRowLimit": "The file is longer than {max} rows; extra rows are ignored.",
+      "confirm": "Import {n} guests",
+      "back": "Back",
+      "sample": "Download sample CSV",
+      "showingFirst": "Showing the first 50 rows."
     }
   }
 }

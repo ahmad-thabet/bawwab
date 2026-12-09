@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { getDb, schema } from "../db";
 import { newGuestCode } from "../guest-code";
 import type { GuestRow } from "../csv";
 import { getEvent } from "./events";
-import { assertWithinLimit, hasFeature } from "./packages";
+import { assertWithinLimit, getEffectivePackage, hasFeature } from "./packages";
 
 export type Guest = typeof schema.guest.$inferSelect;
 
@@ -21,6 +21,27 @@ export type GuestResult =
         | "limit_exceeded"
         | "feature_disabled";
     };
+
+export type GroupResult =
+  | { ok: true }
+  | { ok: false; error: "event_not_found" | "group_not_found" | "name_required" | "group_exists" };
+
+const MAX_GROUP_NAME = 60;
+
+function cleanGroup(name: string | undefined | null): string | null {
+  const v = (name ?? "").trim().slice(0, MAX_GROUP_NAME);
+  return v || null;
+}
+
+/** Makes sure a group row exists for each name (used by add, import, edit). */
+async function ensureGroups(eventId: string, names: (string | undefined | null)[]) {
+  const unique = [...new Set(names.map(cleanGroup).filter((n): n is string => !!n))];
+  if (unique.length === 0) return;
+  await getDb()
+    .insert(schema.guestGroup)
+    .values(unique.map((name) => ({ id: randomUUID(), eventId, name })))
+    .onConflictDoNothing();
+}
 
 async function ownedEvent(eventId: string, ownerId: string) {
   return getEvent(eventId, ownerId);
@@ -53,13 +74,14 @@ export async function addGuest(
   if (!(await hasFeature(ownerId, "personal_links"))) {
     return { ok: false, error: "feature_disabled" };
   }
+  await ensureGroups(eventId, [input.group]);
   const rows = await getDb()
     .insert(schema.guest)
     .values({
       id: randomUUID(),
       eventId,
       name: input.name,
-      group: input.group,
+      group: cleanGroup(input.group),
       notes: input.notes,
       code: newGuestCode(),
     })
@@ -91,6 +113,7 @@ export async function addGuests(
     return { ok: false, error: "feature_disabled" };
   }
   if (inputs.length === 0) return { ok: true, guests: [], count: 0 };
+  await ensureGroups(eventId, inputs.map((i) => i.group));
   const rows = await getDb()
     .insert(schema.guest)
     .values(
@@ -98,7 +121,7 @@ export async function addGuests(
         id: randomUUID(),
         eventId,
         name: input.name,
-        group: input.group,
+        group: cleanGroup(input.group),
         notes: input.notes,
         code: newGuestCode(),
       })),
@@ -130,9 +153,10 @@ export async function updateGuest(
   if (!(await ownedGuest(guestId, eventId, ownerId))) {
     return { ok: false, error: "guest_not_found" };
   }
+  await ensureGroups(eventId, [input.group]);
   const rows = await getDb()
     .update(schema.guest)
-    .set({ name: input.name, group: input.group, notes: input.notes })
+    .set({ name: input.name, group: cleanGroup(input.group), notes: input.notes })
     .where(eq(schema.guest.id, guestId))
     .returning();
   return { ok: true, guest: rows[0] };
@@ -233,4 +257,167 @@ export async function guestStats(eventId: string, ownerId: string) {
     total: guests.length,
     opened: guests.filter((g) => g.openCount > 0).length,
   };
+}
+
+/** Groups of an event, with the number of guests in each. */
+export async function listGroups(eventId: string, ownerId: string) {
+  if (!(await ownedEvent(eventId, ownerId))) return null;
+  const groups = await getDb()
+    .select()
+    .from(schema.guestGroup)
+    .where(eq(schema.guestGroup.eventId, eventId))
+    .orderBy(asc(schema.guestGroup.name));
+  const counts = await getDb()
+    .select({ name: schema.guest.group, n: sql<number>`count(*)::int` })
+    .from(schema.guest)
+    .where(eq(schema.guest.eventId, eventId))
+    .groupBy(schema.guest.group);
+  const byName = new Map(counts.map((c) => [c.name, c.n]));
+  return groups.map((g) => ({ id: g.id, name: g.name, guests: byName.get(g.name) ?? 0 }));
+}
+
+export async function createGroup(
+  eventId: string,
+  ownerId: string,
+  name: string,
+): Promise<GroupResult> {
+  if (!(await ownedEvent(eventId, ownerId))) return { ok: false, error: "event_not_found" };
+  const clean = cleanGroup(name);
+  if (!clean) return { ok: false, error: "name_required" };
+  const rows = await getDb()
+    .insert(schema.guestGroup)
+    .values({ id: randomUUID(), eventId, name: clean })
+    .onConflictDoNothing()
+    .returning();
+  return rows.length ? { ok: true } : { ok: false, error: "group_exists" };
+}
+
+async function ownedGroup(groupId: string, eventId: string, ownerId: string) {
+  if (!(await ownedEvent(eventId, ownerId))) return null;
+  const rows = await getDb()
+    .select()
+    .from(schema.guestGroup)
+    .where(and(eq(schema.guestGroup.id, groupId), eq(schema.guestGroup.eventId, eventId)))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+/** Renames a group and moves its guests to the new name. */
+export async function renameGroup(
+  groupId: string,
+  eventId: string,
+  ownerId: string,
+  name: string,
+): Promise<GroupResult> {
+  const group = await ownedGroup(groupId, eventId, ownerId);
+  if (!group) return { ok: false, error: "group_not_found" };
+  const clean = cleanGroup(name);
+  if (!clean) return { ok: false, error: "name_required" };
+  if (clean === group.name) return { ok: true };
+  const taken = await getDb()
+    .select({ id: schema.guestGroup.id })
+    .from(schema.guestGroup)
+    .where(and(eq(schema.guestGroup.eventId, eventId), eq(schema.guestGroup.name, clean)))
+    .limit(1);
+  if (taken.length) return { ok: false, error: "group_exists" };
+  await getDb().transaction(async (tx) => {
+    await tx.update(schema.guestGroup).set({ name: clean }).where(eq(schema.guestGroup.id, groupId));
+    await tx
+      .update(schema.guest)
+      .set({ group: clean })
+      .where(and(eq(schema.guest.eventId, eventId), eq(schema.guest.group, group.name)));
+  });
+  return { ok: true };
+}
+
+/** Deletes a group; its guests stay and become ungrouped. */
+export async function deleteGroup(
+  groupId: string,
+  eventId: string,
+  ownerId: string,
+): Promise<GroupResult> {
+  const group = await ownedGroup(groupId, eventId, ownerId);
+  if (!group) return { ok: false, error: "group_not_found" };
+  await getDb().transaction(async (tx) => {
+    await tx
+      .update(schema.guest)
+      .set({ group: null })
+      .where(and(eq(schema.guest.eventId, eventId), eq(schema.guest.group, group.name)));
+    await tx.delete(schema.guestGroup).where(eq(schema.guestGroup.id, groupId));
+  });
+  return { ok: true };
+}
+
+/** Marks guests as sent (or not sent) by hand. */
+export async function setGuestsSent(
+  guestIds: string[],
+  eventId: string,
+  ownerId: string,
+  sent: boolean,
+): Promise<GuestResult> {
+  if (!(await ownedEvent(eventId, ownerId))) return { ok: false, error: "event_not_found" };
+  if (guestIds.length === 0) return { ok: true, count: 0 };
+  const rows = await getDb()
+    .update(schema.guest)
+    .set({ sentAt: sent ? new Date() : null })
+    .where(and(eq(schema.guest.eventId, eventId), inArray(schema.guest.id, guestIds)))
+    .returning({ id: schema.guest.id });
+  return { ok: true, count: rows.length };
+}
+
+/** Sets the largest party one guest may RSVP for (null = event default). */
+export async function setGuestMaxParty(
+  guestId: string,
+  eventId: string,
+  ownerId: string,
+  maxParty: number | null,
+): Promise<GuestResult> {
+  if (!(await ownedGuest(guestId, eventId, ownerId))) {
+    return { ok: false, error: "guest_not_found" };
+  }
+  const value =
+    maxParty == null || !Number.isInteger(maxParty) || maxParty < 1
+      ? null
+      : Math.min(100, maxParty);
+  const rows = await getDb()
+    .update(schema.guest)
+    .set({ maxParty: value })
+    .where(eq(schema.guest.id, guestId))
+    .returning();
+  return { ok: true, guest: rows[0] };
+}
+
+export type ImportPreview = {
+  total: number;
+  rows: GuestRow[];
+  /** Names that appear twice in the file or already exist on the event. */
+  duplicates: string[];
+  /** Guests the event can still take; null = no per-event limit. */
+  remaining: number | null;
+};
+
+/** Shows what an import would do, without saving anything. */
+export async function previewImport(
+  eventId: string,
+  ownerId: string,
+  rows: GuestRow[],
+): Promise<ImportPreview | null> {
+  if (!(await ownedEvent(eventId, ownerId))) return null;
+  const existing = await getDb()
+    .select({ name: schema.guest.name })
+    .from(schema.guest)
+    .where(eq(schema.guest.eventId, eventId));
+  const known = new Set(existing.map((g) => g.name.trim().toLowerCase()));
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const row of rows) {
+    const key = row.name.trim().toLowerCase();
+    if (known.has(key) || seen.has(key)) duplicates.add(row.name);
+    seen.add(key);
+  }
+  const effective = await getEffectivePackage(ownerId);
+  const remaining = effective
+    ? Math.max(0, effective.pkg.maxGuestsPerEvent - existing.length)
+    : 0;
+  return { total: rows.length, rows: rows.slice(0, 50), duplicates: [...duplicates], remaining };
 }

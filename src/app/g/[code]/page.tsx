@@ -74,7 +74,11 @@ export default async function GuestInvitationPage({
           code={code}
           locale={locale}
           existing={existingRsvp}
-          maxPartySize={resolved.event.maxPartySize}
+          maxPartySize={
+            [resolved.event.maxPartySize, resolved.guest.maxParty]
+              .filter((n): n is number => n != null)
+              .reduce<number | null>((min, n) => (min == null || n < min ? n : min), null)
+          }
           deadline={resolved.event.rsvpDeadline}
         />
       )}
