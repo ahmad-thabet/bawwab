@@ -27,6 +27,11 @@ export async function logAudit(
   });
 }
 
+/** Signs a user out everywhere: deletes every session row. */
+export async function revokeUserSessions(userId: string): Promise<void> {
+  await getDb().delete(schema.session).where(eq(schema.session.userId, userId));
+}
+
 // --- Clients ---
 
 /** Admin-created clients only (plan section 2: no self-signup in MVP). */
@@ -87,6 +92,7 @@ export async function resetClientPassword(
     .where(eq(schema.account.userId, userId))
     .returning({ id: schema.account.id });
   if (rows.length === 0) return { ok: false, error: "not_found" };
+  await revokeUserSessions(userId);
   await logAudit(adminId, "client.reset_password", userId);
   return { ok: true };
 }
@@ -114,6 +120,7 @@ export async function setClientDisabled(
     .where(eq(schema.user.id, userId))
     .returning({ id: schema.user.id });
   if (rows.length === 0) return { ok: false, error: "not_found" };
+  if (disabled) await revokeUserSessions(userId);
   await logAudit(adminId, disabled ? "client.disable" : "client.enable", userId);
   return { ok: true };
 }

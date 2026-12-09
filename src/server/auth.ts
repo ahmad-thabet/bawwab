@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
@@ -27,9 +28,29 @@ function createAuth() {
     // origins better-auth derives from the allow-list above.
     trustedOrigins: trustedOriginsForRequest,
     advanced: {
+      // Session cookie: HttpOnly, SameSite=Lax, and Secure in production
+      // (plan v0.6.0).
+      useSecureCookies: process.env.NODE_ENV === "production",
+      defaultCookieAttributes: { httpOnly: true, sameSite: "lax" },
       // Keep the origin check on in every environment (better-auth skips
       // it under NODE_ENV=test, which would hide a regression here).
       disableOriginCheck: false,
+    },
+    databaseHooks: {
+      session: {
+        create: {
+          // A disabled account can never start a session. The login
+          // response is the same generic failure as a wrong password.
+          before: async (session) => {
+            const rows = await getDb()
+              .select({ disabled: schema.user.disabled })
+              .from(schema.user)
+              .where(eq(schema.user.id, session.userId))
+              .limit(1);
+            return rows[0]?.disabled ? false : { data: session };
+          },
+        },
+      },
     },
     database: drizzleAdapter(getDb(), { provider: "pg", schema }),
     emailAndPassword: {
