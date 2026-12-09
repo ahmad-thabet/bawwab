@@ -289,6 +289,23 @@ export const eventOpenDaily = pgTable("event_open_daily", {
   index("event_open_daily_event_id_idx").on(table.eventId),
 ]);
 
+/**
+ * A custom domain mapped to an event or a client (plan v0.3.0, optional).
+ * The Vercel registration lives outside this table; verified_at is set
+ * only after the provider confirms the domain.
+ */
+export const customDomain = pgTable("custom_domain", {
+  id: text("id").primaryKey(),
+  host: text("host").notNull().unique(),
+  /** Exactly one of eventId/clientId is set (enforced in the service). */
+  eventId: text("event_id").references(() => event.id, { onDelete: "cascade" }),
+  clientId: text("client_id").references(() => user.id, { onDelete: "cascade" }),
+  verifiedAt: timestamp("verified_at", { withTimezone: true, mode: "date" }),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+}, (table) => [index("custom_domain_host_idx").on(table.host)]);
+
 // --- Billing (plan v0.3.0: manual payments and invoices) ---
 
 /**

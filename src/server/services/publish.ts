@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 
 import { getTemplate } from "@/templates";
 import { validateContent } from "@/templates/content-schema";
@@ -86,4 +86,48 @@ export async function getPublishedBySlug(
   } catch {
     return null;
   }
+}
+
+function toInvitation(event: EventRow | undefined): PublicInvitation | null {
+  if (!event || event.status !== "published") return null;
+  const template = getTemplate(event.templateKey);
+  if (!template) return null;
+  try {
+    const content = validateContent(template.manifest, JSON.parse(event.content));
+    return { event, templateKey: template.manifest.key, content };
+  } catch {
+    return null;
+  }
+}
+
+/** Published invitation by event id (custom-domain routing, plan v0.3.0). */
+export async function getPublishedById(
+  eventId: string,
+): Promise<PublicInvitation | null> {
+  const rows = await getDb()
+    .select()
+    .from(schema.event)
+    .where(eq(schema.event.id, eventId))
+    .limit(1);
+  return toInvitation(rows[0]);
+}
+
+/**
+ * A client-level custom domain shows the client's most recently updated
+ * published event (plan v0.3.0).
+ */
+export async function getLatestPublishedForClient(
+  clientId: string,
+): Promise<PublicInvitation | null> {
+  const rows = await getDb()
+    .select()
+    .from(schema.event)
+    .where(eq(schema.event.ownerId, clientId))
+    .orderBy(desc(schema.event.updatedAt))
+    .limit(5);
+  for (const row of rows) {
+    const invitation = toInvitation(row);
+    if (invitation) return invitation;
+  }
+  return null;
 }
