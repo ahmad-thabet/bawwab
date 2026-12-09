@@ -27,7 +27,9 @@ test("admin creates an event on a phone; footer shows version and GitHub", async
   await page.getByRole("button", { name: /sign in/i }).click();
   await page.waitForURL("**/admin");
 
-  await page.getByRole("link", { name: "My events" }).first().click();
+  // On a phone the admin nav is a drawer behind the Menu button.
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "My events" }).click();
   await page.waitForURL("**/dashboard");
   await page.getByLabel("Title").fill(`Phone event ${stamp}`);
   await page.getByRole("button", { name: "Create event" }).click();
