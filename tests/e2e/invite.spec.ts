@@ -63,12 +63,20 @@ test("client publishes an invite and a guest RSVPs", async ({ page, browser }) =
   // 6. Guest opens the link in a fresh (logged-out) context and RSVPs
   const guestContext = await browser.newContext();
   const guestPage = await guestContext.newPage();
-  await guestPage.goto(guestPath);
+  // The CSP is report-only: browsers log violations to the console.
+  const cspViolations: string[] = [];
+  guestPage.on("console", (msg) => {
+    if (/content security policy/i.test(msg.text())) cspViolations.push(msg.text());
+  });
+  const guestResponse = await guestPage.goto(guestPath);
+  expect(guestResponse?.headers()["cache-control"]).toContain("no-store");
+  expect(guestResponse?.headers()["referrer-policy"]).toBe("no-referrer");
   await expect(guestPage.getByText("Frank E2E")).toBeVisible();
   await guestPage.getByText("Joyfully accept").click();
   await guestPage.getByLabel("Number of guests").selectOption("2");
   await guestPage.getByRole("button", { name: "Send RSVP" }).click();
   await expect(guestPage.getByText("Thank you")).toBeVisible();
+  expect(cspViolations).toEqual([]);
   await guestContext.close();
 
   // 7. The client sees the RSVP on the guest list

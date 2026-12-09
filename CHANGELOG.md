@@ -12,6 +12,30 @@ All notable changes to Bawwab. The format follows
   both READMEs, matching the owner's other projects. No app behavior
   change.
 
+## [0.6.0] - 2026-12-09
+
+"Safe to sell": safer onboarding and a tighter perimeter.
+
+### Added
+
+- Invite links for new clients: single use, 7 days, stored hashed. Admin
+  gets copy and WhatsApp buttons; email is sent only when configured. EN and
+  AR invite screen (Arabic text needs a native-speaker review).
+- Temporary-password fallback that forces a change at first login.
+- Security headers on all routes, no-store and no-referrer on guest pages,
+  CSP in report-only mode.
+- Rate limits on signup, uploads and invite acceptance; blocking of repeated
+  failed guest-code lookups.
+- Dependabot, CodeQL, gitleaks, weekly dependency audit; docs/security.md.
+
+### Changed
+
+- Rate limiter uses weighted two-window counting and fails closed on
+  sensitive routes.
+- Password reset and disabling a client sign them out everywhere; disabled
+  accounts cannot sign in.
+- CSV export escapes formula-trigger cells.
+
 ## [0.5.1] - 2026-12-09
 
 ### Changed

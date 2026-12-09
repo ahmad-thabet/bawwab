@@ -10,6 +10,7 @@ export type SessionUser = {
   role: "admin" | "client";
   locale: string;
   disabled: boolean;
+  mustChangePassword: boolean;
 };
 
 /** Returns the signed-in, non-disabled user, or null. */
@@ -26,12 +27,15 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     role: user.role as SessionUser["role"],
     locale: user.locale,
     disabled: user.disabled,
+    mustChangePassword: Boolean(user.mustChangePassword),
   };
 }
 
 export async function requireUser(): Promise<SessionUser> {
   const user = await getSessionUser();
   if (!user) redirect("/login");
+  // A password chosen by an admin must be replaced before anything else.
+  if (user.mustChangePassword) redirect("/change-password");
   return user;
 }
 

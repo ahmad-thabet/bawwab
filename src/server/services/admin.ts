@@ -27,12 +27,22 @@ export async function logAudit(
   });
 }
 
+/** Signs a user out everywhere: deletes every session row. */
+export async function revokeUserSessions(userId: string): Promise<void> {
+  await getDb().delete(schema.session).where(eq(schema.session.userId, userId));
+}
+
 // --- Clients ---
 
-/** Admin-created clients only (plan section 2: no self-signup in MVP). */
+/**
+ * Admin-created clients only (plan section 2: no self-signup in MVP). With
+ * no password the client has no credential yet: the caller issues an invite
+ * link (plan v0.6.0). A password is the fallback for when invites cannot be
+ * delivered.
+ */
 export async function createClient(
   adminId: string,
-  input: { name: string; email: string; password: string; locale?: string },
+  input: { name: string; email: string; password?: string; locale?: string },
 ): Promise<AdminResult> {
   const db = getDb();
   const existing = await db
@@ -42,7 +52,7 @@ export async function createClient(
     .limit(1);
   if (existing.length > 0) return { ok: false, error: "email_taken" };
   const userId = randomUUID();
-  const passwordHash = await hashPassword(input.password);
+  const passwordHash = input.password ? await hashPassword(input.password) : null;
   await db.transaction(async (tx) => {
     await tx.insert(schema.user).values({
       id: userId,
@@ -50,14 +60,18 @@ export async function createClient(
       email: input.email,
       role: "client",
       locale: input.locale ?? "en",
+      // An admin-chosen password is temporary: force a change at first login.
+      mustChangePassword: Boolean(passwordHash),
     });
-    await tx.insert(schema.account).values({
-      id: randomUUID(),
-      accountId: userId,
-      providerId: "credential",
-      userId,
-      password: passwordHash,
-    });
+    if (passwordHash) {
+      await tx.insert(schema.account).values({
+        id: randomUUID(),
+        accountId: userId,
+        providerId: "credential",
+        userId,
+        password: passwordHash,
+      });
+    }
   });
   await logAudit(adminId, "client.create", userId, input.email);
   const rows = await db
@@ -87,8 +101,21 @@ export async function resetClientPassword(
     .where(eq(schema.account.userId, userId))
     .returning({ id: schema.account.id });
   if (rows.length === 0) return { ok: false, error: "not_found" };
+  await db
+    .update(schema.user)
+    .set({ mustChangePassword: true, updatedAt: new Date() })
+    .where(eq(schema.user.id, userId));
+  await revokeUserSessions(userId);
   await logAudit(adminId, "client.reset_password", userId);
   return { ok: true };
+}
+
+/** Clears the must-change flag after the user chose their own password. */
+export async function clearMustChangePassword(userId: string): Promise<void> {
+  await getDb()
+    .update(schema.user)
+    .set({ mustChangePassword: false, updatedAt: new Date() })
+    .where(eq(schema.user.id, userId));
 }
 
 /** Returns a user's login email, or null when the user does not exist. */
@@ -114,6 +141,7 @@ export async function setClientDisabled(
     .where(eq(schema.user.id, userId))
     .returning({ id: schema.user.id });
   if (rows.length === 0) return { ok: false, error: "not_found" };
+  if (disabled) await revokeUserSessions(userId);
   await logAudit(adminId, disabled ? "client.disable" : "client.enable", userId);
   return { ok: true };
 }

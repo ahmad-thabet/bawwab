@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { getDb, schema } from "@/server/db";
@@ -139,5 +140,82 @@ describe("admin service", () => {
     const overview = await usageOverview();
     expect(overview.clients).toBeGreaterThan(0);
     expect(overview.events).toBeGreaterThan(0);
+  });
+
+  it("revokes sessions on disable and on password reset, and blocks disabled sign-in", async () => {
+    const email = `revoke-${stamp}@example.com`;
+    const created = await createClient(adminId, {
+      name: "Revoke Test",
+      email,
+      password: "client-pass-123",
+    });
+    const userId = (created as { user: { id: string } }).user.id;
+    const { getAuth } = await import("@/server/auth");
+    await getAuth().api.signInEmail({ body: { email, password: "client-pass-123" } });
+    const sessionCount = async () =>
+      (await getDb().select().from(schema.session).where(eq(schema.session.userId, userId)))
+        .length;
+    expect(await sessionCount()).toBe(1);
+    await resetClientPassword(adminId, userId, "new-pass-456");
+    expect(await sessionCount()).toBe(0);
+    await getAuth().api.signInEmail({ body: { email, password: "new-pass-456" } });
+    expect(await sessionCount()).toBe(1);
+    await setClientDisabled(adminId, userId, true);
+    expect(await sessionCount()).toBe(0);
+    expect(await signInOk(email, "new-pass-456")).toBe(false);
+    expect(await sessionCount()).toBe(0);
+  });
+
+  it("sets HttpOnly and SameSite=Lax on the session cookie", async () => {
+    const email = `cookie-${stamp}@example.com`;
+    await createClient(adminId, { name: "Cookie", email, password: "client-pass-123" });
+    const { getAuth } = await import("@/server/auth");
+    const response = await getAuth().api.signInEmail({
+      body: { email, password: "client-pass-123" },
+      asResponse: true,
+    });
+    const cookie = response.headers.get("set-cookie") ?? "";
+    expect(cookie).toMatch(/HttpOnly/i);
+    expect(cookie).toMatch(/SameSite=Lax/i);
+  });
+
+  it("does not reveal whether an account exists on sign-in", async () => {
+    const email = `exists-${stamp}@example.com`;
+    await createClient(adminId, { name: "Exists", email, password: "client-pass-123" });
+    const { getAuth } = await import("@/server/auth");
+    const failure = async (e: string) => {
+      try {
+        await getAuth().api.signInEmail({ body: { email: e, password: "wrong-password-1" } });
+        return null;
+      } catch (error) {
+        const err = error as { status?: string; body?: { message?: string } };
+        return [err.status, err.body?.message];
+      }
+    };
+    expect(await failure(email)).toEqual(await failure(`nobody-${stamp}@example.com`));
+  });
+});
+
+describe("temporary passwords", () => {
+  it("flags admin-chosen passwords and clears the flag when the client sets their own", async () => {
+    const email = `flag-${stamp}@example.com`;
+    const created = await createClient(adminId, { name: "Flag", email, password: "temp-pass-123" });
+    const user = (created as { user: { id: string } }).user;
+    const flag = async () =>
+      (await getDb().select().from(schema.user).where(eq(schema.user.id, user.id)))[0]
+        .mustChangePassword;
+    expect(flag()).resolves.toBe(true);
+    const { clearMustChangePassword } = await import("@/server/services/admin");
+    await clearMustChangePassword(user.id);
+    expect(await flag()).toBe(false);
+    await resetClientPassword(adminId, user.id, "temp-pass-456");
+    expect(await flag()).toBe(true);
+  });
+
+  it("does not flag invite-created clients", async () => {
+    const email = `noflag-${stamp}@example.com`;
+    const created = await createClient(adminId, { name: "No Flag", email });
+    const user = (created as { user: { mustChangePassword: boolean } }).user;
+    expect(user.mustChangePassword).toBe(false);
   });
 });

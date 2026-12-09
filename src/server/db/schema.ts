@@ -22,6 +22,8 @@ export const user = pgTable("user", {
     .default("client"),
   locale: text("locale").notNull().default("en"),
   disabled: boolean("disabled").notNull().default(false),
+  /** Set when an admin chose the user's password; they must replace it. */
+  mustChangePassword: boolean("must_change_password").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
     .notNull()
     .defaultNow(),
@@ -104,6 +106,8 @@ export const rateLimit = pgTable("rate_limit", {
 export const rateLimitBucket = pgTable("rate_limit_bucket", {
   keyHash: text("key_hash").primaryKey(),
   count: integer("count").notNull(),
+  /** Hits in the window before the current one (weighted estimate). */
+  prevCount: integer("prev_count").notNull().default(0),
   windowStartedAt: bigint("window_started_at", { mode: "number" }).notNull(),
 });
 
@@ -236,6 +240,24 @@ export const templateSetting = pgTable("template_setting", {
   key: text("key").primaryKey(), // template registry key
   enabled: boolean("enabled").notNull().default(true),
 });
+
+/**
+ * One-time invite for a client to set their own password (plan v0.6.0).
+ * Only the SHA-256 hash of the token is stored; the plaintext link is shown
+ * to the admin once. A new invite removes the user's older unused ones.
+ */
+export const inviteToken = pgTable("invite_token", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true, mode: "date" }),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+}, (table) => [index("invite_token_user_idx").on(table.userId)]);
 
 /** Audit trail of admin actions (plan section 4). */
 export const auditLog = pgTable("audit_log", {
