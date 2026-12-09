@@ -1,5 +1,9 @@
 # Bawwab
 
+[![CI](https://github.com/ahmad-thabet/bawwab/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmad-thabet/bawwab/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ahmad-thabet/bawwab)](https://github.com/ahmad-thabet/bawwab/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Bawwab (بوّاب, "the doorman") is an open-source, self-hostable digital
 invitation system. Clients build invitations (weddings, birthdays,
 graduations, events) from templates and share them as a public link or
@@ -65,6 +69,21 @@ off, because guest links are public) — is in
 - [Architecture](docs/architecture.md)
 - [Build plan](docs/plan.md)
 - [Changelog](CHANGELOG.md)
+
+## Tests
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm test               # unit tests
+pnpm test:integration   # needs a Postgres DATABASE_URL
+pnpm test:e2e           # Playwright
+```
+
+CI runs these on every pull request and every push to `main`
+([ci.yml](.github/workflows/ci.yml)). Releases are listed on the
+[Releases page](https://github.com/ahmad-thabet/bawwab/releases) and in
+the [changelog](CHANGELOG.md).
 
 ## Stack
 
