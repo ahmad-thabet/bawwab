@@ -1,4 +1,4 @@
-import { bigint, boolean, index, integer, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
+import { bigint, boolean, index, integer, pgTable, text, timestamp, unique, uniqueIndex } from "drizzle-orm/pg-core";
 
 /**
  * Key-value site settings managed by the operator (site name, logo,
@@ -145,6 +145,10 @@ export const guest = pgTable("guest", {
   name: text("name").notNull(),
   group: text("group"),
   notes: text("notes"),
+  /** Largest party this guest may RSVP for; null = use the event maximum. */
+  maxParty: integer("max_party"),
+  /** Set by the client once the invitation was sent to this guest. */
+  sentAt: timestamp("sent_at", { withTimezone: true, mode: "date" }),
   code: text("code").notNull().unique(),
   revokedAt: timestamp("revoked_at", { withTimezone: true, mode: "date" }),
   firstOpenedAt: timestamp("first_opened_at", { withTimezone: true, mode: "date" }),
@@ -154,6 +158,26 @@ export const guest = pgTable("guest", {
     .notNull()
     .defaultNow(),
 }, (table) => [index("guest_event_id_idx").on(table.eventId)]);
+
+/**
+ * A named guest group of one event. Guests point at a group by name
+ * (guest.group), so import and export keep working; this table lets a group
+ * exist before it has guests and gives rename/delete one place to start.
+ */
+export const guestGroup = pgTable(
+  "guest_group",
+  {
+    id: text("id").primaryKey(),
+    eventId: text("event_id")
+      .notNull()
+      .references(() => event.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [uniqueIndex("guest_group_event_name_idx").on(table.eventId, table.name)],
+);
 
 // --- Packages and subscriptions (plan M8, section 7) ---
 

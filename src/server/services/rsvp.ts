@@ -56,6 +56,7 @@ export async function submitRsvp(
     partySize < 0 ||
     (input.status === "yes" && partySize < 1) ||
     (event.maxPartySize != null && partySize > event.maxPartySize) ||
+    (guest.maxParty != null && partySize > guest.maxParty) ||
     partySize > 100
   ) {
     return { ok: false, error: "invalid_input" };
