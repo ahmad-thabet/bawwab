@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { requestAppUrl } from "@/server/app-url";
+import { escapeCsvCell } from "@/server/csv";
 import { requireUser } from "@/server/guards";
 import { getEvent } from "@/server/services/events";
 import { listGuests } from "@/server/services/guests";
@@ -17,7 +18,6 @@ export async function GET(
   if (!event) notFound();
   const guests = (await listGuests(id, user.id)) ?? [];
   const appUrl = await requestAppUrl();
-  const escape = (value: string) => `"${value.replaceAll('"', '""')}"`;
   const rsvpByGuest = new Map(
     event.rsvpEnabled
       ? (((await listRsvps(id, user.id)) ?? []).map((r) => [r.guest.id, r.rsvp]))
@@ -30,7 +30,7 @@ export async function GET(
     header,
     ...guests.map((g) => {
       const rsvp = rsvpByGuest.get(g.id);
-      const base = `${escape(g.name)},${appUrl}/g/${g.code}`;
+      const base = `${escapeCsvCell(g.name)},${appUrl}/g/${g.code}`;
       return event.rsvpEnabled
         ? `${base},${rsvp?.status ?? ""},${rsvp?.partySize ?? ""}`
         : base;
