@@ -4,6 +4,37 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-09
+
+"Look the part": a real public landing page and a full UI/UX overhaul on
+a new brand design system, all bilingual with complete RTL.
+
+### Added
+
+- **Brand design system** (#50): Tailwind brand/sand/gold tokens, a serif
+  display font, shared UI primitives (buttons, inputs, cards, badges, the
+  gate brand mark) and a branded sticky app header for the signed-in
+  areas. Logical CSS only, RTL-safe.
+- **Public landing page** (#51): hero with an invitation mock, features,
+  how-it-works, template showcase from the registry, CTA band and
+  footer. Bilingual EN/AR (`?lang=` or Accept-Language) with full RTL;
+  the call to action follows the signup setting. Custom-domain routing
+  unchanged.
+- **Restyled auth pages** (#52): /login, /signup and /setup in a branded
+  centered card with links back to the landing page.
+- **Restyled client area** (#53): dashboard with usage summary and event
+  cards, event editor, guests page, RSVP form and 404 on the new system.
+- **Restyled admin area** (#54): every /admin page on the new system;
+  the admin home's inline nav moved into the app header.
+
+### Fixed
+
+- Invitation "Add to calendar" / "Open in Maps" links used emoji that
+  rendered as empty boxes on some devices; they are inline SVGs now.
+- Published invitations whose template has a select (dropdown) field
+  (e.g. birthday-fun) rendered "not available": content validation
+  called `.max()` on the enum schema. Regression tests added.
+
 ## [0.3.0] - 2026-12-09
 
 "Sell itself": clients can sign up for a trial on their own, the admin
