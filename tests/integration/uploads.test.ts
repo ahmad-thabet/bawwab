@@ -78,7 +78,7 @@ describe("uploadImage", () => {
     expect(store.objects.size).toBe(1);
     const uploads = await listUploads(ownerId, eventId);
     expect(uploads).toHaveLength(1);
-    expect(await usedUploadBytes(ownerId)).toBe(4);
+    expect(await usedUploadBytes(ownerId)).toBe(12);
   });
 
   it("rejects a non-image type server-side", async () => {
