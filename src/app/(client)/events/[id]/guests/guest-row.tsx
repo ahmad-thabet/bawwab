@@ -14,7 +14,9 @@ import {
   unrevokeGuestAction,
 } from "./actions";
 
-const btn = "rounded-md border border-neutral-300 px-2 py-1 text-xs";
+import { buttonSecondary, buttonSmall } from "@/components/ui";
+
+const btn = `${buttonSecondary} ${buttonSmall}`;
 
 export function GuestRow({
   guest,
@@ -42,7 +44,7 @@ export function GuestRow({
   });
   const revoked = Boolean(guest.revokedAt);
   return (
-    <li className="rounded-lg border border-neutral-200 p-3">
+    <li className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <span className={`font-medium ${revoked ? "line-through opacity-60" : ""}`}>

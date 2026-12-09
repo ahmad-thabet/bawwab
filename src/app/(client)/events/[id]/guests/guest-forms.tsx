@@ -4,8 +4,7 @@ import { useState, type FormEvent } from "react";
 
 import { addGuestAction, importGuestsAction } from "./actions";
 
-const inputClass =
-  "mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none";
+import { buttonPrimary, buttonSecondary, inputClass, labelClass } from "@/components/ui";
 
 export function AddGuestForm({ eventId }: { eventId: string }) {
   const [error, setError] = useState<string | null>(null);
@@ -20,18 +19,18 @@ export function AddGuestForm({ eventId }: { eventId: string }) {
     <form onSubmit={onSubmit} className="mt-3 space-y-3">
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div>
-        <label htmlFor="name" className="text-sm font-medium">Name</label>
+        <label htmlFor="name" className={labelClass}>Name</label>
         <input id="name" name="name" required className={inputClass} />
       </div>
       <div>
-        <label htmlFor="group" className="text-sm font-medium">Group (optional)</label>
+        <label htmlFor="group" className={labelClass}>Group (optional)</label>
         <input id="group" name="group" className={inputClass} />
       </div>
       <div>
-        <label htmlFor="notes" className="text-sm font-medium">Notes (optional)</label>
+        <label htmlFor="notes" className={labelClass}>Notes (optional)</label>
         <input id="notes" name="notes" className={inputClass} />
       </div>
-      <button type="submit" className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white">
+      <button type="submit" className={buttonPrimary}>
         Add guest
       </button>
     </form>
@@ -58,13 +57,13 @@ export function ImportForm({ eventId }: { eventId: string }) {
         </p>
       )}
       <div>
-        <label htmlFor="paste" className="text-sm font-medium">
+        <label htmlFor="paste" className={labelClass}>
           Paste a list (one name per line)
         </label>
         <textarea id="paste" rows={4} className={inputClass} />
         <button
           type="button"
-          className="mt-2 rounded-md border border-neutral-300 px-3 py-2 text-sm"
+          className={`mt-2 ${buttonSecondary}`}
           onClick={() =>
             run("paste", (document.getElementById("paste") as HTMLTextAreaElement).value)
           }
@@ -73,14 +72,14 @@ export function ImportForm({ eventId }: { eventId: string }) {
         </button>
       </div>
       <div>
-        <label htmlFor="csv" className="text-sm font-medium">
+        <label htmlFor="csv" className={labelClass}>
           CSV file (name[,group][,notes], max 500 rows)
         </label>
         <input
           id="csv"
           type="file"
           accept=".csv,text/csv,text/plain"
-          className="mt-1 block w-full text-sm"
+          className="mt-1 block w-full text-sm text-stone-600 file:me-3 file:rounded-full file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brand-700 hover:file:bg-brand-100"
           onChange={async (e) => {
             const file = e.target.files?.[0];
             if (!file) return;

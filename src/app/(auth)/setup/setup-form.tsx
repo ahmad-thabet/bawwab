@@ -3,9 +3,7 @@
 import { useActionState } from "react";
 
 import { setupAction } from "./actions";
-
-const inputClass =
-  "mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none";
+import { buttonPrimary, inputClass, labelClass } from "@/components/ui";
 
 export function SetupForm() {
   const [state, formAction, pending] = useActionState(setupAction, {});
@@ -20,19 +18,19 @@ export function SetupForm() {
         </p>
       )}
       <div>
-        <label htmlFor="token" className="text-sm font-medium">
+        <label htmlFor="token" className={labelClass}>
           Setup token
         </label>
         <input id="token" name="token" required className={inputClass} />
       </div>
       <div>
-        <label htmlFor="name" className="text-sm font-medium">
+        <label htmlFor="name" className={labelClass}>
           Name
         </label>
         <input id="name" name="name" required className={inputClass} />
       </div>
       <div>
-        <label htmlFor="email" className="text-sm font-medium">
+        <label htmlFor="email" className={labelClass}>
           Email
         </label>
         <input
@@ -44,7 +42,7 @@ export function SetupForm() {
         />
       </div>
       <div>
-        <label htmlFor="password" className="text-sm font-medium">
+        <label htmlFor="password" className={labelClass}>
           Password (min 8 characters)
         </label>
         <input
@@ -59,7 +57,7 @@ export function SetupForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className={`${buttonPrimary} w-full`}
       >
         {pending ? "Creating..." : "Create admin"}
       </button>

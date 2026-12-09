@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { buttonPrimary, inputClass, labelClass } from "@/components/ui";
 import type { Rsvp } from "@/server/services/rsvp";
 
 import { submitRsvpAction, type RsvpFormState } from "./rsvp-actions";
@@ -44,7 +45,7 @@ function SubmitButton({ label, pendingLabel }: { label: string; pendingLabel: st
     <button
       type="submit"
       disabled={pending}
-      className="w-full rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+      className={`${buttonPrimary} w-full`}
     >
       {pending ? pendingLabel : label}
     </button>
@@ -73,24 +74,24 @@ export function RsvpForm({
   if (deadlinePassed && !existing) {
     return (
       <section className="mx-auto max-w-md p-6 text-center" dir={locale === "ar" ? "rtl" : "ltr"}>
-        <p className="text-sm text-neutral-500">{t.deadlinePassed}</p>
+        <p className="text-sm text-stone-500">{t.deadlinePassed}</p>
       </section>
     );
   }
 
   return (
     <section
-      className="mx-auto max-w-md border-t border-neutral-200 p-6"
+      className="mx-auto max-w-md border-t border-stone-200 p-6"
       dir={locale === "ar" ? "rtl" : "ltr"}
     >
       <h2 className="text-center text-xl font-semibold">{t.heading}</h2>
       {state.saved && (
-        <p className="mt-3 rounded-md bg-green-50 px-3 py-2 text-center text-sm text-green-800">
+        <p className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-center text-sm text-brand-800">
           {t.thanks}
         </p>
       )}
       {state.error && (
-        <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-center text-sm text-red-800">
+        <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-center text-sm text-red-800">
           {state.error === "deadline_passed"
             ? t.deadlinePassed
             : state.error === "rate_limited"
@@ -100,7 +101,7 @@ export function RsvpForm({
       )}
       <form action={formAction} className="mt-4 space-y-4">
         <div className="grid grid-cols-2 gap-2">
-          <label className="flex cursor-pointer items-center justify-center rounded-md border border-neutral-300 px-3 py-2 text-sm has-checked:border-green-600 has-checked:bg-green-50">
+          <label className="flex cursor-pointer items-center justify-center rounded-xl border border-stone-300 px-3 py-2 text-sm font-medium transition has-checked:border-brand-600 has-checked:bg-brand-50 has-checked:text-brand-800">
             <input
               type="radio"
               name="status"
@@ -111,7 +112,7 @@ export function RsvpForm({
             />
             {t.yes}
           </label>
-          <label className="flex cursor-pointer items-center justify-center rounded-md border border-neutral-300 px-3 py-2 text-sm has-checked:border-red-600 has-checked:bg-red-50">
+          <label className="flex cursor-pointer items-center justify-center rounded-xl border border-stone-300 px-3 py-2 text-sm font-medium transition has-checked:border-red-500 has-checked:bg-red-50 has-checked:text-red-700">
             <input
               type="radio"
               name="status"
@@ -124,14 +125,14 @@ export function RsvpForm({
           </label>
         </div>
         <div>
-          <label htmlFor="partySize" className="text-sm font-medium">
+          <label htmlFor="partySize" className={labelClass}>
             {t.partySize}
           </label>
           <select
             id="partySize"
             name="partySize"
             defaultValue={existing?.partySize ?? 1}
-            className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className={inputClass}
           >
             {Array.from({ length: cap }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>
@@ -141,7 +142,7 @@ export function RsvpForm({
           </select>
         </div>
         <div>
-          <label htmlFor="note" className="text-sm font-medium">
+          <label htmlFor="note" className={labelClass}>
             {t.note}
           </label>
           <textarea
@@ -150,7 +151,7 @@ export function RsvpForm({
             rows={2}
             maxLength={500}
             defaultValue={existing?.note ?? ""}
-            className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className={inputClass}
           />
         </div>
         <SubmitButton

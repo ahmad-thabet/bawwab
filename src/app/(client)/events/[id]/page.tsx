@@ -24,7 +24,7 @@ export default async function EventEditorPage({
   const dailyOpens = await getDailyOpens(event.id);
   return (
     <>
-      <div className="mx-auto max-w-6xl px-6 pt-6">
+      <div className="mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6">
         <OpensChart rows={dailyOpens} />
       </div>
       <Editor

@@ -1,3 +1,6 @@
+import Link from "next/link";
+
+import { AuthShell } from "@/components/auth-shell";
 import { isSignupEnabled, trialPackageId } from "@/server/services/signup";
 
 import { LoginForm } from "./login-form";
@@ -10,24 +13,27 @@ export default async function LoginPage({
   const { setup } = await searchParams;
   const signupOpen = (await isSignupEnabled()) && (await trialPackageId()) != null;
   return (
-    <main className="flex min-h-screen items-center justify-center p-8">
-      <div className="w-full max-w-sm">
-        <h1 className="text-2xl font-bold">Sign in to Bawwab</h1>
-        {setup === "done" && (
-          <p className="mt-2 text-sm text-green-700">
+    <AuthShell
+      title="Sign in to Bawwab"
+      subtitle={
+        setup === "done" ? (
+          <span className="text-brand-700">
             Admin account created. You can sign in now.
-          </p>
-        )}
-        <LoginForm />
-        {signupOpen && (
-          <p className="mt-4 text-center text-sm text-neutral-600">
+          </span>
+        ) : undefined
+      }
+      footer={
+        signupOpen ? (
+          <>
             No account?{" "}
-            <a href="/signup" className="underline">
+            <Link href="/signup" className="font-medium text-brand-700 hover:underline">
               Create one
-            </a>
-          </p>
-        )}
-      </div>
-    </main>
+            </Link>
+          </>
+        ) : undefined
+      }
+    >
+      <LoginForm />
+    </AuthShell>
   );
 }
