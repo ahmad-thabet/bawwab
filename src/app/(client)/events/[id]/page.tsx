@@ -40,6 +40,8 @@ export default async function EventEditorPage({
       }
       initialMaxPartySize={event.maxPartySize}
       initialTimeZone={event.timeZone}
+      initialMessageEn={event.messageEn}
+      initialMessageAr={event.messageAr}
       manifest={template.manifest}
       status={event.status}
       slug={event.slug}

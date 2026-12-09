@@ -29,6 +29,7 @@ export function GuestRow({
   appUrl,
   eventTitle,
   eventLocale,
+  templates,
   rsvp,
   groups,
 }: {
@@ -37,6 +38,7 @@ export function GuestRow({
   appUrl: string;
   eventTitle: string;
   eventLocale: Locale;
+  templates: { en: string | null; ar: string | null };
   rsvp?: Rsvp | null;
   groups: string[];
 }) {
@@ -47,6 +49,7 @@ export function GuestRow({
   const [shareLang, setShareLang] = useState<Locale>(eventLocale);
   const link = `${appUrl}/g/${guest.code}`;
   const message = shareMessage(shareLang, {
+    template: templates[shareLang],
     guestName: guest.name,
     eventTitle,
     link,
@@ -110,7 +113,7 @@ export function GuestRow({
           </button>
           <a
             className={btn}
-            href={whatsappShareUrl(message)}
+            href={whatsappShareUrl(message, guest.phone)}
             target="_blank"
             rel="noopener noreferrer"
           >

@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_TEMPLATES, MESSAGE_MAX, checkMessageTemplate, shareMessage } from "@/lib/share";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useI18n } from "@/i18n/provider";
@@ -183,6 +184,8 @@ export function Editor({
   initialRsvpDeadline,
   initialMaxPartySize,
   initialTimeZone,
+  initialMessageEn,
+  initialMessageAr,
   manifest,
   status: initialStatus,
   slug,
@@ -196,6 +199,8 @@ export function Editor({
   initialRsvpDeadline: string | null; // yyyy-mm-dd
   initialMaxPartySize: number | null;
   initialTimeZone: string | null;
+  initialMessageEn: string | null;
+  initialMessageAr: string | null;
   manifest: TemplateManifest;
   status: string;
   slug: string;
@@ -214,6 +219,8 @@ export function Editor({
     initialMaxPartySize?.toString() ?? "",
   );
   const [timeZone, setTimeZone] = useState(initialTimeZone ?? "");
+  const [messageEn, setMessageEn] = useState(initialMessageEn ?? "");
+  const [messageAr, setMessageAr] = useState(initialMessageAr ?? "");
   const zones = useMemo(() => Intl.supportedValuesOf("timeZone"), []);
   const [content, setContent] = useState<EventContent>(initialContent);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -236,6 +243,8 @@ export function Editor({
         rsvpDeadline: rsvpDeadline || null,
         maxPartySize: maxPartySize ? Number(maxPartySize) : null,
         timeZone: timeZone || null,
+        messageEn: messageEn || null,
+        messageAr: messageAr || null,
       });
       setSaveState(result.status === "saved" ? "saved" : "error");
       if (result.status === "saved") setPreviewVersion((v) => v + 1);
@@ -243,12 +252,13 @@ export function Editor({
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [eventId, title, locale, content, rsvpEnabled, rsvpDeadline, maxPartySize, timeZone]);
+  }, [eventId, title, locale, content, rsvpEnabled, rsvpDeadline, maxPartySize, timeZone, messageEn, messageAr]);
 
   const labelLocale = uiLocale;
   const errorText = (code?: string) =>
     ({
       invalid_content: e.errInvalidContent,
+      invalid_message: e.errInvalidMessage,
       no_subscription: e.errNoSubscription,
       limit_exceeded: e.errLimit,
       not_found: e.errNotFound,
@@ -404,6 +414,45 @@ export function Editor({
                 </option>
               ))}
             </select>
+          </div>
+          <div>
+            <h2 className="text-sm font-semibold">{e.messageTitle}</h2>
+            <p className="mt-1 text-xs text-stone-500">{e.messageHint}</p>
+            {(["en", "ar"] as const).map((l) => {
+              const value = l === "en" ? messageEn : messageAr;
+              const check = value.trim() ? checkMessageTemplate(value) : "ok";
+              return (
+                <div key={l} className="mt-3">
+                  <label htmlFor={`message-${l}`} className={labelClass}>
+                    {l === "en" ? e.messageEn : e.messageAr}
+                  </label>
+                  <textarea
+                    id={`message-${l}`}
+                    rows={3}
+                    maxLength={MESSAGE_MAX}
+                    dir={l === "ar" ? "rtl" : "ltr"}
+                    placeholder={DEFAULT_TEMPLATES[l]}
+                    className={inputClass}
+                    value={value}
+                    onChange={(ev) => (l === "en" ? setMessageEn : setMessageAr)(ev.target.value)}
+                  />
+                  {check !== "ok" && (
+                    <p className="mt-1 text-xs text-red-600">{e.errInvalidMessage}</p>
+                  )}
+                  <p className="mt-1 text-xs text-stone-500">
+                    {e.messagePreview}:{" "}
+                    <span dir={l === "ar" ? "rtl" : "ltr"}>
+                      {shareMessage(l, {
+                        guestName: "Sara Example",
+                        eventTitle: title,
+                        link: "https://example.com/g/ABC123",
+                        template: check === "ok" ? value : null,
+                      })}
+                    </span>
+                  </p>
+                </div>
+              );
+            })}
           </div>
           {status === "published" && (
             <div className="rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm">

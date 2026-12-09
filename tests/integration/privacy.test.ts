@@ -73,3 +73,16 @@ describe("delete and export my data", () => {
     expect(text).not.toMatch(/password|token/i);
   });
 });
+
+describe("invitation message and phone", () => {
+  it("rejects a bad template, stores a good one, and saves a normalized phone", async () => {
+    const { updateEvent } = await import("@/server/services/events");
+    const id = await makeEvent(aId, "Msg event");
+    const bad = await updateEvent({ id, ownerId: aId, messageEn: "{nope} {link}" });
+    expect(bad).toEqual({ ok: false, error: "invalid_message" });
+    const good = await updateEvent({ id, ownerId: aId, messageEn: "{greeting} {link}" });
+    expect(good.ok && good.event.messageEn).toBe("{greeting} {link}");
+    const g = await addGuest(id, aId, { name: "Dummy Phone", phone: "+1 555 010 0199" });
+    expect(g.ok && g.guest?.phone).toBe("15550100199");
+  });
+});

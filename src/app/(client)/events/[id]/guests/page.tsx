@@ -89,6 +89,9 @@ export default async function GuestsPage({
         <span className="text-stone-500">{t.app.groups.filters}:</span>
         <Link className="hover:underline" href={`/events/${id}/guests`}>{t.app.groups.filterAll}</Link>
         <Link className="hover:underline" href={`/events/${id}/guests?group=`}>{t.app.groups.filterNone}</Link>
+        <Link className="font-medium hover:underline" href={`/events/${id}/guests/queue`}>
+          {t.app.queue.open}
+        </Link>
         <Link className="hover:underline" href={`/events/${id}/guests?sent=no${group != null ? `&group=${encodeURIComponent(group)}` : ""}`}>
           {t.app.sent.filterNotSent}
         </Link>
@@ -101,6 +104,7 @@ export default async function GuestsPage({
             .map((gu) => ({
               id: gu.id,
               text: shareMessage(event.locale === "ar" ? "ar" : "en", {
+                template: event.locale === "ar" ? event.messageAr : event.messageEn,
                 guestName: gu.name,
                 eventTitle: event.title,
                 link: `${appUrl}/g/${gu.code}`,
@@ -127,6 +131,7 @@ export default async function GuestsPage({
             appUrl={appUrl}
             eventTitle={event.title}
             eventLocale={event.locale === "ar" ? "ar" : "en"}
+            templates={{ en: event.messageEn, ar: event.messageAr }}
             groups={groups.map((x) => x.name)}
             rsvp={rsvpByGuest.get(guest.id) ?? null}
           />

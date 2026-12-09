@@ -19,6 +19,8 @@ export async function saveEventAction(input: {
   rsvpDeadline?: string | null;
   maxPartySize?: number | null;
   timeZone?: string | null;
+  messageEn?: string | null;
+  messageAr?: string | null;
 }): Promise<SaveState> {
   const user = await requireUser();
   const result = await updateEvent({
@@ -29,6 +31,8 @@ export async function saveEventAction(input: {
     content: input.content,
     rsvpEnabled: input.rsvpEnabled,
     timeZone: input.timeZone,
+    messageEn: input.messageEn,
+    messageAr: input.messageAr,
     rsvpDeadline:
       input.rsvpDeadline === undefined
         ? undefined
