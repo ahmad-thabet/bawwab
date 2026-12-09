@@ -28,41 +28,41 @@ export default async function InvoicePage({
   return (
     <main className="mx-auto max-w-2xl p-6 print:p-0">
       <div className="flex items-center justify-between print:hidden">
-        <Link href="/admin/invoices" className="text-sm text-neutral-500 underline">
+        <Link href="/admin/invoices" className="text-sm font-medium text-stone-500 transition hover:text-brand-700">
           Back to invoices
         </Link>
         <PrintButton />
       </div>
 
-      <article className="mt-4 rounded-lg border border-neutral-200 p-8 print:mt-0 print:border-0">
-        <header className="flex items-baseline justify-between border-b border-neutral-200 pb-4">
+      <article className="mt-4 rounded-lg border border-stone-200 p-8 print:mt-0 print:border-0">
+        <header className="flex items-baseline justify-between border-b border-stone-200 pb-4">
           <div>
-            <h1 className="text-2xl font-bold">Bawwab</h1>
-            <p className="text-sm text-neutral-500">Invitation service</p>
+            <h1 className="font-display text-2xl font-bold tracking-tight">Bawwab</h1>
+            <p className="text-sm text-stone-500">Invitation service</p>
           </div>
           <div className="text-end">
             <p className="text-lg font-semibold">{invoiceNumber(inv.number)}</p>
-            <p className="text-sm text-neutral-500">
+            <p className="text-sm text-stone-500">
               {inv.createdAt.toLocaleDateString()}
             </p>
           </div>
         </header>
 
         <section className="mt-6">
-          <h2 className="text-sm font-semibold text-neutral-500">Billed to</h2>
+          <h2 className="text-sm font-semibold text-stone-500">Billed to</h2>
           <p className="mt-1 font-medium">{detail.clientName}</p>
-          <p className="text-sm text-neutral-600">{detail.clientEmail}</p>
+          <p className="text-sm text-stone-600">{detail.clientEmail}</p>
         </section>
 
         <table className="mt-6 w-full text-sm">
           <thead>
-            <tr className="border-b border-neutral-200 text-start text-neutral-500">
+            <tr className="border-b border-stone-200 text-start text-stone-500">
               <th className="py-2 text-start font-medium">Item</th>
               <th className="py-2 text-end font-medium">Amount</th>
             </tr>
           </thead>
           <tbody>
-            <tr className="border-b border-neutral-100">
+            <tr className="border-b border-stone-100">
               <td className="py-2">
                 {detail.packageName
                   ? `${detail.packageName} package subscription`
@@ -84,10 +84,10 @@ export default async function InvoicePage({
         </table>
 
         {inv.note && detail.packageName && (
-          <p className="mt-2 text-sm text-neutral-600">Note: {inv.note}</p>
+          <p className="mt-2 text-sm text-stone-600">Note: {inv.note}</p>
         )}
 
-        <footer className="mt-8 border-t border-neutral-200 pt-4 text-sm text-neutral-600">
+        <footer className="mt-8 border-t border-stone-200 pt-4 text-sm text-stone-600">
           {inv.status === "paid" && payment ? (
             <p>
               Paid {inv.paidAt?.toLocaleDateString()} via{" "}

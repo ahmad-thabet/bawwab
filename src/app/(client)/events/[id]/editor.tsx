@@ -235,7 +235,7 @@ export function Editor({
               Guests
             </a>
           </div>
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-stone-500">
             {saveState === "saving" && "Saving..."}
             {saveState === "saved" && "Saved"}
             {saveState === "error" && "Could not save"}

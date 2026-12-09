@@ -51,7 +51,7 @@ export function GuestRow({
             {guest.name}
           </span>
           {guest.group && (
-            <span className="ms-2 rounded-full bg-neutral-100 px-2 py-0.5 text-xs">
+            <span className="ms-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs">
               {guest.group}
             </span>
           )}
@@ -65,7 +65,7 @@ export function GuestRow({
               className={`ms-2 rounded-full px-2 py-0.5 text-xs ${
                 rsvp.status === "yes"
                   ? "bg-emerald-100 text-emerald-800"
-                  : "bg-neutral-200 text-neutral-700"
+                  : "bg-stone-200 text-stone-700"
               }`}
               title={rsvp.note ?? undefined}
             >
@@ -85,7 +85,7 @@ export function GuestRow({
             </span>
           ) : (
             !revoked && (
-              <span className="ms-2 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600">
+              <span className="ms-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-600">
                 not opened
               </span>
             )
@@ -122,13 +122,13 @@ export function GuestRow({
           >
             WhatsApp
           </a>
-          <span className="inline-flex overflow-hidden rounded-md border border-neutral-300">
+          <span className="inline-flex overflow-hidden rounded-full border border-stone-300">
             {(["en", "ar"] as const).map((l) => (
               <button
                 key={l}
                 type="button"
                 className={`px-2 py-1 text-xs ${
-                  shareLang === l ? "bg-neutral-900 text-white" : "bg-white"
+                  shareLang === l ? "bg-brand-700 text-white" : "bg-white"
                 }`}
                 onClick={() => setShareLang(l)}
               >
@@ -169,7 +169,7 @@ export function GuestRow({
           </button>
         </div>
       </div>
-      <p className="mt-1 truncate text-xs text-neutral-400">{link}</p>
+      <p className="mt-1 truncate text-xs text-stone-400">{link}</p>
     </li>
   );
 }

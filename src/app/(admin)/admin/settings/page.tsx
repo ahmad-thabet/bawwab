@@ -23,7 +23,7 @@ export default async function SettingsPage() {
   return (
     <main className="mx-auto max-w-2xl p-6">
       <p className="text-sm">
-        <Link href="/admin" className="text-neutral-500 underline">
+        <Link href="/admin" className="text-sm font-medium text-stone-500 transition hover:text-brand-700">
           Back to admin
         </Link>
       </p>

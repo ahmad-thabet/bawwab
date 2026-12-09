@@ -21,20 +21,20 @@ export default async function ClientsPage() {
     ),
   );
   return (
-    <main className="mx-auto max-w-4xl p-6">
+    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
       <p className="text-sm">
-        <Link href="/admin" className="text-neutral-500 underline">
+        <Link href="/admin" className="text-sm font-medium text-stone-500 transition hover:text-brand-700">
           Back to admin
         </Link>
       </p>
       <h1 className="mt-2 text-2xl font-bold">Clients</h1>
-      <section className="mt-6 rounded-lg border border-neutral-200 p-4">
+      <section className="mt-6 rounded-lg border border-stone-200 p-4">
         <h2 className="font-semibold">New client</h2>
         <ClientForm />
       </section>
       <ul className="mt-6 space-y-2">
         {clients.length === 0 && (
-          <li className="text-neutral-500">No clients yet.</li>
+          <li className="text-stone-500">No clients yet.</li>
         )}
         {clients.map((client) => (
           <ClientRow

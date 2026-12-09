@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { saveSettingsAction } from "./actions";
 
 const inputClass =
-  "mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none";
+  "mt-1 block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm transition placeholder:text-stone-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100";
 
 export function SettingsForm({
   siteName,
@@ -46,7 +46,7 @@ export function SettingsForm({
           <option value="ar">العربية</option>
         </select>
       </div>
-      <fieldset className="rounded-md border border-neutral-200 p-4">
+      <fieldset className="rounded-md border border-stone-200 p-4">
         <legend className="px-1 text-sm font-semibold">Self-signup (off by default)</legend>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="signup_enabled" defaultChecked={signupEnabled} />
@@ -87,7 +87,7 @@ export function SettingsForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className="rounded-full bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800 disabled:opacity-50"
       >
         {pending ? "Saving..." : "Save settings"}
       </button>

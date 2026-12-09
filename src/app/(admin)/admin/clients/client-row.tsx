@@ -11,7 +11,7 @@ import {
 } from "./actions";
 import { InvoiceForm } from "./invoice-form";
 
-const btn = "rounded-md border border-neutral-300 px-2 py-1 text-xs";
+const btn = "rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-semibold text-stone-700 transition hover:border-brand-400 hover:text-brand-800";
 
 export function ClientRow({
   client,
@@ -25,7 +25,7 @@ export function ClientRow({
   const [message, setMessage] = useState<string | null>(null);
   const [showInvoiceForm, setShowInvoiceForm] = useState(false);
   return (
-    <li className="rounded-lg border border-neutral-200 p-3">
+    <li className="rounded-lg border border-stone-200 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <span
@@ -33,8 +33,8 @@ export function ClientRow({
           >
             {client.name}
           </span>
-          <span className="ms-2 text-sm text-neutral-500">{client.email}</span>
-          <span className="ms-2 rounded-full bg-neutral-100 px-2 py-0.5 text-xs">
+          <span className="ms-2 text-sm text-stone-500">{client.email}</span>
+          <span className="ms-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs">
             {client.role}
           </span>
           {packageName && (
@@ -50,7 +50,7 @@ export function ClientRow({
         </div>
         <div className="flex flex-wrap items-center gap-1">
           <select
-            className="rounded-md border border-neutral-300 px-2 py-1 text-xs"
+            className="rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-semibold text-stone-700 transition hover:border-brand-400 hover:text-brand-800"
             defaultValue=""
             onChange={async (e) => {
               if (!e.target.value) return;
@@ -109,7 +109,7 @@ export function ClientRow({
         </div>
       </div>
       {showInvoiceForm && <InvoiceForm userId={client.id} packages={packages} />}
-      {message && <p className="mt-1 text-xs text-neutral-500">{message}</p>}
+      {message && <p className="mt-1 text-xs text-stone-500">{message}</p>}
     </li>
   );
 }

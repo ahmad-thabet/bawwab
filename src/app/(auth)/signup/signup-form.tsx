@@ -29,7 +29,7 @@ export function SignupForm() {
       <div>
         <label htmlFor="password" className={labelClass}>Password</label>
         <input id="password" name="password" type="password" minLength={8} required className={inputClass} />
-        <p className="mt-1 text-xs text-neutral-500">At least 8 characters.</p>
+        <p className="mt-1 text-xs text-stone-500">At least 8 characters.</p>
       </div>
       <button
         type="submit"
