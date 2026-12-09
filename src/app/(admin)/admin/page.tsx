@@ -23,6 +23,7 @@ export default async function AdminPage() {
       <nav className="mt-4 flex flex-wrap gap-3 text-sm">
         <Link href="/admin/clients" className="underline">Clients</Link>
         <Link href="/admin/invoices" className="underline">Invoices</Link>
+        <Link href="/admin/domains" className="underline">Domains</Link>
         <Link href="/admin/packages" className="underline">Packages</Link>
         <Link href="/admin/templates" className="underline">Templates</Link>
         <Link href="/admin/settings" className="underline">Settings</Link>
