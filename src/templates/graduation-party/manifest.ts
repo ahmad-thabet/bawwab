@@ -5,6 +5,11 @@ export const manifest: TemplateManifest = {
   name: { en: "Graduation Party", ar: "حفلة تخرج" },
   category: "graduation",
   supportsRtl: true,
+  license: "Original layout built with CSS and system fonts. No third-party images or fonts.",
+  sample: {
+    en: { graduate_name: "Sara", date: "2027-06-20", time: "18:00", venue: "Community Hall" },
+    ar: { graduate_name: "سارة", date: "2027-06-20", time: "18:00", venue: "قاعة المجتمع" },
+  },
   fields: [
     {
       id: "graduate_name",

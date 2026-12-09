@@ -43,6 +43,8 @@ export const manifestSchema = z
     name: localizedText,
     category: z.string().min(1),
     supportsRtl: z.literal(true),
+    license: z.string().min(10),
+    sample: z.record(z.enum(locales), z.record(z.string(), z.string())),
     fields: z.array(field).min(1),
   })
   .superRefine((manifest, ctx) => {

@@ -35,6 +35,10 @@ export type TemplateManifest = {
   name: LocalizedText;
   category: string;
   supportsRtl: true;
+  /** Where the template's fonts and images come from and under which license. Required. */
+  license: string;
+  /** Dummy content per language for previews and tests. */
+  sample: Record<Locale, EventContent>;
   fields: TemplateField[];
 };
 
