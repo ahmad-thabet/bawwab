@@ -202,7 +202,9 @@
       "domains": "النطاقات",
       "packages": "الباقات",
       "templates": "القوالب",
-      "settings": "الإعدادات"
+      "settings": "الإعدادات",
+      "payments": "المدفوعات",
+      "billing": "الفواتير"
     },
     "dashboard": {
       "title": "مناسباتك",
@@ -729,6 +731,71 @@
       "noGroup": "بلا مجموعة",
       "total": "المجموع",
       "exportCsv": "تنزيل CSV"
+    },
+    "pay": {
+      "adminTitle": "المدفوعات",
+      "pendingTitle": "مدفوعات للمراجعة",
+      "nonePending": "لا شيء بالانتظار.",
+      "ref": "المرجع {ref}",
+      "viewReceipt": "عرض الإيصال",
+      "markReceived": "تأكيد الاستلام",
+      "reason": "السبب",
+      "reject": "رفض",
+      "overdueTitle": "فواتير متأخرة",
+      "noneOverdue": "لا توجد فواتير متأخرة.",
+      "dueOn": "الاستحقاق {when}.",
+      "sendReminders": "إرسال تذكير بالبريد",
+      "emailOff": "البريد غير مفعّل.",
+      "methodsTitle": "طرق الدفع",
+      "methodsIntro": "تظهر للعملاء في صفحة الفواتير. أضف بيانات البنك أو المحفظة باللغتين.",
+      "kind": "النوع",
+      "nameEn": "الاسم (إنجليزي)",
+      "nameAr": "الاسم (عربي)",
+      "instructionsEn": "التعليمات (إنجليزي)",
+      "instructionsAr": "التعليمات (عربي)",
+      "enabled": "ظاهرة للعملاء",
+      "saveMethod": "حفظ",
+      "createMethod": "إنشاء طريقة",
+      "deleteMethod": "حذف",
+      "kinds": {
+        "bank_transfer": "تحويل بنكي",
+        "wallet": "محفظة إلكترونية",
+        "cash": "نقدًا",
+        "other": "أخرى"
+      },
+      "notes": {
+        "saved": "تم الحفظ.",
+        "invalid": "لم تنجح العملية. راجع الحقول.",
+        "deleted": "تم الحذف.",
+        "accepted": "تم تسجيل الفاتورة كمدفوعة.",
+        "rejected": "تم الرفض.",
+        "reason": "السبب مطلوب.",
+        "reminded": "تم إرسال التذكيرات.",
+        "emailoff": "البريد غير مفعّل."
+      },
+      "clientTitle": "الفواتير",
+      "noInvoices": "لا توجد فواتير.",
+      "status": {
+        "open": "مفتوحة",
+        "paid": "مدفوعة",
+        "void": "ملغاة"
+      },
+      "quoteRef": "اذكر {ref} عند التحويل.",
+      "waiting": "بانتظار التأكيد.",
+      "rejectedWhy": "لم يُقبل الدفع الأخير: {reason}",
+      "method": "كيف دفعت",
+      "yourRef": "رقم مرجع التحويل (اختياري)",
+      "receipt": "صورة الإيصال (اختياري)",
+      "iPaid": "لقد دفعت",
+      "clientNotes": {
+        "sent": "شكرًا. سنؤكد دفعتك قريبًا.",
+        "not_found": "الفاتورة غير موجودة.",
+        "not_open": "هذه الفاتورة غير مفتوحة.",
+        "already_pending": "هناك دفعة بانتظار التأكيد.",
+        "bad_receipt": "يجب أن يكون الإيصال صورة صغيرة بصيغة JPG أو PNG أو WebP.",
+        "store_unavailable": "رفع الإيصال غير متاح.",
+        "bad_input": "راجع البيانات وحاول مرة أخرى."
+      }
     }
   }
 }

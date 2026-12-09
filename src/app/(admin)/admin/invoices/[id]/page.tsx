@@ -97,7 +97,10 @@ export default async function InvoicePage({
           ) : inv.status === "void" ? (
             <p>{a.isVoid}</p>
           ) : (
-            <p>{a.due}</p>
+            <p>
+              {a.due}
+              {inv.reference && ` ${fmt(a.ref, { ref: inv.reference })}.`}
+            </p>
           )}
         </footer>
       </article>

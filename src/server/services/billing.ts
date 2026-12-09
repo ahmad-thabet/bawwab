@@ -5,6 +5,8 @@ import { and, desc, eq, max } from "drizzle-orm";
 import { getDb, schema } from "../db";
 import { logAudit } from "./admin";
 
+import { newInvoiceReference } from "@/lib/billing";
+
 export { formatAmount, invoiceNumber } from "@/lib/billing";
 
 export type Invoice = typeof schema.invoice.$inferSelect;
@@ -63,6 +65,8 @@ export async function createInvoice(
         amount: input.amount,
         currency: (input.currency ?? "ILS").toUpperCase(),
         note: input.note?.trim() || null,
+        reference: newInvoiceReference(number),
+        dueAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
       })
       .returning();
     return rows[0];
