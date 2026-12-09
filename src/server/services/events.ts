@@ -4,6 +4,7 @@ import { and, desc, eq } from "drizzle-orm";
 
 import { validateContent } from "@/templates/content-schema";
 import { isValidTimeZone } from "@/lib/ics";
+import { checkMessageTemplate } from "@/lib/share";
 import { getTemplate } from "@/templates";
 import type { EventContent } from "@/templates/types";
 
@@ -19,6 +20,7 @@ export type ServiceError =
   | "forbidden"
   | "unknown_template"
   | "invalid_content"
+  | "invalid_message"
   | "no_subscription"
   | "limit_exceeded"
   | "template_not_allowed"
@@ -97,6 +99,8 @@ export async function updateEvent(input: {
   rsvpDeadline?: Date | null;
   maxPartySize?: number | null;
   timeZone?: string | null;
+  messageEn?: string | null;
+  messageAr?: string | null;
 }): Promise<EventResult> {
   const existing = await getEvent(input.id, input.ownerId);
   if (!existing) return { ok: false, error: "not_found" };
@@ -114,9 +118,16 @@ export async function updateEvent(input: {
   if (input.timeZone && !isValidTimeZone(input.timeZone)) {
     return { ok: false, error: "invalid_content" };
   }
+  for (const m of [input.messageEn, input.messageAr]) {
+    if (m && m.trim() && checkMessageTemplate(m) !== "ok") {
+      return { ok: false, error: "invalid_message" };
+    }
+  }
   const rows = await getDb()
     .update(schema.event)
     .set({
+      messageEn: input.messageEn === undefined ? existing.messageEn : input.messageEn?.trim() || null,
+      messageAr: input.messageAr === undefined ? existing.messageAr : input.messageAr?.trim() || null,
       timeZone: input.timeZone === undefined ? existing.timeZone : input.timeZone || null,
       title: input.title?.trim() || existing.title,
       locale: input.locale ?? existing.locale,

@@ -125,6 +125,9 @@ export const event = pgTable("event", {
   rsvpDeadline: timestamp("rsvp_deadline", { withTimezone: true, mode: "date" }),
   /** IANA zone the event happens in (null = floating local time). */
   timeZone: text("time_zone"),
+  /** Client-edited invitation message per language (null = built-in text). */
+  messageEn: text("message_en"),
+  messageAr: text("message_ar"),
   maxPartySize: integer("max_party_size"), // nullable = no cap (plan Q2 default: client can cap)
   slug: text("slug").notNull().unique(),
   status: text("status", { enum: ["draft", "published"] })
@@ -147,6 +150,12 @@ export const guest = pgTable("guest", {
   name: text("name").notNull(),
   group: text("group"),
   notes: text("notes"),
+  /** WhatsApp number, digits only with country code; never logged. */
+  phone: text("phone"),
+  /** Email address for invitations and reminders (optional). */
+  email: text("email"),
+  /** Client opted this guest in to automatic reminders. */
+  remindOptIn: boolean("remind_opt_in").notNull().default(false),
   /** Largest party this guest may RSVP for; null = use the event maximum. */
   maxParty: integer("max_party"),
   /** Set by the client once the invitation was sent to this guest. */
@@ -201,6 +210,8 @@ export const pkg = pgTable("package", {
   csvImport: boolean("csv_import").notNull().default(true),
   rsvp: boolean("rsvp").notNull().default(true),
   uploads: boolean("uploads").notNull().default(false),
+  /** Emails a client may send per UTC day; 0 turns email off for the package. */
+  maxEmailsPerDay: integer("max_emails_per_day").notNull().default(50),
   /** Total bytes of uploaded images allowed; null = unlimited. */
   maxUploadBytes: bigint("max_upload_bytes", { mode: "number" }),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
@@ -402,3 +413,38 @@ export const payment = pgTable("payment", {
     .notNull()
     .defaultNow(),
 });
+
+/**
+ * A client's request for a bigger package (plan v0.9.0 item 5). No email:
+ * the operator sees open requests on the admin dashboard and marks them handled.
+ */
+export const upgradeRequest = pgTable("upgrade_request", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  status: text("status", { enum: ["open", "handled"] }).notNull().default("open"),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+  handledAt: timestamp("handled_at", { withTimezone: true, mode: "date" }),
+}, (table) => [index("upgrade_request_status_idx").on(table.status)]);
+
+/** One email send attempt per guest (plan v0.9.0 items 3 and 4). No tracking, no body stored. */
+export const emailSend = pgTable("email_send", {
+  id: text("id").primaryKey(),
+  ownerId: text("owner_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  guestId: text("guest_id")
+    .notNull()
+    .references(() => guest.id, { onDelete: "cascade" }),
+  kind: text("kind", { enum: ["invite", "reminder"] }).notNull(),
+  status: text("status", { enum: ["sent", "failed"] }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+}, (table) => [
+  index("email_send_owner_day_idx").on(table.ownerId, table.createdAt),
+  index("email_send_guest_idx").on(table.guestId),
+]);

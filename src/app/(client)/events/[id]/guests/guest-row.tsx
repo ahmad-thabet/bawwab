@@ -29,6 +29,8 @@ export function GuestRow({
   appUrl,
   eventTitle,
   eventLocale,
+  templates,
+  emailStatus,
   rsvp,
   groups,
 }: {
@@ -37,6 +39,8 @@ export function GuestRow({
   appUrl: string;
   eventTitle: string;
   eventLocale: Locale;
+  templates: { en: string | null; ar: string | null };
+  emailStatus?: "sent" | "failed" | null;
   rsvp?: Rsvp | null;
   groups: string[];
 }) {
@@ -47,6 +51,7 @@ export function GuestRow({
   const [shareLang, setShareLang] = useState<Locale>(eventLocale);
   const link = `${appUrl}/g/${guest.code}`;
   const message = shareMessage(shareLang, {
+    template: templates[shareLang],
     guestName: guest.name,
     eventTitle,
     link,
@@ -65,6 +70,11 @@ export function GuestRow({
           )}
           {guest.sentAt && (
             <span className={`${chip} bg-sky-100 text-sky-800`}>{t.app.sent.badge}</span>
+          )}
+          {emailStatus && (
+            <span className={`${chip} ${emailStatus === "sent" ? "bg-sky-100 text-sky-800" : "bg-red-100 text-red-800"}`}>
+              {emailStatus === "sent" ? t.app.email.statusSent : t.app.email.statusFailed}
+            </span>
           )}
           {revoked && <span className={`${chip} bg-red-100 text-red-800`}>{g.revoked}</span>}
           {rsvp && (
@@ -110,7 +120,7 @@ export function GuestRow({
           </button>
           <a
             className={btn}
-            href={whatsappShareUrl(message)}
+            href={whatsappShareUrl(message, guest.phone)}
             target="_blank"
             rel="noopener noreferrer"
           >

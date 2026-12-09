@@ -13,12 +13,18 @@ export function escapeCsvCell(value: string): string {
   return `"${safe.replaceAll('"', '""')}"`;
 }
 
-export type GuestRow = { name: string; group?: string; notes?: string };
+export type GuestRow = { name: string; group?: string; notes?: string; phone?: string; email?: string; remindOptIn?: boolean };
+
+/** Keeps digits only; a usable WhatsApp number has 7 to 15 of them. */
+export function normalizePhone(value: string | null | undefined): string | undefined {
+  const digits = (value ?? "").replace(/\D/g, "").replace(/^00/, "");
+  return digits.length >= 7 && digits.length <= 15 ? digits : undefined;
+}
 
 export const CSV_MAX_ROWS = 500;
 
 /**
- * Parses a guest CSV: header optional; columns name[,group][,notes].
+ * Parses a guest CSV: header optional; columns name[,group][,notes][,phone].
  * Handles UTF-8 (Arabic names), quoted fields and commas inside quotes.
  */
 export function parseGuestCsv(text: string): {
@@ -46,7 +52,7 @@ export function parseGuestCsv(text: string): {
       errors.push(`Line ${i + 1}: missing name.`);
       continue;
     }
-    rows.push({ name: cells[0], group: cells[1] || undefined, notes: cells[2] || undefined });
+    rows.push({ name: cells[0], group: cells[1] || undefined, notes: cells[2] || undefined, phone: normalizePhone(cells[3]) });
   }
   return { rows, errors };
 }

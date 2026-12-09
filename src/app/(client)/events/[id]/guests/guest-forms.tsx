@@ -46,6 +46,18 @@ export function AddGuestForm({ eventId, groups }: { eventId: string; groups: str
         <label htmlFor="notes" className={labelClass}>{g.notes}</label>
         <input id="notes" name="notes" className={inputClass} />
       </div>
+      <div>
+        <label htmlFor="phone" className={labelClass}>{g.phone}</label>
+        <input id="phone" name="phone" type="tel" inputMode="tel" dir="ltr" className={inputClass} />
+      </div>
+      <div>
+        <label htmlFor="email" className={labelClass}>{g.email}</label>
+        <input id="email" name="email" type="email" dir="ltr" className={inputClass} />
+      </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input name="remindOptIn" type="checkbox" />
+        {g.remindOptIn}
+      </label>
       <button type="submit" className={buttonPrimary}>
         {g.addGuest}
       </button>
@@ -53,7 +65,7 @@ export function AddGuestForm({ eventId, groups }: { eventId: string; groups: str
   );
 }
 
-const SAMPLE_CSV = "name,group,notes\nSara Example,Family,Plus one\nOmar Example,Friends,\n";
+const SAMPLE_CSV = "name,group,notes,phone\nSara Example,Family,Plus one,15550100123\nOmar Example,Friends,,\n";
 
 export function ImportForm({ eventId }: { eventId: string }) {
   const { t, locale } = useI18n();

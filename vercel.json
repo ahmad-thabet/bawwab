@@ -1,4 +1,6 @@
 {
   "buildCommand": "node scripts/vercel-build.mjs",
-  "installCommand": "pnpm install"
+  "installCommand": "pnpm install",
+  "ignoreCommand": "case \"$VERCEL_GIT_COMMIT_REF\" in main|release/*) exit 1;; *) exit 0;; esac",
+  "crons": [{ "path": "/api/cron/reminders", "schedule": "0 7 * * *" }]
 }

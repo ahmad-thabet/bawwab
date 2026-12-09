@@ -4,7 +4,7 @@ import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { getDb, schema } from "../db";
 import { newGuestCode } from "../guest-code";
-import type { GuestRow } from "../csv";
+import { normalizePhone, type GuestRow } from "../csv";
 import { getEvent } from "./events";
 import { assertWithinLimit, getEffectivePackage, hasFeature } from "./packages";
 
@@ -59,6 +59,12 @@ export async function listGuests(
     .orderBy(asc(schema.guest.name));
 }
 
+/** Returns a plausible email address or undefined. */
+export function cleanEmail(value: string | null | undefined): string | undefined {
+  const v = (value ?? "").trim().toLowerCase();
+  return v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v : undefined;
+}
+
 export async function addGuest(
   eventId: string,
   ownerId: string,
@@ -83,6 +89,9 @@ export async function addGuest(
       name: input.name,
       group: cleanGroup(input.group),
       notes: input.notes,
+      phone: normalizePhone(input.phone),
+      email: cleanEmail(input.email),
+      remindOptIn: Boolean(input.remindOptIn && cleanEmail(input.email)),
       code: newGuestCode(),
     })
     .returning();
@@ -123,6 +132,7 @@ export async function addGuests(
         name: input.name,
         group: cleanGroup(input.group),
         notes: input.notes,
+        phone: normalizePhone(input.phone),
         code: newGuestCode(),
       })),
     )
@@ -156,7 +166,12 @@ export async function updateGuest(
   await ensureGroups(eventId, [input.group]);
   const rows = await getDb()
     .update(schema.guest)
-    .set({ name: input.name, group: cleanGroup(input.group), notes: input.notes })
+    .set({
+      name: input.name,
+      group: cleanGroup(input.group),
+      notes: input.notes,
+      ...(input.phone === undefined ? {} : { phone: normalizePhone(input.phone) ?? null }),
+    })
     .where(eq(schema.guest.id, guestId))
     .returning();
   return { ok: true, guest: rows[0] };

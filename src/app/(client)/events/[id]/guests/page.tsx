@@ -12,6 +12,8 @@ import { listRsvps, rsvpStats } from "@/server/services/rsvp";
 
 import { shareMessage } from "@/lib/share";
 
+import { EmailPanel } from "./email-panel";
+import { emailEnabled, emailStatusByGuest } from "@/server/services/mail";
 import { BulkBar } from "./bulk-bar";
 import { AddGuestForm, ImportForm } from "./guest-forms";
 import { GroupsPanel } from "./groups-panel";
@@ -43,6 +45,7 @@ export default async function GuestsPage({
   const rsvpByGuest = new Map(rsvps.map((r) => [r.guest.id, r.rsvp]));
   const rsvpCounts = event.rsvpEnabled ? await rsvpStats(id, user.id) : null;
   const appUrl = await requestAppUrl();
+  const emailStatus = await emailStatusByGuest(id, user.id);
   const { locale, t } = await getT();
   const g = t.app.guests;
   return (
@@ -89,6 +92,9 @@ export default async function GuestsPage({
         <span className="text-stone-500">{t.app.groups.filters}:</span>
         <Link className="hover:underline" href={`/events/${id}/guests`}>{t.app.groups.filterAll}</Link>
         <Link className="hover:underline" href={`/events/${id}/guests?group=`}>{t.app.groups.filterNone}</Link>
+        <Link className="font-medium hover:underline" href={`/events/${id}/guests/queue`}>
+          {t.app.queue.open}
+        </Link>
         <Link className="hover:underline" href={`/events/${id}/guests?sent=no${group != null ? `&group=${encodeURIComponent(group)}` : ""}`}>
           {t.app.sent.filterNotSent}
         </Link>
@@ -101,11 +107,19 @@ export default async function GuestsPage({
             .map((gu) => ({
               id: gu.id,
               text: shareMessage(event.locale === "ar" ? "ar" : "en", {
+                template: event.locale === "ar" ? event.messageAr : event.messageEn,
                 guestName: gu.name,
                 eventTitle: event.title,
                 link: `${appUrl}/g/${gu.code}`,
               }),
             }))}
+        />
+      </div>
+      <div className="mt-3">
+        <EmailPanel
+          eventId={id}
+          enabled={emailEnabled()}
+          guestIds={allGuests.filter((gu) => gu.email && !gu.sentAt && !gu.revokedAt).map((gu) => gu.id)}
         />
       </div>
       <div className="mt-6 flex items-center justify-between">
@@ -127,6 +141,8 @@ export default async function GuestsPage({
             appUrl={appUrl}
             eventTitle={event.title}
             eventLocale={event.locale === "ar" ? "ar" : "en"}
+            templates={{ en: event.messageEn, ar: event.messageAr }}
+            emailStatus={emailStatus.get(guest.id) ?? null}
             groups={groups.map((x) => x.name)}
             rsvp={rsvpByGuest.get(guest.id) ?? null}
           />
