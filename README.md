@@ -1,5 +1,7 @@
 # Bawwab
 
+**English** | [العربية](README.ar.md)
+
 [![CI](https://github.com/ahmad-thabet/bawwab/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmad-thabet/bawwab/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ahmad-thabet/bawwab)](https://github.com/ahmad-thabet/bawwab/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
