@@ -120,3 +120,7 @@
 [data-theme="system"] .hover\:text-stone-900:hover { color: #fafaf9; }
 [data-theme="system"] { color-scheme: dark; background-color: #1c1917; color: #e7e5e4; }
 }
+[data-theme="dark"] select, [data-theme="dark"] input, [data-theme="dark"] textarea { background-color: #1c1917; color: #fafaf9; }
+@media (prefers-color-scheme: dark) {
+[data-theme="system"] select, [data-theme="system"] input, [data-theme="system"] textarea { background-color: #1c1917; color: #fafaf9; }
+}

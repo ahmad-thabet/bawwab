@@ -57,7 +57,7 @@ function HeroMock({ t }: { t: LandingMessages["hero"]["mock"] }) {
     <div className="relative">
       <div className="absolute -inset-4 -z-10 rotate-2 rounded-[2rem] bg-brand-100" />
       <div className="rounded-[2rem] border border-stone-200 bg-white p-8 text-center shadow-card">
-        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold-500">
+        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold-700">
           {t.eyebrow}
         </p>
         <p className="mt-6 font-display text-4xl font-bold tracking-tight text-stone-900">
@@ -218,7 +218,7 @@ export function Landing({
                     </span>
                   </div>
                   <div className="p-5">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-gold-500">
+                    <p className="text-xs font-semibold uppercase tracking-widest text-gold-700">
                       {t.categories[template.manifest.category as keyof LandingMessages["categories"]] ?? template.manifest.category}
                     </p>
                     <h3 className="mt-1 font-semibold">
