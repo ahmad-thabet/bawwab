@@ -1,10 +1,10 @@
-# Security review (v1.0.0)
+# Security review (v0.12.0)
 
 An internal review of the checklist in the project plan (section 2), done by reading the code and tests. It is not an outside audit. Each item has a result:
 
 - **Pass**: found in code or covered by a test (file named).
 - **Gap**: not done. Each gap has a GitHub issue with a severity.
-- **Not re-checked**: I did not re-verify it for 1.0.0; the earlier release notes say it was done. Treat as unverified.
+- **Not re-checked**: I did not re-verify it for 0.12.0; the earlier release notes say it was done. Treat as unverified.
 
 Severity: C critical, H high, M medium, L low.
 
@@ -42,7 +42,7 @@ Severity: C critical, H high, M medium, L low.
 | 6 Setup lock | Pass | `tests/integration/auth.test.ts` (wrong token rejected, locked once an admin exists). Constant-time compare not re-checked. |
 | 7 Origin check | Pass | `disableOriginCheck: false`, `tests/integration/auth-origin.test.ts`. |
 | 8 Argon2id | Pass | `src/server/password.ts` uses argon2id. Parameters were not re-compared with today's OWASP table. |
-| 9 Two-factor | Pass (new in 1.0.0) | TOTP and backup codes, optional, can be required for all admins. Login second step has no e2e test. |
+| 9 Two-factor | Pass (new in 0.12.0) | TOTP and backup codes, optional, can be required for all admins. Login second step has no e2e test. |
 
 ## 2.4 Admin actions
 
@@ -52,14 +52,14 @@ Severity: C critical, H high, M medium, L low.
 | 2 Audit coverage | Pass | `logAudit` in client, package, template, setting, domain, invoice, payment actions. |
 | 3 Append-only | Pass | No update or delete of the audit table in `src/`. |
 | 4 Re-ask password for destructive actions | **Gap (M)** | Disable client and delete data do not ask for the admin's password again. |
-| 5 Last admin | Fixed in 1.0.0 | `setClientDisabled` refuses to disable the only enabled admin. There is no demote action. Not covered by a test (the shared test database has several admins). |
+| 5 Last admin | Fixed in 0.12.0 | `setClientDisabled` refuses to disable the only enabled admin. There is no demote action. Not covered by a test (the shared test database has several admins). |
 | 6 "My events" scoping | Not re-checked | `tests/integration/admin-events.test.ts`. |
 
 ## 2.5 Uploads
 
 | # | Result | Evidence |
 | --- | --- | --- |
-| 1 Magic bytes, no SVG | Fixed in 1.0.0 | Before, only the client-declared type was checked. `matchesImageSignature` now checks JPEG, PNG, GIF and WebP signatures for uploads and payment receipts; SVG is refused. |
+| 1 Magic bytes, no SVG | Fixed in 0.12.0 | Before, only the client-declared type was checked. `matchesImageSignature` now checks JPEG, PNG, GIF and WebP signatures for uploads and payment receipts; SVG is refused. |
 | 2 Size and budget | Pass | 5 MB cap and per-package budget in `uploadImage`. |
 | 3 EXIF stripping | **Gap (M)** | Images are stored as sent. Photos can carry GPS. |
 | 4 Dimension cap | **Gap (M)** | Only the byte size is capped. |
@@ -95,7 +95,7 @@ Severity: C critical, H high, M medium, L low.
 | # | Result | Evidence |
 | --- | --- | --- |
 | 1 Headers | Pass | `tests/unit/security-headers.test.ts`. |
-| 2 CSP | Pass, with a caveat | Enforced since 1.0.0. Scripts and styles still allow `'unsafe-inline'` because Next.js hydration needs it; a nonce policy would remove that (Low). |
+| 2 CSP | Pass, with a caveat | Enforced since 0.12.0. Scripts and styles still allow `'unsafe-inline'` because Next.js hydration needs it; a nonce policy would remove that (Low). |
 | 3 Tenant isolation | Not re-checked | v0.6.0 permission matrix tests. |
 
 ## Open items

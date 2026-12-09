@@ -72,7 +72,7 @@ change, keep the last four.
 
 The drill matters more than the backup: an untested backup is a hope.
 
-## 3. Restore runbook and drill (v1.0.0)
+## 3. Restore runbook and drill (v0.12.0)
 
 ### When something goes wrong
 

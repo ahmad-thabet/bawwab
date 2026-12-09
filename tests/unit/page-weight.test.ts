@@ -7,7 +7,7 @@ import { getMessages } from "@/i18n";
 import { listTemplates } from "@/templates";
 
 /**
- * v1.0.0 page-weight budgets (docs/performance.md). They guard the HTML a
+ * v0.12.0 page-weight budgets (docs/performance.md). They guard the HTML a
  * visitor downloads: no images, no remote assets, and a size ceiling.
  */
 const LANDING_MAX_BYTES = 60_000;

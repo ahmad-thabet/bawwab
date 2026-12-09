@@ -37,7 +37,7 @@ function createAuth() {
       // it under NODE_ENV=test, which would hide a regression here).
       disableOriginCheck: false,
     },
-    // Optional TOTP for admins (v1.0.0). Nothing changes for an account until it enables it.
+    // Optional TOTP for admins (v0.12.0). Nothing changes for an account until it enables it.
     plugins: [twoFactor({ issuer: "Bawwab" })],
     databaseHooks: {
       session: {

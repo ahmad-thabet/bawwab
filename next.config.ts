@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 /**
  * Security headers (plan v0.6.0). The Content-Security-Policy was
- * report-only until v1.0.0 and is enforced now. Next.js needs inline scripts for hydration, so the script policy
+ * report-only until v0.12.0 and is enforced now. Next.js needs inline scripts for hydration, so the script policy
  * allows 'unsafe-inline' until a nonce-based policy replaces it. See
  * docs/security.md.
  */

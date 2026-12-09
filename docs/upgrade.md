@@ -2,7 +2,7 @@
 
 Upgrades are normal deploys: the build runs `drizzle-kit migrate` before `next build`, so migrations apply by themselves. Before a big upgrade, make a Neon branch or a `pg_dump` (see [backup](backup.md)). Migrations only add; none are destructive.
 
-## From v0.5.0 to v1.0.0
+## From v0.5.0 to v0.12.0
 
 | Version | What changes for operators |
 | --- | --- |
@@ -12,7 +12,7 @@ Upgrades are normal deploys: the build runs `drizzle-kit migrate` before `next b
 | 0.9.0 | WhatsApp send queue, usage banners, upgrade requests. Email invitations and daily reminders are off unless `EMAIL_FROM` plus a provider key (and `CRON_SECRET` for reminders) are set. Migrations 0019 to 0021. |
 | 0.10.0 | Door mode and QR codes for check-in. Door links are per event and revocable. |
 | 0.11.0 | Manual payments, invoice references (backfilled by migration 0023), new templates, SEO files, app dark mode. Add your payment methods under Admin > Payments. |
-| 1.0.0 | The Content-Security-Policy is enforced. If you added a third-party script or image host, extend the policy in `next.config.ts`. See [security](security.md). |
+| 0.12.0 | The Content-Security-Policy is enforced. If you added a third-party script or image host, extend the policy in `next.config.ts`. See [security](security.md). |
 
 Details for each release are in the [changelog](../CHANGELOG.md).
 

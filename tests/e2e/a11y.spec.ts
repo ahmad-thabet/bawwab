@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * v1.0.0 accessibility audit: axe (WCAG 2 A and AA rules) on the key pages in
+ * v0.12.0 accessibility audit: axe (WCAG 2 A and AA rules) on the key pages in
  * English and Arabic, and the signed-in pages in light and dark mode. The test
  * fails on critical and serious findings and prints what and where.
  */

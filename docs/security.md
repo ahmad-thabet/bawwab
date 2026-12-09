@@ -33,7 +33,7 @@ Client IPs come from the platform header and are hashed, never stored raw.
 
 HSTS, `nosniff`, `X-Frame-Options`, `Referrer-Policy` and
 `Permissions-Policy` are on every route. The Content-Security-Policy is
-**enforced** (since v1.0.0): `default-src 'self'`, no objects, no framing
+**enforced** (since v0.12.0): `default-src 'self'`, no objects, no framing
 (except the editor's same-origin preview), forms post to self only. The e2e
 test fails on any CSP violation in the browser console. Next.js needs inline
 scripts for hydration, so the script and style rules still allow
