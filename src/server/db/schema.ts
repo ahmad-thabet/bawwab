@@ -1,4 +1,4 @@
-import { bigint, boolean, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { bigint, boolean, index, integer, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 
 /**
  * Key-value site settings managed by the operator (site name, logo,
@@ -271,6 +271,23 @@ export const rsvpResponse = pgTable("rsvp_response", {
     .notNull()
     .defaultNow(),
 }, (table) => [index("rsvp_response_event_id_idx").on(table.eventId)]);
+
+/**
+ * Daily aggregate of invitation opens per event (plan v0.3.0). Aggregate
+ * only: no per-visitor data, no cookies, no IPs.
+ */
+export const eventOpenDaily = pgTable("event_open_daily", {
+  id: text("id").primaryKey(),
+  eventId: text("event_id")
+    .notNull()
+    .references(() => event.id, { onDelete: "cascade" }),
+  /** UTC day, YYYY-MM-DD. */
+  day: text("day").notNull(),
+  count: integer("count").notNull().default(0),
+}, (table) => [
+  unique("event_open_daily_event_day_uniq").on(table.eventId, table.day),
+  index("event_open_daily_event_id_idx").on(table.eventId),
+]);
 
 // --- Billing (plan v0.3.0: manual payments and invoices) ---
 

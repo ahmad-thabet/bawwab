@@ -92,6 +92,13 @@
       "when": 1796773853628,
       "tag": "0012_new_templates_free_package",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796775260906,
+      "tag": "0013_gigantic_black_bolt",
+      "breakpoints": true
     }
   ]
 }

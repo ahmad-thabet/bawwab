@@ -1,4 +1,6 @@
-import { eq, sql } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
+
+import { desc, eq, sql } from "drizzle-orm";
 
 import { getDb, schema } from "./db";
 
@@ -57,12 +59,45 @@ export async function recordGuestOpen(
 ): Promise<void> {
   if (isBotUserAgent(userAgent)) return;
   const now = new Date();
-  await getDb()
+  const db = getDb();
+  const updated = await db
     .update(schema.guest)
     .set({
       firstOpenedAt: sql`coalesce(${schema.guest.firstOpenedAt}, ${now})`,
       lastOpenedAt: now,
       openCount: sql`${schema.guest.openCount} + 1`,
     })
-    .where(eq(schema.guest.id, guestId));
+    .where(eq(schema.guest.id, guestId))
+    .returning({ eventId: schema.guest.eventId });
+  // Daily aggregate for the event chart (plan v0.3.0): day + count only.
+  const eventId = updated[0]?.eventId;
+  if (!eventId) return;
+  const day = now.toISOString().slice(0, 10);
+  await db
+    .insert(schema.eventOpenDaily)
+    .values({ id: randomUUID(), eventId, day, count: 1 })
+    .onConflictDoUpdate({
+      target: [schema.eventOpenDaily.eventId, schema.eventOpenDaily.day],
+      set: { count: sql`${schema.eventOpenDaily.count} + 1` },
+    });
+}
+
+export type DailyOpen = { day: string; count: number };
+
+/** Daily open counts for an event, newest first. */
+export async function getDailyOpens(
+  eventId: string,
+  days = 30,
+): Promise<DailyOpen[]> {
+  const since = new Date();
+  since.setUTCDate(since.getUTCDate() - days + 1);
+  const sinceDay = since.toISOString().slice(0, 10);
+  const rows = await getDb()
+    .select({ day: schema.eventOpenDaily.day, count: schema.eventOpenDaily.count })
+    .from(schema.eventOpenDaily)
+    .where(
+      sql`${schema.eventOpenDaily.eventId} = ${eventId} and ${schema.eventOpenDaily.day} >= ${sinceDay}`,
+    )
+    .orderBy(desc(schema.eventOpenDaily.day));
+  return rows;
 }
