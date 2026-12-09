@@ -179,6 +179,28 @@ export async function getEffectivePackage(
   return pkg ? { pkg, subscription: null } : null;
 }
 
+/**
+ * Admins (the operator) are not sold packages: an admin with no
+ * subscription of their own creates and manages events directly, with no
+ * limits (v0.5.0). An admin who is explicitly assigned a package is
+ * limited by it like any client.
+ */
+export async function isAdminUser(userId: string): Promise<boolean> {
+  const db = getDb();
+  const rows = await db
+    .select({ role: schema.user.role })
+    .from(schema.user)
+    .where(eq(schema.user.id, userId))
+    .limit(1);
+  if (rows[0]?.role !== "admin") return false;
+  const subs = await db
+    .select({ id: schema.subscription.id })
+    .from(schema.subscription)
+    .where(eq(schema.subscription.userId, userId))
+    .limit(1);
+  return subs.length === 0;
+}
+
 export type LimitAction = "create_event" | "add_guests" | "publish";
 
 export type LimitResult =
@@ -197,6 +219,7 @@ export async function assertWithinLimit(
   delta: number,
   eventId?: string,
 ): Promise<LimitResult> {
+  if (await isAdminUser(userId)) return { ok: true };
   const effective = await getEffectivePackage(userId);
   if (!effective) {
     return {
@@ -262,6 +285,7 @@ export async function getUsage(userId: string): Promise<{
   guestsUsed: number;
   maxTotalGuests: number | null;
 } | null> {
+  if (await isAdminUser(userId)) return null;
   const effective = await getEffectivePackage(userId);
   if (!effective) return null;
   const db = getDb();
@@ -294,6 +318,7 @@ export async function hasFeature(
   userId: string,
   flag: FeatureFlag,
 ): Promise<boolean> {
+  if (await isAdminUser(userId)) return true;
   const effective = await getEffectivePackage(userId);
   if (!effective) return false;
   if (flag === "personal_links") return effective.pkg.personalLinks;
@@ -307,6 +332,7 @@ export async function templateAllowed(
   userId: string,
   templateKey: string,
 ): Promise<boolean> {
+  if (await isAdminUser(userId)) return true;
   const effective = await getEffectivePackage(userId);
   if (!effective) return false;
   const allowed = JSON.parse(effective.pkg.allowedTemplates) as string[];

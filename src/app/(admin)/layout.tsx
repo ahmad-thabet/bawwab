@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { AppHeader } from "@/components/app-header";
@@ -7,6 +6,7 @@ import { requireAdmin } from "@/server/guards";
 import { SignOutButton } from "../(client)/dashboard/sign-out-button";
 
 const adminNav = [
+  { href: "/dashboard", label: "My events" },
   { href: "/admin", label: "Overview" },
   { href: "/admin/clients", label: "Clients" },
   { href: "/admin/invoices", label: "Invoices" },
@@ -19,18 +19,12 @@ const adminNav = [
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   await requireAdmin();
   return (
-    <div className="min-h-screen">
+    <div className="flex-1">
       <AppHeader
         home="/admin"
         nav={adminNav}
         right={
           <>
-            <Link
-              href="/dashboard"
-              className="hidden text-sm font-medium text-stone-500 transition hover:text-brand-700 sm:inline"
-            >
-              Client view
-            </Link>
             <SignOutButton />
           </>
         }

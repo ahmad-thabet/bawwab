@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { and, eq, sum } from "drizzle-orm";
 
 import { getDb, schema } from "../db";
-import { getEffectivePackage } from "./packages";
+import { getEffectivePackage, isAdminUser } from "./packages";
 import { getBlobStore, type BlobStore } from "../uploads/store";
 
 /**
@@ -54,8 +54,9 @@ export async function uploadImage(
     return { ok: false, error: "not_found", message: "Event not found." };
   }
 
-  const effective = await getEffectivePackage(userId);
-  if (!effective || !effective.pkg.uploads) {
+  const admin = await isAdminUser(userId);
+  const effective = admin ? null : await getEffectivePackage(userId);
+  if (!admin && (!effective || !effective.pkg.uploads)) {
     return {
       ok: false,
       error: "feature_off",
@@ -79,7 +80,7 @@ export async function uploadImage(
     };
   }
 
-  const maxBytes = effective.pkg.maxUploadBytes;
+  const maxBytes = effective?.pkg.maxUploadBytes ?? null;
   if (maxBytes != null) {
     const used = await usedUploadBytes(userId);
     if (used + file.data.byteLength > maxBytes) {
