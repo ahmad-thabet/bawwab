@@ -59,6 +59,12 @@ export async function listGuests(
     .orderBy(asc(schema.guest.name));
 }
 
+/** Returns a plausible email address or undefined. */
+export function cleanEmail(value: string | null | undefined): string | undefined {
+  const v = (value ?? "").trim().toLowerCase();
+  return v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v : undefined;
+}
+
 export async function addGuest(
   eventId: string,
   ownerId: string,
@@ -84,6 +90,8 @@ export async function addGuest(
       group: cleanGroup(input.group),
       notes: input.notes,
       phone: normalizePhone(input.phone),
+      email: cleanEmail(input.email),
+      remindOptIn: Boolean(input.remindOptIn && cleanEmail(input.email)),
       code: newGuestCode(),
     })
     .returning();
