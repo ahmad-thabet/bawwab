@@ -6,9 +6,12 @@ import type { ClientRow as Client } from "@/server/services/admin";
 
 import {
   assignPackageAction,
+  reinviteAction,
+  type AdminFormState,
   resetPasswordAction,
   setDisabledAction,
 } from "./actions";
+import { InviteBox } from "./invite-box";
 import { InvoiceForm } from "./invoice-form";
 
 const btn = "rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-semibold text-stone-700 transition hover:border-brand-400 hover:text-brand-800";
@@ -23,6 +26,7 @@ export function ClientRow({
   packages: { id: string; name: string }[];
 }) {
   const [message, setMessage] = useState<string | null>(null);
+  const [invite, setInvite] = useState<AdminFormState | null>(null);
   const [showInvoiceForm, setShowInvoiceForm] = useState(false);
   return (
     <li className="rounded-lg border border-stone-200 p-3">
@@ -92,6 +96,13 @@ export function ClientRow({
           <button
             type="button"
             className={btn}
+            onClick={async () => setInvite(await reinviteAction(client.id))}
+          >
+            New invite link
+          </button>
+          <button
+            type="button"
+            className={btn}
             onClick={() => setShowInvoiceForm((v) => !v)}
           >
             New invoice
@@ -108,6 +119,8 @@ export function ClientRow({
           </button>
         </div>
       </div>
+      {invite?.error && <p className="mt-1 text-xs text-red-600">{invite.error}</p>}
+      {invite?.ok && <InviteBox state={invite} />}
       {showInvoiceForm && <InvoiceForm userId={client.id} packages={packages} />}
       {message && <p className="mt-1 text-xs text-stone-500">{message}</p>}
     </li>
