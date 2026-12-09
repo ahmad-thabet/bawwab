@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 /**
- * Security headers (plan v0.6.0). The Content-Security-Policy ships in
- * report-only mode first: browsers log violations to the console but block
- * nothing. Next.js needs inline scripts for hydration, so the script policy
+ * Security headers (plan v0.6.0). The Content-Security-Policy was
+ * report-only until v1.0.0 and is enforced now. Next.js needs inline scripts for hydration, so the script policy
  * allows 'unsafe-inline' until a nonce-based policy replaces it. See
  * docs/security.md.
  */
@@ -29,7 +28,7 @@ const baseHeaders = [
     value: "camera=(), microphone=(), geolocation=(), payment=()",
   },
   { key: "X-Frame-Options", value: "DENY" },
-  { key: "Content-Security-Policy-Report-Only", value: csp },
+  { key: "Content-Security-Policy", value: csp },
 ];
 
 const nextConfig: NextConfig = {
@@ -43,7 +42,7 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           {
-            key: "Content-Security-Policy-Report-Only",
+            key: "Content-Security-Policy",
             value: csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'"),
           },
         ],
