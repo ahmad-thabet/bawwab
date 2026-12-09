@@ -23,6 +23,7 @@ export async function submitRsvpAction(
   const headerList = await headers();
   const ip = clientIpFromHeaders((name) => headerList.get(name));
   const { allowed } = await consumeRateLimit(`rsvp:${ip}:${code}`, 60, 10);
+  // Fails closed: if the limiter's database is down, RSVP writes pause.
   if (!allowed) return { error: "rate_limited" };
   const status = String(formData.get("status") ?? "");
   const partySizeRaw = String(formData.get("partySize") ?? "");

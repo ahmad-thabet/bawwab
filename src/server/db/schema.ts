@@ -104,6 +104,8 @@ export const rateLimit = pgTable("rate_limit", {
 export const rateLimitBucket = pgTable("rate_limit_bucket", {
   keyHash: text("key_hash").primaryKey(),
   count: integer("count").notNull(),
+  /** Hits in the window before the current one (weighted estimate). */
+  prevCount: integer("prev_count").notNull().default(0),
   windowStartedAt: bigint("window_started_at", { mode: "number" }).notNull(),
 });
 

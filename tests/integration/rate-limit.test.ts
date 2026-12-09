@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { consumeRateLimit } from "@/server/rate-limit";
+import { getDb } from "@/server/db";
+import {
+  consumeRateLimit,
+  isRateLimited,
+  sweepRateLimitBuckets,
+} from "@/server/rate-limit";
 
 process.env.AUTH_SECRET ??= "test-secret";
 
@@ -24,7 +29,7 @@ describe("consumeRateLimit", () => {
     expect(first.allowed).toBe(true);
     const blocked = await consumeRateLimit(key, 60, 1, t0 + 1000);
     expect(blocked.allowed).toBe(false);
-    const nextWindow = await consumeRateLimit(key, 60, 1, t0 + 61_000);
+    const nextWindow = await consumeRateLimit(key, 60, 1, t0 + 121_000);
     expect(nextWindow.allowed).toBe(true);
   });
 
@@ -37,5 +42,64 @@ describe("consumeRateLimit", () => {
     const allowedB = await consumeRateLimit(keyB, 60, 1);
     expect(blockedA.allowed).toBe(false);
     expect(allowedB.allowed).toBe(true);
+  });
+});
+
+describe("weighted window", () => {
+  it("does not allow a 2x burst across a window boundary", async () => {
+    const key = `test:burst:${Date.now()}`;
+    const t0 = 1_800_000_000_000;
+    let allowed = 0;
+    if ((await consumeRateLimit(key, 60, 10, t0)).allowed) allowed += 1;
+    for (let i = 0; i < 9; i += 1) {
+      if ((await consumeRateLimit(key, 60, 10, t0 + 59_000)).allowed) allowed += 1;
+    }
+    for (let i = 0; i < 10; i += 1) {
+      if ((await consumeRateLimit(key, 60, 10, t0 + 61_000)).allowed) allowed += 1;
+    }
+    expect(allowed).toBeLessThanOrEqual(11);
+  });
+
+  it("isRateLimited reads without counting a hit", async () => {
+    const key = `test:peek:${Date.now()}`;
+    const t0 = Date.now();
+    expect(await isRateLimited(key, 60, 1, t0)).toBe(false);
+    await consumeRateLimit(key, 60, 1, t0);
+    await consumeRateLimit(key, 60, 1, t0);
+    expect(await isRateLimited(key, 60, 1, t0)).toBe(true);
+    expect(await isRateLimited(key, 60, 1, t0)).toBe(true);
+  });
+
+  it("sweeps old buckets and keeps recent ones", async () => {
+    const stamp = Date.now();
+    const old = `test:sweep:old:${stamp}`;
+    const fresh = `test:sweep:fresh:${stamp}`;
+    await consumeRateLimit(old, 60, 5, stamp - 3 * 86_400_000);
+    await consumeRateLimit(fresh, 60, 5, stamp);
+    const removed = await sweepRateLimitBuckets(stamp);
+    expect(removed).toBeGreaterThanOrEqual(1);
+    expect(await isRateLimited(fresh, 60, 0, stamp)).toBe(true);
+  });
+});
+
+describe("limiter failure modes", () => {
+  it("fails closed by default and open when asked, when the database throws", async () => {
+    const db = getDb();
+    const original = db.execute.bind(db);
+    (db as unknown as { execute: unknown }).execute = () => {
+      throw new Error("simulated outage");
+    };
+    try {
+      const closed = await consumeRateLimit("test:fail:closed", 60, 5);
+      expect(closed.allowed).toBe(false);
+      expect(closed.unavailable).toBe(true);
+      const open = await consumeRateLimit("test:fail:open", 60, 5, Date.now(), {
+        failMode: "open",
+      });
+      expect(open.allowed).toBe(true);
+      expect(open.unavailable).toBe(true);
+    } finally {
+      (db as unknown as { execute: unknown }).execute = original;
+    }
   });
 });

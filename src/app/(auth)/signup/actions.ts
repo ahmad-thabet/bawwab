@@ -1,7 +1,10 @@
 "use server";
 
+import { headers } from "next/headers";
+
 import { getAuth } from "@/server/auth";
 import { isEmailConfigured } from "@/server/email";
+import { clientIpFromHeaders, consumeRateLimit } from "@/server/rate-limit";
 import { signUpClient } from "@/server/services/signup";
 
 export type SignupFormState = { error?: string; ok?: boolean };
@@ -10,6 +13,11 @@ export async function signupAction(
   _prev: SignupFormState,
   formData: FormData,
 ): Promise<SignupFormState> {
+  const headerList = await headers();
+  const ip = clientIpFromHeaders((name) => headerList.get(name));
+  // Fails closed: 5 signups per hour per hashed IP.
+  const { allowed } = await consumeRateLimit(`signup:${ip}`, 3600, 5);
+  if (!allowed) return { error: "Too many sign-up attempts. Try again later." };
   const result = await signUpClient({
     name: String(formData.get("name") ?? ""),
     email: String(formData.get("email") ?? ""),
