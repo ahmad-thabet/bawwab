@@ -7,7 +7,7 @@ import { getAuth } from "@/server/auth";
 import { getSessionUser } from "@/server/guards";
 import { clearMustChangePassword } from "@/server/services/admin";
 
-export type ChangePasswordState = { error?: string };
+export type ChangePasswordState = { error?: "short" | "mismatch" | "same" | "current" };
 
 export async function changePasswordAction(
   _prev: ChangePasswordState,
@@ -17,12 +17,12 @@ export async function changePasswordAction(
   if (!user) redirect("/login");
   const currentPassword = String(formData.get("current") ?? "");
   const newPassword = String(formData.get("password") ?? "");
-  if (newPassword.length < 8) return { error: "The password must be at least 8 characters." };
+  if (newPassword.length < 8) return { error: "short" };
   if (newPassword !== String(formData.get("confirm") ?? "")) {
-    return { error: "The two passwords do not match." };
+    return { error: "mismatch" };
   }
   if (newPassword === currentPassword) {
-    return { error: "Choose a password different from the temporary one." };
+    return { error: "same" };
   }
   try {
     await getAuth().api.changePassword({
@@ -30,7 +30,7 @@ export async function changePasswordAction(
       body: { currentPassword, newPassword, revokeOtherSessions: true },
     });
   } catch {
-    return { error: "The current password is not correct." };
+    return { error: "current" };
   }
   await clearMustChangePassword(user.id);
   redirect(user.role === "admin" ? "/admin" : "/dashboard");

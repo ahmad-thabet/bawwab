@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { AuthShell } from "@/components/auth-shell";
+import { getT } from "@/i18n/server";
 import { isSignupEnabled, trialPackageId } from "@/server/services/signup";
 
 import { SignupForm } from "./signup-form";
@@ -8,16 +9,17 @@ import { SignupForm } from "./signup-form";
 export const dynamic = "force-dynamic";
 
 export default async function SignupPage() {
+  const { t } = await getT();
   const open = (await isSignupEnabled()) && (await trialPackageId()) != null;
   return (
     <AuthShell
-      title="Create your account"
-      subtitle="Start sending beautiful digital invitations."
+      title={t.app.auth.signupTitle}
+      subtitle={t.app.auth.signupSubtitle}
       footer={
         <>
-          Already have an account?{" "}
+          {t.app.auth.haveAccount}{" "}
           <Link href="/login" className="font-medium text-brand-700 hover:underline">
-            Sign in
+            {t.app.auth.signIn}
           </Link>
         </>
       }
@@ -26,7 +28,7 @@ export default async function SignupPage() {
         <SignupForm />
       ) : (
         <p className="mt-4 text-sm text-stone-500">
-          Sign up is not open right now.
+          {t.app.auth.signupClosed}
         </p>
       )}
     </AuthShell>

@@ -2,36 +2,39 @@
 
 import { useActionState } from "react";
 
+import { useI18n } from "@/i18n/provider";
 import { setupAction } from "./actions";
 import { buttonPrimary, inputClass, labelClass } from "@/components/ui";
 
 export function SetupForm() {
+  const { t } = useI18n();
+  const a = t.app.auth;
   const [state, formAction, pending] = useActionState(setupAction, {});
   return (
     <form action={formAction} className="mt-6 space-y-4">
       {state.error === "invalid_token" && (
-        <p className="text-sm text-red-600">Invalid setup token.</p>
+        <p className="text-sm text-red-600">{a.invalidToken}</p>
       )}
       {state.error === "signup_failed" && (
         <p className="text-sm text-red-600">
-          Could not create the account. Check the details and try again.
+          {a.setupFailed}
         </p>
       )}
       <div>
         <label htmlFor="token" className={labelClass}>
-          Setup token
+          {a.setupToken}
         </label>
         <input id="token" name="token" required className={inputClass} />
       </div>
       <div>
         <label htmlFor="name" className={labelClass}>
-          Name
+          {a.name}
         </label>
         <input id="name" name="name" required className={inputClass} />
       </div>
       <div>
         <label htmlFor="email" className={labelClass}>
-          Email
+          {a.email}
         </label>
         <input
           id="email"
@@ -43,7 +46,7 @@ export function SetupForm() {
       </div>
       <div>
         <label htmlFor="password" className={labelClass}>
-          Password (min 8 characters)
+          {a.setupPassword}
         </label>
         <input
           id="password"
@@ -59,7 +62,7 @@ export function SetupForm() {
         disabled={pending}
         className={`${buttonPrimary} w-full`}
       >
-        {pending ? "Creating..." : "Create admin"}
+        {pending ? a.creating : a.createAdmin}
       </button>
     </form>
   );

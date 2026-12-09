@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { badgeWarning, cardClass, PageHeader } from "@/components/ui";
+import { fmt, plural } from "@/i18n/format";
+import { getT } from "@/i18n/server";
 import { requestAppUrl } from "@/server/app-url";
 import { requireUser } from "@/server/guards";
 import { getEvent } from "@/server/services/events";
@@ -28,53 +30,55 @@ export default async function GuestsPage({
   const rsvpByGuest = new Map(rsvps.map((r) => [r.guest.id, r.rsvp]));
   const rsvpCounts = event.rsvpEnabled ? await rsvpStats(id, user.id) : null;
   const appUrl = await requestAppUrl();
+  const { locale, t } = await getT();
+  const g = t.app.guests;
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
       <p className="text-sm">
         <Link href={`/events/${event.id}`} className="text-stone-500 transition hover:text-brand-700">
-          &larr; Back to editor
+          {locale === "ar" ? "→" : "←"} {g.back}
         </Link>
       </p>
       <div className="mt-2">
-        <PageHeader title={`Guests - ${event.title}`} />
+        <PageHeader title={fmt(g.title, { event: event.title })} />
       </div>
       <p className="mt-1 text-sm text-stone-500">
-        {stats?.total ?? 0} active guests
+        {plural(g.activeGuests, stats?.total ?? 0, locale)}
         {stats && stats.total > 0 && (
           <span className="ms-2">
-            - {stats.opened} of {stats.total} opened
+            - {fmt(g.openedOf, { opened: stats.opened, total: stats.total })}
           </span>
         )}
         {rsvpCounts && (
           <span className="ms-2">
-            - {rsvpCounts.yes} yes / {rsvpCounts.no} no ({rsvpCounts.seats} seats)
+            - {fmt(g.rsvpSummary, { yes: rsvpCounts.yes, no: rsvpCounts.no, seats: rsvpCounts.seats })}
           </span>
         )}
         {event.status !== "published" && (
-          <span className={`ms-2 ${badgeWarning}`}>Publish the event before sharing links</span>
+          <span className={`ms-2 ${badgeWarning}`}>{g.publishFirst}</span>
         )}
       </p>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className={cardClass}>
-          <h2 className="font-semibold">Add a guest</h2>
+          <h2 className="font-semibold">{g.addTitle}</h2>
           <AddGuestForm eventId={id} />
         </section>
         <section className={cardClass}>
-          <h2 className="font-semibold">Import</h2>
+          <h2 className="font-semibold">{g.importTitle}</h2>
           <ImportForm eventId={id} />
         </section>
       </div>
       <div className="mt-6 flex items-center justify-between">
-        <h2 className="font-semibold">Guest list</h2>
+        <h2 className="font-semibold">{g.listTitle}</h2>
         <a
           href={`/events/${id}/guests/export`}
           className="text-sm font-medium text-stone-500 transition hover:text-brand-700"
         >
-          Export links (CSV)
+          {g.exportCsv}
         </a>
       </div>
       <ul className="mt-3 space-y-2">
-        {guests.length === 0 && <li className="text-stone-500">No guests yet.</li>}
+        {guests.length === 0 && <li className="text-stone-500">{g.empty} {g.emptyHint}</li>}
         {guests.map((guest) => (
           <GuestRow
             key={guest.id}

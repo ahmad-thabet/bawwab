@@ -1,35 +1,42 @@
 import type { ReactNode } from "react";
 
 import { AppHeader } from "@/components/app-header";
+import { LocaleScope } from "@/components/locale-scope";
+import { LocaleSwitcher } from "@/components/locale-switcher";
+import { getT } from "@/i18n/server";
 import { requireAdmin } from "@/server/guards";
 
 import { SignOutButton } from "../(client)/dashboard/sign-out-button";
 
-const adminNav = [
-  { href: "/dashboard", label: "My events" },
-  { href: "/admin", label: "Overview" },
-  { href: "/admin/clients", label: "Clients" },
-  { href: "/admin/invoices", label: "Invoices" },
-  { href: "/admin/domains", label: "Domains" },
-  { href: "/admin/packages", label: "Packages" },
-  { href: "/admin/templates", label: "Templates" },
-  { href: "/admin/settings", label: "Settings" },
-];
-
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   await requireAdmin();
+  const { t } = await getT();
+  const n = t.app.nav;
+  const adminNav = [
+    { href: "/dashboard", label: n.myEvents },
+    { href: "/admin", label: n.overview },
+    { href: "/admin/clients", label: n.clients },
+    { href: "/admin/invoices", label: n.invoices },
+    { href: "/admin/domains", label: n.domains },
+    { href: "/admin/packages", label: n.packages },
+    { href: "/admin/templates", label: n.templates },
+    { href: "/admin/settings", label: n.settings },
+  ];
   return (
+    <LocaleScope>
     <div className="flex-1">
       <AppHeader
         home="/admin"
         nav={adminNav}
         right={
           <>
+            <LocaleSwitcher />
             <SignOutButton />
           </>
         }
       />
       {children}
     </div>
+    </LocaleScope>
   );
 }
