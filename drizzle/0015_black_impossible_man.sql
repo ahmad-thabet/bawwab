@@ -1,0 +1,1 @@
+ALTER TABLE "rate_limit_bucket" ADD COLUMN "prev_count" integer DEFAULT 0 NOT NULL;

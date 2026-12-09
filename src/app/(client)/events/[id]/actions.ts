@@ -3,6 +3,7 @@
 import { updateEvent } from "@/server/services/events";
 import { uploadImage } from "@/server/services/uploads";
 import { requireUser } from "@/server/guards";
+import { consumeRateLimit } from "@/server/rate-limit";
 
 export type SaveState = {
   status: "idle" | "saved" | "error";
@@ -70,6 +71,9 @@ export async function uploadImageAction(
   formData: FormData,
 ): Promise<{ url?: string; error?: string }> {
   const user = await requireUser();
+  // Fails closed: 20 uploads per minute per user.
+  const { allowed } = await consumeRateLimit(`upload:${user.id}`, 60, 20);
+  if (!allowed) return { error: "Too many uploads. Wait a minute and try again." };
   const file = formData.get("file");
   if (!(file instanceof File)) return { error: "Choose an image file." };
   const data = new Uint8Array(await file.arrayBuffer());

@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { clientIpFromHeaders, consumeRateLimit } from "@/server/rate-limit";
 
 /**
- * Postgres-backed fixed-window rate limiting on the public invitation and
+ * Postgres-backed weighted-window rate limiting on the public invitation and
  * guest link routes (plan v0.2.0). Keys are salted hashes; raw IPs are
  * never stored or logged. Runs on the Node.js runtime so it can use the
  * pg driver; all serverless instances share the same limit via Postgres.
@@ -18,6 +18,9 @@ export async function middleware(request: NextRequest) {
     `public:${family}:${ip}`,
     WINDOW_SECONDS,
     MAX_REQUESTS,
+    Date.now(),
+    // Read-only public views stay up if the limiter's database fails.
+    { failMode: "open" },
   );
   if (!allowed) {
     return new NextResponse("Too many requests", {
