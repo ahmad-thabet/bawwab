@@ -13,6 +13,7 @@ import {
   previewImport,
   renameGroup,
   setGuestMaxParty,
+  updateGuest,
   setGuestsSent,
   regenerateGuestCode,
   revokeGuest,
@@ -186,5 +187,16 @@ export async function regenerateGuestAction(eventId: string, guestId: string) {
 export async function deleteGuestAction(eventId: string, guestId: string) {
   const user = await requireUser();
   await deleteGuest(guestId, eventId, user.id);
+  revalidatePath(`/events/${eventId}/guests`);
+}
+
+export async function setGuestGroupAction(
+  eventId: string,
+  guestId: string,
+  name: string,
+  group: string,
+) {
+  const user = await requireUser();
+  await updateGuest(guestId, eventId, user.id, { name, group: group || undefined });
   revalidatePath(`/events/${eventId}/guests`);
 }

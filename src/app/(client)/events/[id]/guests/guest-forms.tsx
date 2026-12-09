@@ -3,14 +3,19 @@
 import { useState, type FormEvent } from "react";
 
 import { useI18n } from "@/i18n/provider";
-import { plural } from "@/i18n/format";
+import { fmt, plural } from "@/i18n/format";
 
-import { addGuestAction, importGuestsAction } from "./actions";
+import {
+  addGuestAction,
+  importGuestsAction,
+  previewImportAction,
+  type PreviewState,
+} from "./actions";
 import { guestErrorText } from "./guest-errors";
 
 import { buttonPrimary, buttonSecondary, inputClass, labelClass } from "@/components/ui";
 
-export function AddGuestForm({ eventId }: { eventId: string }) {
+export function AddGuestForm({ eventId, groups }: { eventId: string; groups: string[] }) {
   const { t } = useI18n();
   const g = t.app.guests;
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +35,12 @@ export function AddGuestForm({ eventId }: { eventId: string }) {
       </div>
       <div>
         <label htmlFor="group" className={labelClass}>{g.group}</label>
-        <input id="group" name="group" className={inputClass} />
+        <input id="group" name="group" list="group-names" maxLength={60} className={inputClass} />
+        <datalist id="group-names">
+          {groups.map((n) => (
+            <option key={n} value={n} />
+          ))}
+        </datalist>
       </div>
       <div>
         <label htmlFor="notes" className={labelClass}>{g.notes}</label>
@@ -43,19 +53,96 @@ export function AddGuestForm({ eventId }: { eventId: string }) {
   );
 }
 
+const SAMPLE_CSV = "name,group,notes\nSara Example,Family,Plus one\nOmar Example,Friends,\n";
+
 export function ImportForm({ eventId }: { eventId: string }) {
   const { t, locale } = useI18n();
   const g = t.app.guests;
+  const p = t.app.preview;
   const [message, setMessage] = useState<string | null>(null);
   const [isError, setIsError] = useState(false);
+  const [pending, setPending] = useState<{ mode: "paste" | "csv"; text: string } | null>(null);
+  const [preview, setPreview] = useState<PreviewState | null>(null);
 
-  async function run(mode: "paste" | "csv", text: string) {
-    const result = await importGuestsAction(eventId, mode, text);
+  async function startPreview(mode: "paste" | "csv", text: string) {
+    setMessage(null);
+    const result = await previewImportAction(eventId, mode, text);
+    if (result.error) {
+      setIsError(true);
+      setMessage(guestErrorText(t, result.error));
+      setPreview(null);
+      setPending(null);
+      return;
+    }
+    setPending({ mode, text });
+    setPreview(result);
+  }
+
+  async function confirm() {
+    if (!pending) return;
+    const result = await importGuestsAction(eventId, pending.mode, pending.text);
     setIsError(Boolean(result.error));
     setMessage(
       result.error
         ? guestErrorText(t, result.error)
         : plural(g.imported, result.imported ?? 0, locale),
+    );
+    if (!result.error) {
+      setPending(null);
+      setPreview(null);
+    }
+  }
+
+  if (preview && pending) {
+    const over =
+      preview.remaining != null && (preview.total ?? 0) > preview.remaining;
+    return (
+      <div className="mt-3 space-y-3 text-sm">
+        <h3 className="font-semibold">{p.title}</h3>
+        <p>{plural(p.rows, preview.total ?? 0, locale)}</p>
+        <p className={over ? "text-red-600" : "text-stone-600"}>
+          {preview.remaining == null
+            ? p.noLimit
+            : fmt(over ? p.limitOver : p.limit, { n: preview.remaining })}
+        </p>
+        {(preview.duplicates?.length ?? 0) > 0 && (
+          <p className="text-amber-700">
+            {fmt(p.duplicates, { names: preview.duplicates!.slice(0, 10).join(", ") })}
+          </p>
+        )}
+        {preview.rowErrors?.map((e, i) => (
+          <p key={i} className="text-red-600">
+            {e.code === "missing_name"
+              ? fmt(p.errMissingName, { line: e.line })
+              : fmt(p.errRowLimit, { max: preview.max ?? 500 })}
+          </p>
+        ))}
+        <ul className="max-h-48 overflow-auto rounded-lg border border-stone-200 p-2">
+          {preview.rows?.map((r, i) => (
+            <li key={i} className="truncate">
+              {r.name}
+              {r.group && <span className="ms-2 text-xs text-stone-500">{r.group}</span>}
+            </li>
+          ))}
+        </ul>
+        {(preview.total ?? 0) > 50 && <p className="text-xs text-stone-500">{p.showingFirst}</p>}
+        <div className="flex gap-2">
+          <button type="button" className={buttonPrimary} disabled={over} onClick={confirm}>
+            {fmt(p.confirm, { n: preview.total ?? 0 })}
+          </button>
+          <button
+            type="button"
+            className={buttonSecondary}
+            onClick={() => {
+              setPreview(null);
+              setPending(null);
+            }}
+          >
+            {p.back}
+          </button>
+        </div>
+        {message && <p className={isError ? "text-red-600" : "text-green-700"}>{message}</p>}
+      </div>
     );
   }
 
@@ -75,7 +162,7 @@ export function ImportForm({ eventId }: { eventId: string }) {
           type="button"
           className={`mt-2 ${buttonSecondary}`}
           onClick={() =>
-            run("paste", (document.getElementById("paste") as HTMLTextAreaElement).value)
+            startPreview("paste", (document.getElementById("paste") as HTMLTextAreaElement).value)
           }
         >
           {g.importList}
@@ -98,9 +185,23 @@ export function ImportForm({ eventId }: { eventId: string }) {
               setMessage(g.fileTooLarge);
               return;
             }
-            await run("csv", await file.text());
+            await startPreview("csv", await file.text());
           }}
         />
+        <button
+          type="button"
+          className="mt-2 text-xs font-medium text-brand-700 hover:underline"
+          onClick={() => {
+            const url = URL.createObjectURL(new Blob([SAMPLE_CSV], { type: "text/csv" }));
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "sample-guests.csv";
+            a.click();
+            URL.revokeObjectURL(url);
+          }}
+        >
+          {p.sample}
+        </button>
       </div>
     </div>
   );

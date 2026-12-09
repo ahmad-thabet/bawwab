@@ -9,14 +9,17 @@ import { listRsvps } from "@/server/services/rsvp";
 
 /** Downloads name,link (+ RSVP when enabled). Notes stay in the app. */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const user = await requireUser();
   const { id } = await params;
   const event = await getEvent(id, user.id);
   if (!event) notFound();
-  const guests = (await listGuests(id, user.id)) ?? [];
+  const groupFilter = new URL(request.url).searchParams.get("group");
+  const guests = ((await listGuests(id, user.id)) ?? []).filter(
+    (g) => groupFilter == null || g.group === groupFilter,
+  );
   const appUrl = await requestAppUrl();
   const rsvpByGuest = new Map(
     event.rsvpEnabled

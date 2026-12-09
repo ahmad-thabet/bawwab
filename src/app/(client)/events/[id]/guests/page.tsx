@@ -7,24 +7,37 @@ import { getT } from "@/i18n/server";
 import { requestAppUrl } from "@/server/app-url";
 import { requireUser } from "@/server/guards";
 import { getEvent } from "@/server/services/events";
-import { guestStats, listGuests } from "@/server/services/guests";
+import { guestStats, listGroups, listGuests } from "@/server/services/guests";
 import { listRsvps, rsvpStats } from "@/server/services/rsvp";
 
+import { shareMessage } from "@/lib/share";
+
+import { BulkBar } from "./bulk-bar";
 import { AddGuestForm, ImportForm } from "./guest-forms";
+import { GroupsPanel } from "./groups-panel";
 import { GuestRow } from "./guest-row";
 
 export const dynamic = "force-dynamic";
 
 export default async function GuestsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ group?: string; sent?: string }>;
 }) {
   const user = await requireUser();
   const { id } = await params;
   const event = await getEvent(id, user.id);
   if (!event) notFound();
-  const guests = (await listGuests(id, user.id)) ?? [];
+  const { group, sent } = await searchParams;
+  const allGuests = (await listGuests(id, user.id)) ?? [];
+  const groups = (await listGroups(id, user.id)) ?? [];
+  const guests = allGuests.filter(
+    (gu) =>
+      (group == null || (group === "" ? !gu.group : gu.group === group)) &&
+      (sent !== "no" || (!gu.sentAt && !gu.revokedAt)),
+  );
   const stats = await guestStats(id, user.id);
   const rsvps = event.rsvpEnabled ? ((await listRsvps(id, user.id)) ?? []) : [];
   const rsvpByGuest = new Map(rsvps.map((r) => [r.guest.id, r.rsvp]));
@@ -61,12 +74,39 @@ export default async function GuestsPage({
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className={cardClass}>
           <h2 className="font-semibold">{g.addTitle}</h2>
-          <AddGuestForm eventId={id} />
+          <AddGuestForm eventId={id} groups={groups.map((x) => x.name)} />
         </section>
         <section className={cardClass}>
           <h2 className="font-semibold">{g.importTitle}</h2>
           <ImportForm eventId={id} />
         </section>
+      </div>
+      <section className={`${cardClass} mt-6`}>
+        <h2 className="font-semibold">{t.app.groups.title}</h2>
+        <GroupsPanel eventId={id} groups={groups} active={group} />
+      </section>
+      <div className="mt-6 flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-stone-500">{t.app.groups.filters}:</span>
+        <Link className="hover:underline" href={`/events/${id}/guests`}>{t.app.groups.filterAll}</Link>
+        <Link className="hover:underline" href={`/events/${id}/guests?group=`}>{t.app.groups.filterNone}</Link>
+        <Link className="hover:underline" href={`/events/${id}/guests?sent=no${group != null ? `&group=${encodeURIComponent(group)}` : ""}`}>
+          {t.app.sent.filterNotSent}
+        </Link>
+      </div>
+      <div className="mt-3">
+        <BulkBar
+          eventId={id}
+          items={guests
+            .filter((gu) => !gu.revokedAt)
+            .map((gu) => ({
+              id: gu.id,
+              text: shareMessage(event.locale === "ar" ? "ar" : "en", {
+                guestName: gu.name,
+                eventTitle: event.title,
+                link: `${appUrl}/g/${gu.code}`,
+              }),
+            }))}
+        />
       </div>
       <div className="mt-6 flex items-center justify-between">
         <h2 className="font-semibold">{g.listTitle}</h2>
@@ -87,6 +127,7 @@ export default async function GuestsPage({
             appUrl={appUrl}
             eventTitle={event.title}
             eventLocale={event.locale === "ar" ? "ar" : "en"}
+            groups={groups.map((x) => x.name)}
             rsvp={rsvpByGuest.get(guest.id) ?? null}
           />
         ))}

@@ -13,6 +13,9 @@ import {
   deleteGuestAction,
   regenerateGuestAction,
   revokeGuestAction,
+  setGuestGroupAction,
+  setMaxPartyAction,
+  setSentAction,
   unrevokeGuestAction,
 } from "./actions";
 
@@ -27,6 +30,7 @@ export function GuestRow({
   eventTitle,
   eventLocale,
   rsvp,
+  groups,
 }: {
   guest: Guest;
   eventId: string;
@@ -34,6 +38,7 @@ export function GuestRow({
   eventTitle: string;
   eventLocale: Locale;
   rsvp?: Rsvp | null;
+  groups: string[];
 }) {
   const { t, locale } = useI18n();
   const g = t.app.guests;
@@ -57,6 +62,9 @@ export function GuestRow({
           </span>
           {guest.group && (
             <span className={`${chip} bg-stone-100`}>{guest.group}</span>
+          )}
+          {guest.sentAt && (
+            <span className={`${chip} bg-sky-100 text-sky-800`}>{t.app.sent.badge}</span>
           )}
           {revoked && <span className={`${chip} bg-red-100 text-red-800`}>{g.revoked}</span>}
           {rsvp && (
@@ -140,6 +148,46 @@ export function GuestRow({
                   ))}
                 </span>
               </div>
+              <button
+                type="button"
+                className={btn}
+                onClick={() => setSentAction(eventId, [guest.id], !guest.sentAt)}
+              >
+                {guest.sentAt ? t.app.sent.markNotSent : t.app.sent.markSent}
+              </button>
+              <label className="text-xs text-stone-600">
+                {g.group}
+                <select
+                  className="mt-1 block w-full rounded-lg border border-stone-300 bg-white px-2 py-1 text-sm"
+                  value={guest.group ?? ""}
+                  onChange={(ev) =>
+                    setGuestGroupAction(eventId, guest.id, guest.name, ev.target.value)
+                  }
+                >
+                  <option value="">-</option>
+                  {groups.map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-xs text-stone-600">
+                {t.app.party.label}
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  defaultValue={guest.maxParty ?? ""}
+                  placeholder={t.app.party.hint}
+                  className="mt-1 block w-full rounded-lg border border-stone-300 bg-white px-2 py-1 text-sm"
+                  onBlur={(ev) => {
+                    if (ev.target.value !== String(guest.maxParty ?? "")) {
+                      setMaxPartyAction(eventId, guest.id, ev.target.value);
+                    }
+                  }}
+                />
+              </label>
               <button
                 type="button"
                 className={btn}
