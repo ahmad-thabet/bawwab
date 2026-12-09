@@ -108,6 +108,11 @@
       "graduation": "Graduation",
       "engagement": "Engagement",
       "corporate": "Corporate"
+    },
+    "seo": {
+      "title": "Bawwab: digital invitations with RSVP, in English and Arabic",
+      "description": "Open-source digital invitations for weddings, birthdays and every occasion. Share a link, collect RSVPs and follow every open, in English and Arabic.",
+      "alt": "Bawwab digital invitations"
     }
   },
   "invite": {
@@ -142,7 +147,10 @@
       "retry": "Try again",
       "yes": "Yes",
       "no": "No",
-      "none": "None"
+      "none": "None",
+      "themeSystem": "Theme: auto",
+      "themeDark": "Theme: dark",
+      "themeLight": "Theme: light"
     },
     "auth": {
       "loginTitle": "Sign in to Bawwab",
