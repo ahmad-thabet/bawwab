@@ -141,6 +141,13 @@
       "when": 1796820922558,
       "tag": "0019_boring_morg",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796821170682,
+      "tag": "0020_same_amazoness",
+      "breakpoints": true
     }
   ]
 }

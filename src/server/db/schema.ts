@@ -407,3 +407,19 @@ export const payment = pgTable("payment", {
     .notNull()
     .defaultNow(),
 });
+
+/**
+ * A client's request for a bigger package (plan v0.9.0 item 5). No email:
+ * the operator sees open requests on the admin dashboard and marks them handled.
+ */
+export const upgradeRequest = pgTable("upgrade_request", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  status: text("status", { enum: ["open", "handled"] }).notNull().default("open"),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+  handledAt: timestamp("handled_at", { withTimezone: true, mode: "date" }),
+}, (table) => [index("upgrade_request_status_idx").on(table.status)]);

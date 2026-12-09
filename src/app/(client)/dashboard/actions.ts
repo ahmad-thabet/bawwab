@@ -16,3 +16,10 @@ export async function createEventAction(formData: FormData) {
   if (result.ok) redirect(`/events/${result.event.id}`);
   redirect(`/dashboard?error=${result.error}`);
 }
+
+/** The signed-in client asks the operator for a bigger package. */
+export async function requestUpgradeAction() {
+  const user = await requireUser();
+  const { requestUpgrade } = await import("@/server/services/upgrades");
+  await requestUpgrade(user.id);
+}

@@ -18,7 +18,11 @@ import { listEvents } from "@/server/services/events";
 import { getUsage } from "@/server/services/packages";
 import { listTemplates, templateName } from "@/templates";
 
+import { usageLevel, worstLevel } from "@/lib/usage";
+import { hasOpenUpgradeRequest } from "@/server/services/upgrades";
+
 import { createEventAction } from "./actions";
+import { UpgradeBanner } from "./upgrade-banner";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +71,15 @@ export default async function DashboardPage({
           )
         }
       />
+      {usage && user.role !== "admin" && (
+        <UpgradeBanner
+          level={worstLevel([
+            usageLevel(usage.eventsUsed, usage.maxEvents),
+            usageLevel(usage.guestsUsed, usage.maxTotalGuests),
+          ])}
+          alreadyRequested={await hasOpenUpgradeRequest(user.id)}
+        />
+      )}
       {error && (
         <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
           {errorMessages[error] ?? d.errGeneric}
