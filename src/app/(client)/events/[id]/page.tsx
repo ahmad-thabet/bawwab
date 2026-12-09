@@ -7,6 +7,7 @@ import { getDailyOpens } from "@/server/open-tracking";
 import { getEvent } from "@/server/services/events";
 import { getTemplate } from "@/templates";
 
+import { DeleteEvent } from "./delete-event";
 import { Editor } from "./editor";
 
 export const dynamic = "force-dynamic";
@@ -44,6 +45,7 @@ export default async function EventEditorPage({
       slug={event.slug}
       appUrl={await requestAppUrl()}
     />
+      <DeleteEvent eventId={event.id} />
     </>
   );
 }
