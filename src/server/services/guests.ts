@@ -6,7 +6,7 @@ import { getDb, schema } from "../db";
 import { newGuestCode } from "../guest-code";
 import type { GuestRow } from "../csv";
 import { getEvent } from "./events";
-import { assertWithinLimit, hasFeature } from "./packages";
+import { assertWithinLimit, getEffectivePackage, hasFeature } from "./packages";
 
 export type Guest = typeof schema.guest.$inferSelect;
 
@@ -385,4 +385,39 @@ export async function setGuestMaxParty(
     .where(eq(schema.guest.id, guestId))
     .returning();
   return { ok: true, guest: rows[0] };
+}
+
+export type ImportPreview = {
+  total: number;
+  rows: GuestRow[];
+  /** Names that appear twice in the file or already exist on the event. */
+  duplicates: string[];
+  /** Guests the event can still take; null = no per-event limit. */
+  remaining: number | null;
+};
+
+/** Shows what an import would do, without saving anything. */
+export async function previewImport(
+  eventId: string,
+  ownerId: string,
+  rows: GuestRow[],
+): Promise<ImportPreview | null> {
+  if (!(await ownedEvent(eventId, ownerId))) return null;
+  const existing = await getDb()
+    .select({ name: schema.guest.name })
+    .from(schema.guest)
+    .where(eq(schema.guest.eventId, eventId));
+  const known = new Set(existing.map((g) => g.name.trim().toLowerCase()));
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const row of rows) {
+    const key = row.name.trim().toLowerCase();
+    if (known.has(key) || seen.has(key)) duplicates.add(row.name);
+    seen.add(key);
+  }
+  const effective = await getEffectivePackage(ownerId);
+  const remaining = effective
+    ? Math.max(0, effective.pkg.maxGuestsPerEvent - existing.length)
+    : 0;
+  return { total: rows.length, rows: rows.slice(0, 50), duplicates: [...duplicates], remaining };
 }
