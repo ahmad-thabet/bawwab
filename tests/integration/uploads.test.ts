@@ -60,19 +60,25 @@ beforeAll(async () => {
   eventId = ctx.eventId;
 });
 
+const png = (n = 8) => {
+  const b = new Uint8Array(n);
+  b.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  return b;
+};
+
 describe("uploadImage", () => {
   it("stores an image against the fake store and records the row", async () => {
-    const data = new Uint8Array([1, 2, 3, 4]);
+    const data = png(12);
     const result = await uploadImage(ownerId, eventId, { data, mime: "image/png" }, store);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.upload.url).toMatch(/^https:\/\/blob\.test\/uploads\//);
-    expect(result.upload.bytes).toBe(4);
+    expect(result.upload.bytes).toBe(12);
     expect(result.upload.mime).toBe("image/png");
     expect(store.objects.size).toBe(1);
     const uploads = await listUploads(ownerId, eventId);
     expect(uploads).toHaveLength(1);
-    expect(await usedUploadBytes(ownerId)).toBe(4);
+    expect(await usedUploadBytes(ownerId)).toBe(12);
   });
 
   it("rejects a non-image type server-side", async () => {
@@ -99,6 +105,16 @@ describe("uploadImage", () => {
     expect(result.error).toBe("file_too_large");
   });
 
+  it("rejects a file whose bytes do not match its declared type", async () => {
+    const html = new TextEncoder().encode("<script>alert(1)</script>");
+    const result = await uploadImage(ownerId, eventId, { data: html, mime: "image/png" }, store);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toBe("invalid_type");
+    const svg = await uploadImage(ownerId, eventId, { data: png(), mime: "image/svg+xml" }, store);
+    expect(svg.ok).toBe(false);
+  });
+
   it("rejects uploads when the package has uploads disabled", async () => {
     const ctx = await newOwner("NoUploadHost", false);
     const result = await uploadImage(
@@ -117,14 +133,14 @@ describe("uploadImage", () => {
     const first = await uploadImage(
       ctx.userId,
       ctx.eventId,
-      { data: new Uint8Array(8), mime: "image/png" },
+      { data: png(8), mime: "image/png" },
       store,
     );
     expect(first.ok).toBe(true);
     const second = await uploadImage(
       ctx.userId,
       ctx.eventId,
-      { data: new Uint8Array(8), mime: "image/png" },
+      { data: png(8), mime: "image/png" },
       store,
     );
     expect(second.ok).toBe(false);
@@ -148,7 +164,7 @@ describe("uploadImage", () => {
   it("fails cleanly when no blob store is configured", async () => {
     delete process.env.BLOB_READ_WRITE_TOKEN;
     const result = await uploadImage(ownerId, eventId, {
-      data: new Uint8Array([1]),
+      data: png(),
       mime: "image/png",
     });
     expect(result.ok).toBe(false);
@@ -160,7 +176,7 @@ describe("uploadImage", () => {
     const result = await uploadImage(
       ownerId,
       eventId,
-      { data: new Uint8Array([9, 9]), mime: "image/jpeg" },
+      { data: new Uint8Array([0xff, 0xd8, 0xff, 9]), mime: "image/jpeg" },
       store,
     );
     expect(result.ok).toBe(true);
