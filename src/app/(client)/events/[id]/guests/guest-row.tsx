@@ -3,6 +3,8 @@
 import { useState } from "react";
 
 import type { Locale } from "@/i18n";
+import { fmt, formatDateTime } from "@/i18n/format";
+import { useI18n } from "@/i18n/provider";
 import { shareMessage, whatsappShareUrl } from "@/lib/share";
 import type { Guest } from "@/server/services/guests";
 import type { Rsvp } from "@/server/services/rsvp";
@@ -33,6 +35,8 @@ export function GuestRow({
   eventLocale: Locale;
   rsvp?: Rsvp | null;
 }) {
+  const { t, locale } = useI18n();
+  const g = t.app.guests;
   const [copied, setCopied] = useState(false);
   const [msgCopied, setMsgCopied] = useState(false);
   const [shareLang, setShareLang] = useState<Locale>(eventLocale);
@@ -43,55 +47,48 @@ export function GuestRow({
     link,
   });
   const revoked = Boolean(guest.revokedAt);
+  const chip = "ms-2 rounded-full px-2 py-0.5 text-xs";
   return (
     <li className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span className={`font-medium ${revoked ? "line-through opacity-60" : ""}`}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <span className={`break-words font-medium ${revoked ? "line-through opacity-60" : ""}`}>
             {guest.name}
           </span>
           {guest.group && (
-            <span className="ms-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs">
-              {guest.group}
-            </span>
+            <span className={`${chip} bg-stone-100`}>{guest.group}</span>
           )}
-          {revoked && (
-            <span className="ms-2 rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-800">
-              revoked
-            </span>
-          )}
+          {revoked && <span className={`${chip} bg-red-100 text-red-800`}>{g.revoked}</span>}
           {rsvp && (
             <span
-              className={`ms-2 rounded-full px-2 py-0.5 text-xs ${
+              className={`${chip} ${
                 rsvp.status === "yes"
                   ? "bg-emerald-100 text-emerald-800"
                   : "bg-stone-200 text-stone-700"
               }`}
               title={rsvp.note ?? undefined}
             >
-              {rsvp.status === "yes" ? `RSVP yes (${rsvp.partySize})` : "RSVP no"}
+              {rsvp.status === "yes" ? fmt(g.rsvpYes, { n: rsvp.partySize }) : g.rsvpNo}
             </span>
           )}
           {guest.openCount > 0 ? (
             <span
-              className="ms-2 rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-800"
+              className={`${chip} bg-green-100 text-green-800`}
               title={
                 guest.lastOpenedAt
-                  ? `Last opened ${new Date(guest.lastOpenedAt).toLocaleString()}`
+                  ? fmt(g.lastOpened, { when: formatDateTime(guest.lastOpenedAt, locale) })
                   : undefined
               }
             >
-              opened {guest.openCount}x
+              {fmt(g.opened, { n: guest.openCount })}
             </span>
           ) : (
             !revoked && (
-              <span className="ms-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-600">
-                not opened
-              </span>
+              <span className={`${chip} bg-stone-100 text-stone-600`}>{g.notOpened}</span>
             )
           )}
         </div>
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             className={btn}
@@ -101,18 +98,7 @@ export function GuestRow({
               setTimeout(() => setCopied(false), 1500);
             }}
           >
-            {copied ? "Copied" : "Copy link"}
-          </button>
-          <button
-            type="button"
-            className={btn}
-            onClick={async () => {
-              await navigator.clipboard.writeText(message);
-              setMsgCopied(true);
-              setTimeout(() => setMsgCopied(false), 1500);
-            }}
-          >
-            {msgCopied ? "Copied" : "Copy message"}
+            {copied ? g.copied : g.copyLink}
           </button>
           <a
             className={btn}
@@ -120,56 +106,76 @@ export function GuestRow({
             target="_blank"
             rel="noopener noreferrer"
           >
-            WhatsApp
+            {g.whatsapp}
           </a>
-          <span className="inline-flex overflow-hidden rounded-full border border-stone-300">
-            {(["en", "ar"] as const).map((l) => (
+          <details className="relative">
+            <summary className={`${btn} cursor-pointer list-none`}>{g.more}</summary>
+            <div className="absolute end-0 z-10 mt-1 flex w-56 flex-col gap-2 rounded-xl border border-stone-200 bg-white p-3 shadow-lg">
               <button
-                key={l}
                 type="button"
-                className={`px-2 py-1 text-xs ${
-                  shareLang === l ? "bg-brand-700 text-white" : "bg-white"
-                }`}
-                onClick={() => setShareLang(l)}
+                className={btn}
+                onClick={async () => {
+                  await navigator.clipboard.writeText(message);
+                  setMsgCopied(true);
+                  setTimeout(() => setMsgCopied(false), 1500);
+                }}
               >
-                {l === "en" ? "EN" : "ع"}
+                {msgCopied ? g.copied : g.copyMessage}
               </button>
-            ))}
-          </span>
-          <button
-            type="button"
-            className={btn}
-            onClick={() => regenerateGuestAction(eventId, guest.id)}
-          >
-            Regenerate
-          </button>
-          {revoked ? (
-            <button
-              type="button"
-              className={btn}
-              onClick={() => unrevokeGuestAction(eventId, guest.id)}
-            >
-              Restore
-            </button>
-          ) : (
-            <button
-              type="button"
-              className={btn}
-              onClick={() => revokeGuestAction(eventId, guest.id)}
-            >
-              Revoke
-            </button>
-          )}
-          <button
-            type="button"
-            className={`${btn} text-red-600`}
-            onClick={() => deleteGuestAction(eventId, guest.id)}
-          >
-            Delete
-          </button>
+              <div className="flex items-center justify-between gap-2 text-xs text-stone-600">
+                <span>{g.messageLanguage}</span>
+                <span className="inline-flex overflow-hidden rounded-full border border-stone-300">
+                  {(["en", "ar"] as const).map((l) => (
+                    <button
+                      key={l}
+                      type="button"
+                      aria-pressed={shareLang === l}
+                      className={`min-h-8 px-3 py-1 text-xs ${
+                        shareLang === l ? "bg-brand-700 text-white" : "bg-white"
+                      }`}
+                      onClick={() => setShareLang(l)}
+                    >
+                      {l === "en" ? "EN" : "ع"}
+                    </button>
+                  ))}
+                </span>
+              </div>
+              <button
+                type="button"
+                className={btn}
+                onClick={() => regenerateGuestAction(eventId, guest.id)}
+              >
+                {g.regenerate}
+              </button>
+              {revoked ? (
+                <button
+                  type="button"
+                  className={btn}
+                  onClick={() => unrevokeGuestAction(eventId, guest.id)}
+                >
+                  {g.restore}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={btn}
+                  onClick={() => revokeGuestAction(eventId, guest.id)}
+                >
+                  {g.revoke}
+                </button>
+              )}
+              <button
+                type="button"
+                className={`${btn} text-red-600`}
+                onClick={() => deleteGuestAction(eventId, guest.id)}
+              >
+                {g.delete}
+              </button>
+            </div>
+          </details>
         </div>
       </div>
-      <p className="mt-1 truncate text-xs text-stone-400">{link}</p>
+      <p className="mt-2 break-all text-xs text-stone-400" dir="ltr">{link}</p>
     </li>
   );
 }

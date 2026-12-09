@@ -13,19 +13,22 @@ import {
   unrevokeGuest,
 } from "@/server/services/guests";
 
-export type GuestFormState = { error?: string; imported?: number };
+export type GuestErrorCode =
+  | "event_not_found"
+  | "guest_not_found"
+  | "limit_exceeded"
+  | "feature_disabled"
+  | "no_subscription"
+  | "name_required"
+  | "too_large"
+  | "no_rows";
 
-const ERROR_MESSAGES: Record<string, string> = {
-  event_not_found: "Event not found.",
-  guest_not_found: "Guest not found.",
-  limit_exceeded: "You have reached your package's guest limit.",
-  feature_disabled: "Your package does not include that feature.",
-  no_subscription:
-    "Your package has expired. Existing links keep working, but adding guests is blocked.",
-};
+/** Errors are codes; the client shows them in the user's language. */
+export type GuestFormState = { error?: GuestErrorCode | "generic"; imported?: number };
 
-function friendlyError(code: string): string {
-  return ERROR_MESSAGES[code] ?? "Something went wrong.";
+function friendlyError(code: string): GuestErrorCode | "generic" {
+  const known = ["event_not_found", "guest_not_found", "limit_exceeded", "feature_disabled", "no_subscription"];
+  return known.includes(code) ? (code as GuestErrorCode) : "generic";
 }
 
 export async function addGuestAction(
@@ -34,7 +37,7 @@ export async function addGuestAction(
 ): Promise<GuestFormState> {
   const user = await requireUser();
   const name = String(formData.get("name") ?? "").trim();
-  if (!name) return { error: "Name is required." };
+  if (!name) return { error: "name_required" };
   const result = await addGuest(eventId, user.id, {
     name,
     group: String(formData.get("group") ?? "").trim() || undefined,
@@ -51,9 +54,9 @@ export async function importGuestsAction(
   text: string,
 ): Promise<GuestFormState> {
   const user = await requireUser();
-  if (text.length > 500_000) return { error: "Input too large." };
+  if (text.length > 500_000) return { error: "too_large" };
   const rows = mode === "csv" ? parseGuestCsv(text).rows : parseGuestList(text);
-  if (rows.length === 0) return { error: "No valid guest rows found." };
+  if (rows.length === 0) return { error: "no_rows" };
   const result = await addGuests(eventId, user.id, rows);
   if (!result.ok) return { error: friendlyError(result.error) };
   revalidatePath(`/events/${eventId}/guests`);

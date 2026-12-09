@@ -17,8 +17,23 @@ describe("i18n messages", () => {
     expect(locales).toEqual(["en", "ar"]);
   });
 
+  // CLDR plural categories differ per language (Arabic has six, English two),
+  // so a plural group is compared by its path, and must carry `other`.
+  const PLURAL = /\.(zero|one|two|few|many|other)$/;
+  const normalized = (obj: Record<string, unknown>) =>
+    [...new Set(keys(obj).map((k) => k.replace(PLURAL, ".#plural")))].sort();
+
   it("keeps en and ar keys in parity", () => {
-    expect(keys(ar).sort()).toEqual(keys(en).sort());
+    expect(normalized(ar)).toEqual(normalized(en));
+  });
+
+  it("gives every plural group an `other` form in both languages", () => {
+    for (const dict of [en, ar]) {
+      const all = keys(dict);
+      for (const key of all.filter((k) => PLURAL.test(k))) {
+        expect(all).toContain(key.replace(PLURAL, ".other"));
+      }
+    }
   });
 
   it("marks Arabic as RTL", () => {
