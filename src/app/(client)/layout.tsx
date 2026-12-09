@@ -13,7 +13,7 @@ export default async function ClientLayout({ children }: { children: ReactNode }
   const { t } = await getT();
   return (
     <LocaleScope>
-    <div className="flex-1">
+    <div className={user.role === "admin" ? "flex-1 pb-16 md:pb-0" : "flex-1"}>
       <AppHeader
         home="/dashboard"
         nav={

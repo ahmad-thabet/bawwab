@@ -2,6 +2,9 @@
 
 import { useActionState } from "react";
 
+import { adminError } from "@/i18n/admin-errors";
+import { useI18n } from "@/i18n/provider";
+
 import { createInvoiceAction } from "../invoices/actions";
 
 const inputClass =
@@ -15,6 +18,8 @@ export function InvoiceForm({
   userId: string;
   packages: { id: string; name: string }[];
 }) {
+  const { t } = useI18n();
+  const a = t.app.admin;
   const [state, formAction, pending] = useActionState(createInvoiceAction, {});
   return (
     <form
@@ -22,11 +27,11 @@ export function InvoiceForm({
       className="mt-2 grid gap-2 rounded-xl bg-sand-100 p-3 sm:grid-cols-4"
     >
       <input type="hidden" name="userId" value={userId} />
-      {state.error && <p className="text-xs text-red-600 sm:col-span-4">{state.error}</p>}
-      {state.ok && <p className="text-xs text-green-700 sm:col-span-4">Invoice created.</p>}
+      {state.error && <p className="text-xs text-red-600 sm:col-span-4">{adminError(t, state.error)}</p>}
+      {state.ok && <p className="text-xs text-green-700 sm:col-span-4">{a.invoiceCreated}</p>}
       <div>
         <label htmlFor={`amount-${userId}`} className="text-xs font-medium">
-          Amount
+          {a.amount}
         </label>
         <input
           id={`amount-${userId}`}
@@ -40,7 +45,7 @@ export function InvoiceForm({
       </div>
       <div>
         <label htmlFor={`currency-${userId}`} className="text-xs font-medium">
-          Currency
+          {a.currency}
         </label>
         <input
           id={`currency-${userId}`}
@@ -52,10 +57,10 @@ export function InvoiceForm({
       </div>
       <div>
         <label htmlFor={`package-${userId}`} className="text-xs font-medium">
-          Package (optional)
+          {a.packageOptional}
         </label>
         <select id={`package-${userId}`} name="packageId" className={inputClass}>
-          <option value="">No package change</option>
+          <option value="">{a.noPackageChange}</option>
           {packages.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
@@ -65,7 +70,7 @@ export function InvoiceForm({
       </div>
       <div>
         <label htmlFor={`note-${userId}`} className="text-xs font-medium">
-          Note (optional)
+          {a.noteOptional}
         </label>
         <input id={`note-${userId}`} name="note" className={inputClass} />
       </div>
@@ -74,7 +79,7 @@ export function InvoiceForm({
         disabled={pending}
         className="rounded-full bg-brand-700 px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-800 disabled:opacity-50 sm:col-span-4 sm:justify-self-start"
       >
-        {pending ? "Creating..." : "Create invoice"}
+        {pending ? a.creating : a.createInvoice}
       </button>
     </form>
   );

@@ -2,6 +2,9 @@
 
 import { useActionState } from "react";
 
+import { adminError } from "@/i18n/admin-errors";
+import { useI18n } from "@/i18n/provider";
+
 import { saveSettingsAction } from "./actions";
 
 const inputClass =
@@ -24,37 +27,39 @@ export function SettingsForm({
   signupDailyCap: string;
   packages: { id: string; name: string }[];
 }) {
+  const { t } = useI18n();
+  const a = t.app.admin;
   const [state, formAction, pending] = useActionState(saveSettingsAction, {});
   return (
     <form action={formAction} className="mt-6 grid gap-4">
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-      {state.ok && <p className="text-sm text-green-700">Settings saved.</p>}
+      {state.error && <p className="text-sm text-red-600">{adminError(t, state.error)}</p>}
+      {state.ok && <p className="text-sm text-green-700">{a.saved}</p>}
       <div>
-        <label htmlFor="site_name" className="text-sm font-medium">Site name</label>
+        <label htmlFor="site_name" className="text-sm font-medium">{a.siteName}</label>
         <input id="site_name" name="site_name" defaultValue={siteName} required className={inputClass} />
       </div>
       <div>
-        <label htmlFor="logo_url" className="text-sm font-medium">Logo URL</label>
+        <label htmlFor="logo_url" className="text-sm font-medium">{a.logoUrl}</label>
         <input id="logo_url" name="logo_url" type="url" defaultValue={logoUrl} className={inputClass} />
       </div>
       <div>
         <label htmlFor="default_locale" className="text-sm font-medium">
-          Default language
+          {a.defaultLanguage}
         </label>
         <select id="default_locale" name="default_locale" defaultValue={defaultLocale} className={inputClass}>
-          <option value="en">English</option>
-          <option value="ar">العربية</option>
+          <option value="en">{a.english}</option>
+          <option value="ar">{a.arabic}</option>
         </select>
       </div>
       <fieldset className="rounded-md border border-stone-200 p-4">
-        <legend className="px-1 text-sm font-semibold">Self-signup (off by default)</legend>
+        <legend className="px-1 text-sm font-semibold">{a.selfSignup}</legend>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="signup_enabled" defaultChecked={signupEnabled} />
-          Open sign-up
+          {a.openSignup}
         </label>
         <div className="mt-3">
           <label htmlFor="trial_package_id" className="text-sm font-medium">
-            Trial package for new signups
+            {a.trialPackage}
           </label>
           <select
             id="trial_package_id"
@@ -62,7 +67,7 @@ export function SettingsForm({
             defaultValue={trialPackageId}
             className={inputClass}
           >
-            <option value="">None (sign-up stays closed)</option>
+            <option value="">{a.noneClosed}</option>
             {packages.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -72,7 +77,7 @@ export function SettingsForm({
         </div>
         <div className="mt-3">
           <label htmlFor="signup_daily_cap" className="text-sm font-medium">
-            Daily signup cap (empty = 20)
+            {a.dailyCap}
           </label>
           <input
             id="signup_daily_cap"
@@ -89,7 +94,7 @@ export function SettingsForm({
         disabled={pending}
         className="rounded-full bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800 disabled:opacity-50"
       >
-        {pending ? "Saving..." : "Save settings"}
+        {pending ? a.saving : a.saveSettings}
       </button>
     </form>
   );

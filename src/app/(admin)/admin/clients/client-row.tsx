@@ -4,6 +4,10 @@ import { useState } from "react";
 
 import type { ClientRow as Client } from "@/server/services/admin";
 
+import { adminError } from "@/i18n/admin-errors";
+import { useI18n } from "@/i18n/provider";
+import { fmt } from "@/i18n/format";
+
 import {
   assignPackageAction,
   reinviteAction,
@@ -25,6 +29,8 @@ export function ClientRow({
   packageName: string | null;
   packages: { id: string; name: string }[];
 }) {
+  const { t } = useI18n();
+  const a = t.app.admin;
   const [message, setMessage] = useState<string | null>(null);
   const [invite, setInvite] = useState<AdminFormState | null>(null);
   const [showInvoiceForm, setShowInvoiceForm] = useState(false);
@@ -39,7 +45,7 @@ export function ClientRow({
           </span>
           <span className="ms-2 break-all text-sm text-stone-500">{client.email}</span>
           <span className="ms-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs">
-            {client.role}
+            {client.role === "admin" ? a.roleAdmin : a.roleClient}
           </span>
           {packageName && (
             <span className="ms-2 break-all rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-800">
@@ -48,7 +54,7 @@ export function ClientRow({
           )}
           {client.disabled && (
             <span className="ms-2 rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-800">
-              disabled
+              {a.disabled}
             </span>
           )}
         </div>
@@ -59,12 +65,16 @@ export function ClientRow({
             onChange={async (e) => {
               if (!e.target.value) return;
               const result = await assignPackageAction(client.id, e.target.value);
-              setMessage(result.error ?? `Assigned ${packageLabel(packages, e.target.value)}`);
+              setMessage(
+                result.error
+                  ? adminError(t, result.error)
+                  : fmt(a.assigned, { name: packageLabel(packages, e.target.value) }),
+              );
               e.target.value = "";
             }}
           >
             <option value="" disabled>
-              Assign package...
+              {a.assignPackage}
             </option>
             {packages.map((p) => (
               <option key={p.id} value={p.id}>
@@ -77,49 +87,50 @@ export function ClientRow({
             className={btn}
             onClick={async () => {
               const password = window.prompt(
-                `New temporary password for ${client.name} (min 8 chars):`,
+                fmt(a.promptPassword, { name: client.name }),
               );
               if (!password) return;
               const result = await resetPasswordAction(client.id, password);
               setMessage(
-                result.error ??
-                  (result.emailed
-                    ? "Password reset and emailed to the client."
+                result.error
+                  ? adminError(t, result.error)
+                  : result.emailed
+                    ? a.resetOkEmailed
                     : result.emailFailed
-                      ? "Password reset, but the email failed to send."
-                      : "Password reset."),
+                      ? a.resetEmailFailed
+                      : a.resetOk,
               );
             }}
           >
-            Reset password
+            {a.resetPassword}
           </button>
           <button
             type="button"
             className={btn}
             onClick={async () => setInvite(await reinviteAction(client.id))}
           >
-            New invite link
+            {a.newInvite}
           </button>
           <button
             type="button"
             className={btn}
             onClick={() => setShowInvoiceForm((v) => !v)}
           >
-            New invoice
+            {a.newInvoice}
           </button>
           <button
             type="button"
             className={btn}
             onClick={async () => {
               await setDisabledAction(client.id, !client.disabled);
-              setMessage(client.disabled ? "Enabled." : "Disabled.");
+              setMessage(client.disabled ? a.enabledMsg : a.disabledMsg);
             }}
           >
-            {client.disabled ? "Enable" : "Disable"}
+            {client.disabled ? a.enable : a.disable}
           </button>
         </div>
       </div>
-      {invite?.error && <p className="mt-1 text-xs text-red-600">{invite.error}</p>}
+      {invite?.error && <p className="mt-1 text-xs text-red-600">{adminError(t, invite.error)}</p>}
       {invite?.ok && <InviteBox state={invite} />}
       {showInvoiceForm && <InvoiceForm userId={client.id} packages={packages} />}
       {message && <p className="mt-1 text-xs text-stone-500">{message}</p>}

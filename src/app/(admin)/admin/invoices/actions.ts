@@ -24,7 +24,7 @@ export async function createInvoiceAction(
   const currency = String(formData.get("currency") ?? "ILS").trim() || "ILS";
   const note = String(formData.get("note") ?? "");
   if (!userId || !Number.isInteger(amount) || amount < 0) {
-    return { error: "A client and a whole-number amount are required." };
+    return { error: "invoice_fields" };
   }
   const result = await createInvoice(admin.id, {
     userId,
@@ -34,7 +34,7 @@ export async function createInvoiceAction(
     note,
   });
   if (!result.ok) {
-    return { error: result.error === "not_found" ? "Client not found." : "Invalid invoice." };
+    return { error: result.error === "not_found" ? "client_not_found" : "invoice_invalid" };
   }
   revalidatePath("/admin/clients");
   revalidatePath("/admin/invoices");
@@ -48,7 +48,7 @@ export async function markPaidAction(
 ): Promise<AdminFormState> {
   const admin = await requireAdmin();
   if (!METHODS.includes(method as (typeof METHODS)[number])) {
-    return { error: "Unknown payment method." };
+    return { error: "bad_method" };
   }
   const result = await markInvoicePaid(
     admin.id,
@@ -56,7 +56,7 @@ export async function markPaidAction(
     { method: method as (typeof METHODS)[number], reference },
   );
   if (!result.ok) {
-    return { error: result.error === "not_found" ? "Invoice not found." : "Invoice is not open." };
+    return { error: result.error === "not_found" ? "invoice_not_found" : "invoice_not_open" };
   }
   revalidatePath("/admin/invoices");
   revalidatePath("/admin/clients");
@@ -66,7 +66,7 @@ export async function markPaidAction(
 export async function voidInvoiceAction(invoiceId: string): Promise<AdminFormState> {
   const admin = await requireAdmin();
   const result = await voidInvoice(admin.id, invoiceId);
-  if (!result.ok) return { error: "Invoice is not open." };
+  if (!result.ok) return { error: "invoice_not_open" };
   revalidatePath("/admin/invoices");
   return { ok: true };
 }

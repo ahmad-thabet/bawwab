@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { useI18n } from "@/i18n/provider";
+
 import type { AdminFormState } from "./actions";
 
 const btn =
@@ -9,12 +11,14 @@ const btn =
 
 /** Shows a one-time invite link with copy and WhatsApp buttons. */
 export function InviteBox({ state }: { state: AdminFormState }) {
+  const { t } = useI18n();
+  const a = t.app.admin;
   const [copied, setCopied] = useState(false);
   if (!state.inviteUrl) return null;
   return (
     <div className="mt-2 rounded-lg border border-brand-200 bg-brand-50 p-3 text-sm sm:col-span-2">
-      <p className="font-medium text-brand-900">Invite link (shown once, valid 7 days)</p>
-      <p className="mt-1 break-all font-mono text-xs">{state.inviteUrl}</p>
+      <p className="font-medium text-brand-900">{a.inviteTitle}</p>
+      <p dir="ltr" className="mt-1 break-all font-mono text-xs">{state.inviteUrl}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <button
           type="button"
@@ -24,20 +28,20 @@ export function InviteBox({ state }: { state: AdminFormState }) {
             setCopied(true);
           }}
         >
-          {copied ? "Copied" : "Copy link"}
+          {copied ? a.copied : a.copyLink}
         </button>
         {state.whatsappUrl && (
           <a className={btn} href={state.whatsappUrl} target="_blank" rel="noreferrer noopener">
-            Send by WhatsApp
+            {a.whatsapp}
           </a>
         )}
       </div>
       <p className="mt-2 text-xs text-stone-600">
         {state.emailed
-          ? "The link was also emailed to the client."
+          ? a.emailed
           : state.emailFailed
-            ? "Email sending failed. Share the link yourself."
-            : "Email is not set up, so share the link yourself."}
+            ? a.emailFailed
+            : a.emailOff}
       </p>
     </div>
   );
