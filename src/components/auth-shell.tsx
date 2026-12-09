@@ -16,7 +16,7 @@ export function AuthShell({
   footer?: ReactNode;
 }) {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
+    <main className="flex flex-1 flex-col items-center justify-center px-4 py-10">
       <Link href="/" aria-label="Back to the landing page">
         <BrandLockup name="Bawwab" />
       </Link>

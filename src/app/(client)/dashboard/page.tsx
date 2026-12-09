@@ -46,7 +46,10 @@ export default async function DashboardPage({
       <PageHeader
         title="Your events"
         subtitle={
-          usage && (
+          user.role === "admin" ? (
+            <>Admin account: no package limits. Create events here.</>
+          ) : (
+            usage && (
             <>
               Package <span className="font-medium text-stone-700">{usage.packageName}</span>
               <span className="ms-3">
@@ -58,6 +61,7 @@ export default async function DashboardPage({
                 </span>
               )}
             </>
+            )
           )
         }
       />

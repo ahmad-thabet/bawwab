@@ -221,25 +221,25 @@ export function Editor({
   const labelLocale = (locale === "ar" ? "ar" : "en") as "en" | "ar";
 
   return (
-    <main className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-2">
-      <section>
-        <div className="flex items-baseline justify-between">
-          <div className="flex items-center">
+    <main className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-2">
+      <section className="min-w-0">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-display text-2xl font-bold tracking-tight">
               Edit invitation
             </h1>
             <a
               href={`/events/${eventId}/guests`}
-              className={`${buttonSecondary} ${buttonSmall} ms-3`}
+              className={`${buttonSecondary} ${buttonSmall}`}
             >
               Guests
             </a>
           </div>
-          <p className="text-sm text-stone-500">
+          <p className="flex flex-wrap items-center gap-2 text-sm text-stone-500">
             {saveState === "saving" && "Saving..."}
             {saveState === "saved" && "Saved"}
             {saveState === "error" && "Could not save"}
-            <span className={`ms-2 ${status === "published" ? badgeSuccess : badgeNeutral}`}>
+            <span className={status === "published" ? badgeSuccess : badgeNeutral}>
               {status}
             </span>
             {status === "draft" ? (
@@ -249,7 +249,7 @@ export function Editor({
                   const r = await publishEventAction(eventId);
                   if (r.status === "saved") setStatus("published");
                 }}
-                className={`ms-3 ${buttonPrimary} ${buttonSmall}`}
+                className={`${buttonPrimary} ${buttonSmall}`}
               >
                 Publish
               </button>
@@ -260,7 +260,7 @@ export function Editor({
                   const r = await unpublishEventAction(eventId);
                   if (r.status === "saved") setStatus("draft");
                 }}
-                className={`ms-3 ${buttonSecondary} ${buttonSmall}`}
+                className={`${buttonSecondary} ${buttonSmall}`}
               >
                 Unpublish
               </button>
@@ -338,7 +338,7 @@ export function Editor({
             <div className="rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm">
               <p className="font-medium text-brand-900">Your invitation is live</p>
               <div className="mt-1 flex items-center gap-2">
-                <code className="flex-1 truncate text-brand-800">{publicUrl}</code>
+                <code className="min-w-0 flex-1 truncate text-brand-800">{publicUrl}</code>
                 <button
                   type="button"
                   onClick={() => navigator.clipboard.writeText(publicUrl)}
@@ -368,9 +368,10 @@ export function Editor({
           ))}
         </div>
       </section>
-      <section aria-label="Preview">
+      <section aria-label="Preview" className="min-w-0">
+        <h2 className="mb-3 text-sm font-semibold text-stone-700 lg:hidden">Preview</h2>
         <div className="lg:sticky lg:top-6">
-          <div className="mx-auto w-[390px] max-w-full rounded-[2rem] border-8 border-neutral-900 bg-white shadow-xl">
+          <div className="mx-auto w-full max-w-[390px] rounded-[2rem] border-8 border-neutral-900 bg-white shadow-xl">
             <iframe
               key={previewVersion}
               title="Invitation preview"

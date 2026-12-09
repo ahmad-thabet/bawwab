@@ -4,7 +4,7 @@ import { BrandMark } from "@/components/ui";
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-8 text-center">
+    <main className="flex flex-1 flex-col items-center justify-center p-8 text-center">
       <span className="text-brand-300">
         <BrandMark className="h-14 w-14" />
       </span>

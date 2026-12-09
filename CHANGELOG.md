@@ -4,6 +4,27 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-09
+
+"Works in your hand": admins create events directly, every page fits a
+phone, and the version is always visible.
+
+### Added
+
+- A footer on every page with the app version (read from `package.json`)
+  and a GitHub link (#62).
+- Admin accounts with no package of their own create, edit and publish
+  events and add guests with no package limits (#60).
+
+### Changed
+
+- The admin area has a visible "My events" nav item on every screen size
+  (it was a "Client view" link hidden on phones), and the events dashboard
+  links back to Admin (#60).
+- Mobile layout fixes: the event editor header and preview no longer
+  overflow, the landing page no longer scrolls sideways, admin client rows
+  wrap long emails and package names (#61).
+
 ## [0.4.1] - 2026-12-09
 
 "Every door works": login and guest links follow the domain the visitor

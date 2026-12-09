@@ -27,18 +27,18 @@ export function ClientRow({
   return (
     <li className="rounded-lg border border-stone-200 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
+        <div className="min-w-0 max-w-full">
           <span
             className={`font-medium ${client.disabled ? "line-through opacity-60" : ""}`}
           >
             {client.name}
           </span>
-          <span className="ms-2 text-sm text-stone-500">{client.email}</span>
+          <span className="ms-2 break-all text-sm text-stone-500">{client.email}</span>
           <span className="ms-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs">
             {client.role}
           </span>
           {packageName && (
-            <span className="ms-2 rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-800">
+            <span className="ms-2 break-all rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-800">
               {packageName}
             </span>
           )}
