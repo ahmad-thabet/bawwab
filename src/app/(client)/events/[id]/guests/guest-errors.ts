@@ -14,6 +14,8 @@ export function guestErrorText(t: Messages, code: NonNullable<GuestFormState["er
     case "name_required": return g.errNameRequired;
     case "too_large": return g.errTooLarge;
     case "no_rows": return g.errNoRows;
+    case "group_exists": return t.app.groups.errExists;
+    case "group_not_found": return t.app.groups.errNotFound;
     default: return g.errGeneric;
   }
 }

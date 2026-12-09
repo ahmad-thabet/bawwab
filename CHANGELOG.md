@@ -4,6 +4,29 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.8.0] - 2026-12-09
+
+"Better guest lists": groups, party sizes, a summary and your data.
+
+### Added
+
+- Guest groups: create, rename and delete groups; assign guests; filter and
+  export by group.
+- Per-guest party size limit, enforced when a guest answers.
+- Event summary page: invited, opened, sent, yes/no and seats, by group.
+- "Sent" status per guest, a "not sent" filter, and bulk copy of messages
+  with mark-all-sent.
+- CSV import preview with a downloadable sample file.
+- Event time zone, a Google Calendar link that respects it, a downloadable
+  `.ics` file on public and guest pages, and the zone shown next to the time.
+- Delete an event with its guests, RSVPs and images after a confirm step;
+  download all your data as JSON. Both write an audit entry (counts only).
+
+### Notes
+
+- Migrations 0017 and 0018 add columns and one table; no data is removed.
+- Arabic strings are unreviewed machine-assisted translations.
+
 ## [0.7.0] - 2026-12-09
 
 "Arabic and mobile": the signed-in app speaks Arabic and works on a phone.

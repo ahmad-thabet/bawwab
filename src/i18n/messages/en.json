@@ -224,7 +224,8 @@
       "errTemplateNotAllowed": "Your package does not include that template.",
       "errLimit": "You have reached your package limit.",
       "errNoSubscription": "Your package has expired. Existing links keep working, but creating new content is blocked.",
-      "errGeneric": "Something went wrong."
+      "errGeneric": "Something went wrong.",
+      "exportData": "Download all my data (JSON)"
     },
     "guests": {
       "back": "Back to editor",
@@ -315,7 +316,9 @@
       "upInvalidType": "Only JPEG, PNG, WebP and GIF images are allowed.",
       "upTooLarge": "The image is too large (max 5 MB).",
       "upLimit": "You have used your package's upload space.",
-      "upStore": "Image storage is not set up on this deployment."
+      "upStore": "Image storage is not set up on this deployment.",
+      "timeZone": "Time zone (optional)",
+      "timeZoneNone": "Not set (guests see local time)"
     },
     "opens": {
       "title": "Opens per day",
@@ -529,6 +532,84 @@
       "errorTitle": "Something went wrong",
       "errorBody": "The page could not load. Your data is safe. Try again.",
       "retry": "Try again"
+    },
+    "groups": {
+      "title": "Groups",
+      "newName": "New group name",
+      "create": "Create group",
+      "rename": "Rename",
+      "delete": "Delete",
+      "save": "Save",
+      "cancel": "Cancel",
+      "guestsCount": {
+        "one": "{n} guest",
+        "other": "{n} guests"
+      },
+      "confirmDelete": "Delete group \"{name}\"? Its guests stay, without a group.",
+      "none": "No groups yet.",
+      "filterAll": "All groups",
+      "filterNone": "No group",
+      "errExists": "A group with that name already exists.",
+      "errNotFound": "Group not found.",
+      "exportGroup": "Export this group (CSV)",
+      "filters": "Filters"
+    },
+    "sent": {
+      "badge": "sent",
+      "filterAll": "All",
+      "filterNotSent": "Not sent",
+      "markSent": "Mark as sent",
+      "markNotSent": "Mark as not sent",
+      "bulkCopy": "Copy all messages",
+      "bulkCopied": "Copied {n} messages",
+      "bulkNone": "No guests to copy.",
+      "markAllSent": "Mark shown as sent"
+    },
+    "party": {
+      "label": "Max party for this guest",
+      "hint": "Empty = event default",
+      "save": "Save"
+    },
+    "preview": {
+      "button": "Preview import",
+      "title": "Import preview",
+      "rows": {
+        "one": "{n} row ready",
+        "other": "{n} rows ready"
+      },
+      "limit": "You can add {n} more guests to this event.",
+      "limitOver": "This import has more rows than your package allows ({n} left). Saving will be refused.",
+      "noLimit": "No per-event guest limit on your package.",
+      "duplicates": "Possible duplicates (already on the list or repeated in the file): {names}",
+      "errMissingName": "Line {line}: missing name, row skipped.",
+      "errRowLimit": "The file is longer than {max} rows; extra rows are ignored.",
+      "confirm": "Import {n} guests",
+      "back": "Back",
+      "sample": "Download sample CSV",
+      "showingFirst": "Showing the first 50 rows."
+    },
+    "summary": {
+      "title": "Summary - {event}",
+      "link": "Summary",
+      "invited": "Invited",
+      "opened": "Opened",
+      "answered": "Answered",
+      "yes": "Yes",
+      "no": "No",
+      "noReply": "No reply",
+      "headcount": "Headcount",
+      "sent": "Sent",
+      "byGroup": "By group",
+      "ungrouped": "No group",
+      "empty": "No guests yet, so there is nothing to summarize.",
+      "back": "Back to editor"
+    },
+    "deleteEvent": {
+      "start": "Delete this event",
+      "warning": "This permanently deletes the event, its guests, RSVPs and uploaded images. It cannot be undone.",
+      "confirm": "Delete permanently",
+      "cancel": "Keep it",
+      "failed": "Could not delete the event. Try again."
     }
   }
 }

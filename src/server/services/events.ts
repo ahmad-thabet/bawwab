@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 
 import { validateContent } from "@/templates/content-schema";
+import { isValidTimeZone } from "@/lib/ics";
 import { getTemplate } from "@/templates";
 import type { EventContent } from "@/templates/types";
 
@@ -95,6 +96,7 @@ export async function updateEvent(input: {
   rsvpEnabled?: boolean;
   rsvpDeadline?: Date | null;
   maxPartySize?: number | null;
+  timeZone?: string | null;
 }): Promise<EventResult> {
   const existing = await getEvent(input.id, input.ownerId);
   if (!existing) return { ok: false, error: "not_found" };
@@ -109,9 +111,13 @@ export async function updateEvent(input: {
       return { ok: false, error: "invalid_content" };
     }
   }
+  if (input.timeZone && !isValidTimeZone(input.timeZone)) {
+    return { ok: false, error: "invalid_content" };
+  }
   const rows = await getDb()
     .update(schema.event)
     .set({
+      timeZone: input.timeZone === undefined ? existing.timeZone : input.timeZone || null,
       title: input.title?.trim() || existing.title,
       locale: input.locale ?? existing.locale,
       content,

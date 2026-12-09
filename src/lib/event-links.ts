@@ -19,6 +19,15 @@ function firstFieldValue(
   return value || null;
 }
 
+/** Date, time and venue of an event, from the template's first such fields. */
+export function eventWhen(manifest: TemplateManifest, content: EventContent) {
+  return {
+    date: firstFieldValue(manifest, content, "date"),
+    time: firstFieldValue(manifest, content, "time"),
+    venue: firstFieldValue(manifest, content, "location"),
+  };
+}
+
 export type EventLinkInfo = {
   /** Google Calendar URL, or null when the template has no date value. */
   calendarUrl: string | null;
@@ -43,6 +52,7 @@ export function eventLinks(
   manifest: TemplateManifest,
   content: EventContent,
   eventTitle: string,
+  timeZone?: string | null,
 ): EventLinkInfo {
   const date = firstFieldValue(manifest, content, "date");
   const time = firstFieldValue(manifest, content, "time");
@@ -77,6 +87,8 @@ export function eventLinks(
       params.set("dates", `${toGCalDate(d)}/${toGCalDate(next)}`);
     }
     if (venue) params.set("location", venue);
+    // ctz makes Google read the floating times in the event's own zone.
+    if (timeZone && time) params.set("ctz", timeZone);
     calendarUrl = `https://calendar.google.com/calendar/render?${params.toString()}`;
   }
 

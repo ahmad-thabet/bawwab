@@ -7,6 +7,7 @@ import { getDailyOpens } from "@/server/open-tracking";
 import { getEvent } from "@/server/services/events";
 import { getTemplate } from "@/templates";
 
+import { DeleteEvent } from "./delete-event";
 import { Editor } from "./editor";
 
 export const dynamic = "force-dynamic";
@@ -38,11 +39,13 @@ export default async function EventEditorPage({
         event.rsvpDeadline ? event.rsvpDeadline.toISOString().slice(0, 10) : null
       }
       initialMaxPartySize={event.maxPartySize}
+      initialTimeZone={event.timeZone}
       manifest={template.manifest}
       status={event.status}
       slug={event.slug}
       appUrl={await requestAppUrl()}
     />
+      <DeleteEvent eventId={event.id} />
     </>
   );
 }

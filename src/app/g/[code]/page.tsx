@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 
 import { isLocale } from "@/i18n";
 import { EventLinks } from "@/components/event-links";
-import { eventLinks } from "@/lib/event-links";
+import { eventLinks, eventWhen } from "@/lib/event-links";
+import { zoneLabel } from "@/lib/ics";
 import { recordCodeMiss } from "@/server/code-lookup";
 import { clientIpFromHeaders } from "@/server/rate-limit";
 import { recordGuestOpen } from "@/server/open-tracking";
@@ -50,7 +51,14 @@ export default async function GuestInvitationPage({
     JSON.parse(resolved.event.content),
   );
   const locale = isLocale(resolved.event.locale) ? resolved.event.locale : "en";
-  const links = eventLinks(template.manifest, content, resolved.event.title);
+  const links = eventLinks(
+    template.manifest,
+    content,
+    resolved.event.title,
+    resolved.event.timeZone,
+  );
+  const when = eventWhen(template.manifest, content);
+  const tz = resolved.event.timeZone;
   const rsvpAvailable =
     resolved.event.rsvpEnabled &&
     (await hasFeature(resolved.event.ownerId, "rsvp"));
@@ -68,13 +76,19 @@ export default async function GuestInvitationPage({
         calendarUrl={links.calendarUrl}
         mapsUrl={links.mapsUrl}
         locale={locale}
+        icsUrl={when.date ? `/g/${code}/event.ics` : null}
+        whenLabel={tz && when.date ? zoneLabel(when.date, when.time, tz, locale) : null}
       />
       {rsvpAvailable && (
         <RsvpForm
           code={code}
           locale={locale}
           existing={existingRsvp}
-          maxPartySize={resolved.event.maxPartySize}
+          maxPartySize={
+            [resolved.event.maxPartySize, resolved.guest.maxParty]
+              .filter((n): n is number => n != null)
+              .reduce<number | null>((min, n) => (min == null || n < min ? n : min), null)
+          }
           deadline={resolved.event.rsvpDeadline}
         />
       )}

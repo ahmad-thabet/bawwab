@@ -18,6 +18,7 @@ export async function saveEventAction(input: {
   rsvpEnabled?: boolean;
   rsvpDeadline?: string | null;
   maxPartySize?: number | null;
+  timeZone?: string | null;
 }): Promise<SaveState> {
   const user = await requireUser();
   const result = await updateEvent({
@@ -27,6 +28,7 @@ export async function saveEventAction(input: {
     locale: input.locale,
     content: input.content,
     rsvpEnabled: input.rsvpEnabled,
+    timeZone: input.timeZone,
     rsvpDeadline:
       input.rsvpDeadline === undefined
         ? undefined
@@ -81,4 +83,12 @@ export async function uploadImageAction(
   const result = await uploadImage(user.id, eventId, { data, mime: file.type });
   if (!result.ok) return { error: result.error };
   return { url: result.upload.url };
+}
+
+/** Permanently deletes the event with its guests and images (v0.8.0). */
+export async function deleteEventAction(id: string): Promise<SaveState> {
+  const user = await requireUser();
+  const { deleteEventAndData } = await import("@/server/services/privacy");
+  const ok = await deleteEventAndData(id, user.id);
+  return ok ? { status: "saved" } : { status: "error", error: "not_found" };
 }
