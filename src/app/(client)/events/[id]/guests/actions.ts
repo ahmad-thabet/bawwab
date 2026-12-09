@@ -73,6 +73,8 @@ export async function addGuestAction(
     group: String(formData.get("group") ?? "").trim() || undefined,
     notes: String(formData.get("notes") ?? "").trim() || undefined,
     phone: String(formData.get("phone") ?? "").trim() || undefined,
+    email: String(formData.get("email") ?? "").trim() || undefined,
+    remindOptIn: formData.get("remindOptIn") === "on",
   });
   if (!result.ok) return { error: friendlyError(result.error) };
   revalidatePath(`/events/${eventId}/guests`);
@@ -200,4 +202,22 @@ export async function setGuestGroupAction(
   const user = await requireUser();
   await updateGuest(guestId, eventId, user.id, { name, group: group || undefined });
   revalidatePath(`/events/${eventId}/guests`);
+}
+
+export type EmailSendState = {
+  error?: "email_off" | "not_found" | "rate_limited";
+  sent?: number;
+  failed?: number;
+  skipped?: number;
+  limitReached?: boolean;
+};
+
+/** Emails invitations to the given guests (only those with an address). */
+export async function sendEmailInvitesAction(eventId: string, guestIds: string[]): Promise<EmailSendState> {
+  const user = await requireUser();
+  const { sendInvitations } = await import("@/server/services/mail");
+  const { requestAppUrl } = await import("@/server/app-url");
+  const r = await sendInvitations(eventId, user.id, guestIds, await requestAppUrl());
+  revalidatePath(`/events/${eventId}/guests`);
+  return r.ok ? { sent: r.sent, failed: r.failed, skipped: r.skipped, limitReached: r.limitReached } : { error: r.error };
 }

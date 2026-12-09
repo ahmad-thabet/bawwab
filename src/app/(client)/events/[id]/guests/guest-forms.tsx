@@ -50,6 +50,14 @@ export function AddGuestForm({ eventId, groups }: { eventId: string; groups: str
         <label htmlFor="phone" className={labelClass}>{g.phone}</label>
         <input id="phone" name="phone" type="tel" inputMode="tel" dir="ltr" className={inputClass} />
       </div>
+      <div>
+        <label htmlFor="email" className={labelClass}>{g.email}</label>
+        <input id="email" name="email" type="email" dir="ltr" className={inputClass} />
+      </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input name="remindOptIn" type="checkbox" />
+        {g.remindOptIn}
+      </label>
       <button type="submit" className={buttonPrimary}>
         {g.addGuest}
       </button>

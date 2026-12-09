@@ -13,7 +13,7 @@ export function escapeCsvCell(value: string): string {
   return `"${safe.replaceAll('"', '""')}"`;
 }
 
-export type GuestRow = { name: string; group?: string; notes?: string; phone?: string };
+export type GuestRow = { name: string; group?: string; notes?: string; phone?: string; email?: string; remindOptIn?: boolean };
 
 /** Keeps digits only; a usable WhatsApp number has 7 to 15 of them. */
 export function normalizePhone(value: string | null | undefined): string | undefined {

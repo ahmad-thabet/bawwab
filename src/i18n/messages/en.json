@@ -280,7 +280,9 @@
       "errTooLarge": "Input too large.",
       "errNoRows": "No valid guest rows found.",
       "errGeneric": "Something went wrong.",
-      "phone": "WhatsApp number (optional)"
+      "phone": "WhatsApp number (optional)",
+      "email": "Email (optional)",
+      "remindOptIn": "Send this guest reminders by email"
     },
     "editor": {
       "heading": "Edit invitation",
@@ -647,6 +649,16 @@
       "levelWarn": "80%+",
       "levelFull": "At limit",
       "paidLine": "{n} paid, {total} {currency}"
+    },
+    "email": {
+      "off": "Email sending is off. Your operator can turn it on; WhatsApp and copy links still work.",
+      "send": "Email invitations ({n} guests)",
+      "result": "{sent} sent, {failed} failed.",
+      "dailyLimit": "Daily email limit reached; the rest were not sent.",
+      "rateLimited": "Too many email batches. Try again in a minute.",
+      "errorGeneric": "Could not send email.",
+      "statusSent": "Email sent",
+      "statusFailed": "Email failed"
     }
   }
 }
