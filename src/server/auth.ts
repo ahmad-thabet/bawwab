@@ -93,6 +93,12 @@ function createAuth() {
           defaultValue: false,
           input: false,
         },
+        mustChangePassword: {
+          type: "boolean",
+          required: true,
+          defaultValue: false,
+          input: false,
+        },
       },
     },
     rateLimit: {

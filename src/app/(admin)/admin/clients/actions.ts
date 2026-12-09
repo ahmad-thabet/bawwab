@@ -75,11 +75,22 @@ export async function createClientAction(
   const email = String(formData.get("email") ?? "").trim();
   const locale = String(formData.get("locale") ?? "en");
   if (!name || !email) return { error: "Name and email are required." };
-  const result = await createClient(admin.id, { name, email, locale });
+  // Fallback only: an admin-chosen temporary password, changed at first login.
+  const password = String(formData.get("password") ?? "");
+  if (password && password.length < 8) {
+    return { error: "A temporary password needs 8+ characters." };
+  }
+  const result = await createClient(admin.id, {
+    name,
+    email,
+    locale,
+    password: password || undefined,
+  });
   if (!result.ok || !result.user) {
     return { error: result.ok === false && result.error === "email_taken" ? "Email already in use." : "Failed." };
   }
   revalidatePath("/admin/clients");
+  if (password) return { ok: true };
   return inviteResult(admin.id, result.user);
 }
 

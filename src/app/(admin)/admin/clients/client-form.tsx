@@ -29,6 +29,15 @@ export function ClientForm() {
           <option value="ar">العربية</option>
         </select>
       </div>
+      <details className="text-sm text-stone-600 sm:col-span-2">
+        <summary className="cursor-pointer font-medium">
+          Cannot send an invite? Set a temporary password instead
+        </summary>
+        <label htmlFor="password" className="mt-2 block text-sm font-medium">
+          Temporary password (the client must change it at first login)
+        </label>
+        <input id="password" name="password" type="text" minLength={8} autoComplete="off" className={inputClass} />
+      </details>
       <button
         type="submit"
         disabled={pending}
