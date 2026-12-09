@@ -11,8 +11,15 @@ import {
   uploadImageAction,
 } from "./actions";
 
-const inputClass =
-  "mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none";
+import {
+  badgeNeutral,
+  badgeSuccess,
+  buttonPrimary,
+  buttonSecondary,
+  buttonSmall,
+  inputClass,
+  labelClass,
+} from "@/components/ui";
 
 function ImageFieldInput({
   label,
@@ -61,7 +68,7 @@ function ImageFieldInput({
         <button
           type="button"
           disabled={uploading}
-          className="rounded-md border border-neutral-300 px-2 py-1 text-xs disabled:opacity-50"
+          className={`${buttonSecondary} ${buttonSmall} disabled:opacity-50`}
           onClick={() => fileRef.current?.click()}
         >
           {uploading ? "Uploading..." : "Upload image"}
@@ -120,7 +127,7 @@ function FieldInput({
         <input
           aria-label={label}
           type="color"
-          className="mt-1 h-10 w-16 cursor-pointer rounded-md border border-neutral-300"
+          className="mt-1 h-10 w-16 cursor-pointer rounded-lg border border-stone-300"
           value={value || "#000000"}
           onChange={(e) => onChange(e.target.value)}
         />
@@ -214,20 +221,25 @@ export function Editor({
   const labelLocale = (locale === "ar" ? "ar" : "en") as "en" | "ar";
 
   return (
-    <main className="mx-auto grid max-w-6xl gap-8 p-6 lg:grid-cols-2">
+    <main className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-2">
       <section>
         <div className="flex items-baseline justify-between">
-          <h1 className="text-xl font-bold">
-            Edit invitation{" "}
-            <a href={`/events/${eventId}/guests`} className="text-sm font-normal text-neutral-500 underline">
+          <div className="flex items-center">
+            <h1 className="font-display text-2xl font-bold tracking-tight">
+              Edit invitation
+            </h1>
+            <a
+              href={`/events/${eventId}/guests`}
+              className={`${buttonSecondary} ${buttonSmall} ms-3`}
+            >
               Guests
             </a>
-          </h1>
+          </div>
           <p className="text-sm text-neutral-500">
             {saveState === "saving" && "Saving..."}
             {saveState === "saved" && "Saved"}
             {saveState === "error" && "Could not save"}
-            <span className="ms-2 rounded-full bg-neutral-100 px-2 py-0.5 text-xs">
+            <span className={`ms-2 ${status === "published" ? badgeSuccess : badgeNeutral}`}>
               {status}
             </span>
             {status === "draft" ? (
@@ -237,7 +249,7 @@ export function Editor({
                   const r = await publishEventAction(eventId);
                   if (r.status === "saved") setStatus("published");
                 }}
-                className="ms-3 rounded-md bg-neutral-900 px-3 py-1 text-xs font-medium text-white"
+                className={`ms-3 ${buttonPrimary} ${buttonSmall}`}
               >
                 Publish
               </button>
@@ -248,7 +260,7 @@ export function Editor({
                   const r = await unpublishEventAction(eventId);
                   if (r.status === "saved") setStatus("draft");
                 }}
-                className="ms-3 rounded-md border border-neutral-300 px-3 py-1 text-xs font-medium"
+                className={`ms-3 ${buttonSecondary} ${buttonSmall}`}
               >
                 Unpublish
               </button>
@@ -257,7 +269,7 @@ export function Editor({
         </div>
         <div className="mt-4 space-y-4">
           <div>
-            <label htmlFor="title" className="text-sm font-medium">
+            <label htmlFor="title" className={labelClass}>
               Event title
             </label>
             <input
@@ -268,7 +280,7 @@ export function Editor({
             />
           </div>
           <div>
-            <label htmlFor="locale" className="text-sm font-medium">
+            <label htmlFor="locale" className={labelClass}>
               Invitation language
             </label>
             <select
@@ -281,10 +293,11 @@ export function Editor({
               <option value="ar">العربية</option>
             </select>
           </div>
-          <div className="rounded-md border border-neutral-200 p-3">
-            <label className="flex items-center gap-2 text-sm font-medium">
+          <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+            <label className="flex items-center gap-2 text-sm font-medium text-stone-700">
               <input
                 type="checkbox"
+                className="accent-brand-700"
                 checked={rsvpEnabled}
                 onChange={(e) => setRsvpEnabled(e.target.checked)}
               />
@@ -293,7 +306,7 @@ export function Editor({
             {rsvpEnabled && (
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="rsvpDeadline" className="text-sm font-medium">
+                  <label htmlFor="rsvpDeadline" className={labelClass}>
                     RSVP deadline (optional)
                   </label>
                   <input
@@ -305,7 +318,7 @@ export function Editor({
                   />
                 </div>
                 <div>
-                  <label htmlFor="maxPartySize" className="text-sm font-medium">
+                  <label htmlFor="maxPartySize" className={labelClass}>
                     Max party size (optional)
                   </label>
                   <input
@@ -322,14 +335,14 @@ export function Editor({
             )}
           </div>
           {status === "published" && (
-            <div className="rounded-md border border-green-200 bg-green-50 p-3 text-sm">
-              <p className="font-medium text-green-900">Your invitation is live</p>
+            <div className="rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm">
+              <p className="font-medium text-brand-900">Your invitation is live</p>
               <div className="mt-1 flex items-center gap-2">
-                <code className="flex-1 truncate text-green-800">{publicUrl}</code>
+                <code className="flex-1 truncate text-brand-800">{publicUrl}</code>
                 <button
                   type="button"
                   onClick={() => navigator.clipboard.writeText(publicUrl)}
-                  className="rounded-md border border-green-300 px-2 py-1 text-xs"
+                  className={`${buttonSecondary} ${buttonSmall}`}
                 >
                   Copy
                 </button>
@@ -338,7 +351,7 @@ export function Editor({
           )}
           {manifest.fields.map((field) => (
             <div key={field.id}>
-              <label className="text-sm font-medium">
+              <label className={labelClass}>
                 {field.label[labelLocale] ?? field.label.en}
                 {field.required && <span className="text-red-600"> *</span>}
               </label>

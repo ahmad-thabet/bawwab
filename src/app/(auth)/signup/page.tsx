@@ -1,3 +1,6 @@
+import Link from "next/link";
+
+import { AuthShell } from "@/components/auth-shell";
 import { isSignupEnabled, trialPackageId } from "@/server/services/signup";
 
 import { SignupForm } from "./signup-form";
@@ -7,17 +10,25 @@ export const dynamic = "force-dynamic";
 export default async function SignupPage() {
   const open = (await isSignupEnabled()) && (await trialPackageId()) != null;
   return (
-    <main className="flex min-h-screen items-center justify-center p-8">
-      <div className="w-full max-w-sm">
-        <h1 className="text-2xl font-bold">Create your account</h1>
-        {open ? (
-          <SignupForm />
-        ) : (
-          <p className="mt-4 text-sm text-neutral-600">
-            Sign up is not open right now.
-          </p>
-        )}
-      </div>
-    </main>
+    <AuthShell
+      title="Create your account"
+      subtitle="Start sending beautiful digital invitations."
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link href="/login" className="font-medium text-brand-700 hover:underline">
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      {open ? (
+        <SignupForm />
+      ) : (
+        <p className="mt-4 text-sm text-stone-500">
+          Sign up is not open right now.
+        </p>
+      )}
+    </AuthShell>
   );
 }

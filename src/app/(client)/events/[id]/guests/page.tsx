@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { badgeWarning, cardClass, PageHeader } from "@/components/ui";
 import { requireUser } from "@/server/guards";
 import { getEvent } from "@/server/services/events";
 import { guestStats, listGuests } from "@/server/services/guests";
@@ -27,14 +28,16 @@ export default async function GuestsPage({
   const rsvpCounts = event.rsvpEnabled ? await rsvpStats(id, user.id) : null;
   const appUrl = process.env.APP_URL ?? "";
   return (
-    <main className="mx-auto max-w-4xl p-6">
+    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
       <p className="text-sm">
-        <Link href={`/events/${event.id}`} className="text-neutral-500 underline">
-          Back to editor
+        <Link href={`/events/${event.id}`} className="text-stone-500 transition hover:text-brand-700">
+          &larr; Back to editor
         </Link>
       </p>
-      <h1 className="mt-2 text-2xl font-bold">Guests - {event.title}</h1>
-      <p className="mt-1 text-sm text-neutral-600">
+      <div className="mt-2">
+        <PageHeader title={`Guests - ${event.title}`} />
+      </div>
+      <p className="mt-1 text-sm text-stone-500">
         {stats?.total ?? 0} active guests
         {stats && stats.total > 0 && (
           <span className="ms-2">
@@ -47,17 +50,15 @@ export default async function GuestsPage({
           </span>
         )}
         {event.status !== "published" && (
-          <span className="ms-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">
-            Publish the event before sharing links
-          </span>
+          <span className={`ms-2 ${badgeWarning}`}>Publish the event before sharing links</span>
         )}
       </p>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <section className="rounded-lg border border-neutral-200 p-4">
+        <section className={cardClass}>
           <h2 className="font-semibold">Add a guest</h2>
           <AddGuestForm eventId={id} />
         </section>
-        <section className="rounded-lg border border-neutral-200 p-4">
+        <section className={cardClass}>
           <h2 className="font-semibold">Import</h2>
           <ImportForm eventId={id} />
         </section>
@@ -66,13 +67,13 @@ export default async function GuestsPage({
         <h2 className="font-semibold">Guest list</h2>
         <a
           href={`/events/${id}/guests/export`}
-          className="text-sm text-neutral-600 underline"
+          className="text-sm font-medium text-stone-500 transition hover:text-brand-700"
         >
           Export links (CSV)
         </a>
       </div>
       <ul className="mt-3 space-y-2">
-        {guests.length === 0 && <li className="text-neutral-500">No guests yet.</li>}
+        {guests.length === 0 && <li className="text-stone-500">No guests yet.</li>}
         {guests.map((guest) => (
           <GuestRow
             key={guest.id}

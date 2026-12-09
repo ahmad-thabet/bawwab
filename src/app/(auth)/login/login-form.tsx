@@ -4,9 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { authClient } from "@/lib/auth-client";
-
-const inputClass =
-  "mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none";
+import { buttonPrimary, inputClass, labelClass } from "@/components/ui";
 
 export function LoginForm() {
   const router = useRouter();
@@ -40,7 +38,7 @@ export function LoginForm() {
     <form onSubmit={onSubmit} className="mt-6 space-y-4">
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div>
-        <label htmlFor="email" className="text-sm font-medium">
+        <label htmlFor="email" className={labelClass}>
           Email
         </label>
         <input
@@ -52,7 +50,7 @@ export function LoginForm() {
         />
       </div>
       <div>
-        <label htmlFor="password" className="text-sm font-medium">
+        <label htmlFor="password" className={labelClass}>
           Password
         </label>
         <input
@@ -66,7 +64,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className={`${buttonPrimary} w-full`}
       >
         {pending ? "Signing in..." : "Sign in"}
       </button>
