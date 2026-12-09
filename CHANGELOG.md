@@ -4,6 +4,34 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.9.0] - 2026-12-09
+
+"Reach your guests": send invitations and get answers.
+
+### Added
+
+- WhatsApp send queue: steps through unsent guests with a phone number, opens
+  WhatsApp with the message, marks the guest sent on return (with undo), and
+  skips guests without a number.
+- Guest phone number (add form and CSV column) and email address.
+- Per-event invitation message in English and Arabic with `{greeting}`,
+  `{event}` and `{link}`, validated on the server, with a live preview.
+- Client usage banners at 80% and 100% of a package limit, and a "request an
+  upgrade" button that creates a request the operator sees (no email).
+- Operator dashboard: upgrade requests, clients near a limit, subscriptions
+  ending in 30 days, paid invoices per month.
+- Email invitations and daily reminders, **off by default**. They need
+  `EMAIL_FROM` plus a provider key for invitations, and `CRON_SECRET` for the
+  reminder cron. Per-guest sent/failed status, a per-package daily limit
+  (`max_emails_per_day`, default 50), batch rate limit, no tracking pixel.
+- Vercel builds only run for `main` and `release/*` branches.
+
+### Notes
+
+- Migrations 0019 to 0021 add columns and tables; no data is removed.
+- The package editor does not show `max_emails_per_day` yet.
+- Arabic strings are unreviewed.
+
 ## [0.8.0] - 2026-12-09
 
 "Better guest lists": groups, party sizes, a summary and your data.
