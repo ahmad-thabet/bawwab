@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useI18n } from "@/i18n/provider";
 import type { EventContent, TemplateField, TemplateManifest } from "@/templates/types";
@@ -182,6 +182,7 @@ export function Editor({
   initialRsvpEnabled,
   initialRsvpDeadline,
   initialMaxPartySize,
+  initialTimeZone,
   manifest,
   status: initialStatus,
   slug,
@@ -194,6 +195,7 @@ export function Editor({
   initialRsvpEnabled: boolean;
   initialRsvpDeadline: string | null; // yyyy-mm-dd
   initialMaxPartySize: number | null;
+  initialTimeZone: string | null;
   manifest: TemplateManifest;
   status: string;
   slug: string;
@@ -211,6 +213,8 @@ export function Editor({
   const [maxPartySize, setMaxPartySize] = useState(
     initialMaxPartySize?.toString() ?? "",
   );
+  const [timeZone, setTimeZone] = useState(initialTimeZone ?? "");
+  const zones = useMemo(() => Intl.supportedValuesOf("timeZone"), []);
   const [content, setContent] = useState<EventContent>(initialContent);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [previewVersion, setPreviewVersion] = useState(0);
@@ -231,6 +235,7 @@ export function Editor({
         rsvpEnabled,
         rsvpDeadline: rsvpDeadline || null,
         maxPartySize: maxPartySize ? Number(maxPartySize) : null,
+        timeZone: timeZone || null,
       });
       setSaveState(result.status === "saved" ? "saved" : "error");
       if (result.status === "saved") setPreviewVersion((v) => v + 1);
@@ -238,7 +243,7 @@ export function Editor({
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [eventId, title, locale, content, rsvpEnabled, rsvpDeadline, maxPartySize]);
+  }, [eventId, title, locale, content, rsvpEnabled, rsvpDeadline, maxPartySize, timeZone]);
 
   const labelLocale = uiLocale;
   const errorText = (code?: string) =>
@@ -381,6 +386,24 @@ export function Editor({
                 </div>
               </div>
             )}
+          </div>
+          <div>
+            <label htmlFor="timeZone" className={labelClass}>
+              {e.timeZone}
+            </label>
+            <select
+              id="timeZone"
+              className={inputClass}
+              value={timeZone}
+              onChange={(ev) => setTimeZone(ev.target.value)}
+            >
+              <option value="">{e.timeZoneNone}</option>
+              {zones.map((z) => (
+                <option key={z} value={z}>
+                  {z}
+                </option>
+              ))}
+            </select>
           </div>
           {status === "published" && (
             <div className="rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm">

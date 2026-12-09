@@ -127,6 +127,13 @@
       "when": 1796819510018,
       "tag": "0017_abandoned_valkyrie",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796820059844,
+      "tag": "0018_jazzy_banshee",
+      "breakpoints": true
     }
   ]
 }

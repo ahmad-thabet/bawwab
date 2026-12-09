@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 
 import { isLocale } from "@/i18n";
 import { EventLinks } from "@/components/event-links";
-import { eventLinks } from "@/lib/event-links";
+import { eventLinks, eventWhen } from "@/lib/event-links";
+import { zoneLabel } from "@/lib/ics";
 import { getPublishedBySlug } from "@/server/services/publish";
 import { getTemplate } from "@/templates";
 
@@ -40,7 +41,10 @@ export default async function InvitationPage({
     template.manifest,
     invitation.content,
     invitation.event.title,
+    invitation.event.timeZone,
   );
+  const when = eventWhen(template.manifest, invitation.content);
+  const tz = invitation.event.timeZone;
   return (
     <>
       <template.Component content={invitation.content} locale={locale} />
@@ -48,6 +52,8 @@ export default async function InvitationPage({
         calendarUrl={links.calendarUrl}
         mapsUrl={links.mapsUrl}
         locale={locale}
+        icsUrl={when.date ? `/i/${slug}/event.ics` : null}
+        whenLabel={tz && when.date ? zoneLabel(when.date, when.time, tz, locale) : null}
       />
     </>
   );

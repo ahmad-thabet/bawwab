@@ -315,7 +315,9 @@
       "upInvalidType": "Only JPEG, PNG, WebP and GIF images are allowed.",
       "upTooLarge": "The image is too large (max 5 MB).",
       "upLimit": "You have used your package's upload space.",
-      "upStore": "Image storage is not set up on this deployment."
+      "upStore": "Image storage is not set up on this deployment.",
+      "timeZone": "Time zone (optional)",
+      "timeZoneNone": "Not set (guests see local time)"
     },
     "opens": {
       "title": "Opens per day",
