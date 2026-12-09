@@ -24,6 +24,8 @@ export const user = pgTable("user", {
   disabled: boolean("disabled").notNull().default(false),
   /** Set when an admin chose the user's password; they must replace it. */
   mustChangePassword: boolean("must_change_password").notNull().default(false),
+  /** Set by the two-factor plugin once TOTP is verified. */
+  twoFactorEnabled: boolean("two_factor_enabled").default(false),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
     .notNull()
     .defaultNow(),
@@ -515,3 +517,16 @@ export const paymentSubmission = pgTable("payment_submission", {
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   decidedAt: timestamp("decided_at", { withTimezone: true, mode: "date" }),
 }, (table) => [index("payment_submission_status_idx").on(table.status)]);
+
+/** TOTP secret and backup codes (better-auth two-factor plugin). Both are encrypted by the plugin. */
+export const twoFactor = pgTable("two_factor", {
+  id: text("id").primaryKey(),
+  secret: text("secret").notNull(),
+  backupCodes: text("backup_codes").notNull(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  verified: boolean("verified").default(true),
+  failedVerificationCount: integer("failed_verification_count").default(0),
+  lockedUntil: timestamp("locked_until", { withTimezone: true, mode: "date" }),
+}, (table) => [index("two_factor_user_id_idx").on(table.userId)]);

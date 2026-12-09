@@ -169,6 +169,13 @@
       "when": 1796823163497,
       "tag": "0023_heavy_jackal",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796824571666,
+      "tag": "0024_unknown_nemesis",
+      "breakpoints": true
     }
   ]
 }
