@@ -3,6 +3,8 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { isLocale } from "@/i18n";
+import { EventLinks } from "@/components/event-links";
+import { eventLinks } from "@/lib/event-links";
 import { recordGuestOpen } from "@/server/open-tracking";
 import { resolveGuestCode } from "@/server/services/guests";
 import { hasFeature } from "@/server/services/packages";
@@ -41,6 +43,7 @@ export default async function GuestInvitationPage({
     JSON.parse(resolved.event.content),
   );
   const locale = isLocale(resolved.event.locale) ? resolved.event.locale : "en";
+  const links = eventLinks(template.manifest, content, resolved.event.title);
   const rsvpAvailable =
     resolved.event.rsvpEnabled &&
     (await hasFeature(resolved.event.ownerId, "rsvp"));
@@ -52,6 +55,11 @@ export default async function GuestInvitationPage({
       <template.Component
         content={content}
         guestName={resolved.guest.name}
+        locale={locale}
+      />
+      <EventLinks
+        calendarUrl={links.calendarUrl}
+        mapsUrl={links.mapsUrl}
         locale={locale}
       />
       {rsvpAvailable && (

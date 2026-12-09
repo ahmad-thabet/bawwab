@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { isLocale } from "@/i18n";
+import { EventLinks } from "@/components/event-links";
+import { eventLinks } from "@/lib/event-links";
 import { getPublishedBySlug } from "@/server/services/publish";
 import { getTemplate } from "@/templates";
 
@@ -34,5 +36,19 @@ export default async function InvitationPage({
   const locale = isLocale(invitation.event.locale)
     ? invitation.event.locale
     : "en";
-  return <template.Component content={invitation.content} locale={locale} />;
+  const links = eventLinks(
+    template.manifest,
+    invitation.content,
+    invitation.event.title,
+  );
+  return (
+    <>
+      <template.Component content={invitation.content} locale={locale} />
+      <EventLinks
+        calendarUrl={links.calendarUrl}
+        mapsUrl={links.mapsUrl}
+        locale={locale}
+      />
+    </>
+  );
 }
