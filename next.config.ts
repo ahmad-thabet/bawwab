@@ -61,6 +61,17 @@ const nextConfig: NextConfig = {
         source: "/g/:rest*",
         headers: [{ key: "Cache-Control", value: "private, no-store" }],
       },
+      {
+        // Door mode (v0.10.0): the token is in the URL, so no referrer, no
+        // indexing, no caching; and it may use the camera to scan QR codes.
+        source: "/door/:rest*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
+        ],
+      },
     ];
   },
 };

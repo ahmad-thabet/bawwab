@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { isLocale } from "@/i18n";
+import { GuestQr } from "@/components/guest-qr";
 import { EventLinks } from "@/components/event-links";
 import { eventLinks, eventWhen } from "@/lib/event-links";
 import { zoneLabel } from "@/lib/ics";
@@ -78,6 +79,10 @@ export default async function GuestInvitationPage({
         locale={locale}
         icsUrl={when.date ? `/g/${code}/event.ics` : null}
         whenLabel={tz && when.date ? zoneLabel(when.date, when.time, tz, locale) : null}
+      />
+      <GuestQr
+        code={resolved.guest.code}
+        caption={locale === "ar" ? "أظهر هذا الرمز عند الباب" : "Show this code at the door"}
       />
       {rsvpAvailable && (
         <RsvpForm
