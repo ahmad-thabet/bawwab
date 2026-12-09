@@ -82,3 +82,11 @@ the production environment.
   since `/setup` is already locked.
 - The repo includes CI (`.github/workflows`) that runs typecheck, unit
   tests, and integration tests against a Postgres service on every PR.
+
+## Hosting terms and selling
+
+If you charge clients for Bawwab, you are the seller. Read your hosting
+providers' current terms (for example, Vercel's Hobby plan is for
+non-commercial use and Neon's free plan has its own limits) and pick plans
+that allow what you do. You also decide how you sell, bill and support
+clients. Bawwab does not check any of this for you.

@@ -64,6 +64,7 @@ off, because guest links are public) — is in
 - [Deployment guide](docs/deploy.md)
 - [Email (optional, off by default)](docs/email.md)
 - [Backup and restore](docs/backup.md)
+- [Security notes](docs/security.md)
 - [Templates: how they work, how to add one](docs/templates.md)
 - [i18n and RTL](docs/i18n.md)
 - [Architecture](docs/architecture.md)
@@ -98,6 +99,13 @@ service. Template fonts and images use licenses that allow
 redistribution and commercial use (OFL fonts, original or properly
 licensed images). The name "Bawwab" is not a trademark grant; forks
 should rebrand.
+
+## Security
+
+Invite links for new clients, session revocation, rate limiting that fails
+closed on sensitive routes, security headers, and automated scans (CodeQL,
+gitleaks, Dependabot). Details and how to report a problem:
+[docs/security.md](docs/security.md) and [SECURITY.md](SECURITY.md).
 
 ## Contributing
 
