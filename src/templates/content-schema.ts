@@ -29,6 +29,10 @@ function fieldSchema(field: TemplateField): ZodTypeAny {
     default:
       break;
   }
+  // Select fields are enums: no string length bounds apply.
+  if (field.type === "select") {
+    return field.required ? schema : schema.or(z.literal("")).optional();
+  }
   const maxLength =
     field.constraints?.maxLength ?? (field.type === "longtext" ? 2000 : 300);
   schema = (schema as z.ZodString).max(maxLength);

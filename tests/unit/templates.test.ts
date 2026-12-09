@@ -170,3 +170,32 @@ describe("template rendering", () => {
     }
   });
 });
+
+describe("content schema: select fields", () => {
+  it("validates manifests with select fields (regression: enum has no .max)", async () => {
+    const { validateContent } = await import("@/templates/content-schema");
+    const t = getTemplate("birthday-fun")!;
+    const content = validateContent(t.manifest, {
+      celebrant_name: "Lina",
+      age: "other",
+      date: "2026-07-15",
+      venue: "Ramallah",
+      message: "",
+      accent_color: "#d6495b",
+    });
+    expect(content.age).toBe("other");
+  });
+
+  it("rejects values outside the select list", async () => {
+    const { validateContent } = await import("@/templates/content-schema");
+    const t = getTemplate("birthday-fun")!;
+    expect(() =>
+      validateContent(t.manifest, {
+        celebrant_name: "Lina",
+        age: "not-an-option",
+        date: "2026-07-15",
+        venue: "Ramallah",
+      }),
+    ).toThrow();
+  });
+});
