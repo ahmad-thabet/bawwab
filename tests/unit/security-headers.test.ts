@@ -21,12 +21,13 @@ describe("security headers", () => {
     expect(h["Referrer-Policy"]).toBeTruthy();
     expect(h["Permissions-Policy"]).toContain("camera=()");
     expect(h["X-Frame-Options"]).toBe("DENY");
-    expect(h["Content-Security-Policy-Report-Only"]).toContain("frame-ancestors 'none'");
+    expect(h["Content-Security-Policy"]).toContain("frame-ancestors 'none'");
   });
 
-  it("keeps CSP report-only (not enforced) in this release", async () => {
+  it("enforces the CSP (no longer report-only)", async () => {
     const h = headersFor(await rules(), "/:path*");
-    expect(h["Content-Security-Policy"]).toBeUndefined();
+    expect(h["Content-Security-Policy-Report-Only"]).toBeUndefined();
+    expect(h["Content-Security-Policy"]).toContain("object-src 'none'");
   });
 
   it("makes guest pages no-referrer and no-store", async () => {
