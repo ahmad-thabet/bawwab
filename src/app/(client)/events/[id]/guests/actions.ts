@@ -221,3 +221,21 @@ export async function sendEmailInvitesAction(eventId: string, guestIds: string[]
   revalidatePath(`/events/${eventId}/guests`);
   return r.ok ? { sent: r.sent, failed: r.failed, skipped: r.skipped, limitReached: r.limitReached } : { error: r.error };
 }
+
+/** Creates (or replaces) the door staff link. The URL is returned once. */
+export async function createDoorLinkAction(eventId: string): Promise<{ url?: string; expiresAt?: string; error?: string }> {
+  const user = await requireUser();
+  const { createDoorLink } = await import("@/server/services/checkin");
+  const { requestAppUrl } = await import("@/server/app-url");
+  const r = await createDoorLink(eventId, user.id);
+  if (!r) return { error: "not_found" };
+  revalidatePath(`/events/${eventId}/guests`);
+  return { url: `${await requestAppUrl()}/door/${r.token}`, expiresAt: r.expiresAt.toISOString() };
+}
+
+export async function revokeDoorLinkAction(eventId: string) {
+  const user = await requireUser();
+  const { revokeDoorLink } = await import("@/server/services/checkin");
+  await revokeDoorLink(eventId, user.id);
+  revalidatePath(`/events/${eventId}/guests`);
+}

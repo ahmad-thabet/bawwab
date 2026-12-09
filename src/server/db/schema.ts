@@ -448,3 +448,34 @@ export const emailSend = pgTable("email_send", {
   index("email_send_owner_day_idx").on(table.ownerId, table.createdAt),
   index("email_send_guest_idx").on(table.guestId),
 ]);
+
+/**
+ * Door staff link (plan v0.10.0 item 2). Only a hash of the token is stored;
+ * the raw token is shown once to the client. Revoking sets revoked_at.
+ */
+export const doorLink = pgTable("door_link", {
+  id: text("id").primaryKey(),
+  eventId: text("event_id")
+    .notNull()
+    .references(() => event.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+    .notNull()
+    .defaultNow(),
+  expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true, mode: "date" }),
+}, (table) => [index("door_link_event_idx").on(table.eventId)]);
+
+/** One check-in per guest; the unique guest id makes the first time win. */
+export const checkin = pgTable("checkin", {
+  id: text("id").primaryKey(),
+  guestId: text("guest_id")
+    .notNull()
+    .unique()
+    .references(() => guest.id, { onDelete: "cascade" }),
+  eventId: text("event_id")
+    .notNull()
+    .references(() => event.id, { onDelete: "cascade" }),
+  arrived: integer("arrived").notNull().default(1),
+  checkedInAt: timestamp("checked_in_at", { withTimezone: true, mode: "date" }).notNull(),
+}, (table) => [index("checkin_event_idx").on(table.eventId)]);

@@ -1,6 +1,6 @@
 {
   "name": "bawwab",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "description": "Bawwab - open-source digital invitation system",
   "license": "MIT",
@@ -27,6 +27,7 @@
     "next": "^15.5.6",
     "nodemailer": "^10.6.4",
     "pg": "^8.16.3",
+    "qrcode": "^1.5.4",
     "react": "^19.2.0",
     "zod": "^3.25.76"
   },
@@ -36,6 +37,7 @@
     "@types/node": "^22",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.15.5",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "autoprefixer": "^10.4.21",

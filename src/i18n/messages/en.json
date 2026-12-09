@@ -659,6 +659,56 @@
       "errorGeneric": "Could not send email.",
       "statusSent": "Email sent",
       "statusFailed": "Email failed"
+    },
+    "door": {
+      "valid": "Valid",
+      "checkedIn": "Checked in",
+      "duplicate": "Already checked in",
+      "revoked": "Invitation revoked",
+      "wrongEvent": "Code is for a different event",
+      "invalid": "Code not found",
+      "linkInvalid": "This door link is no longer valid",
+      "rateLimited": "Too many tries, wait a moment",
+      "codeLabel": "Guest code",
+      "lookup": "Look up",
+      "scan": "Scan QR code",
+      "stopScan": "Stop scanning",
+      "searchLabel": "Search by name",
+      "expected": "Expected: {n}",
+      "arrived": "Arrived",
+      "arrivedAt": "{n} arrived at {time}",
+      "checkIn": "Check in",
+      "offlineNoList": "No connection and no saved list",
+      "offlineNow": "No connection.",
+      "cacheWarning": "A copy of the guest list is saved on this phone. Check-ins made offline are sent when the connection returns. If another phone checked the same guest in first, its time is kept. End the session when you are done to remove the list.",
+      "pending": "Waiting to send: {n}",
+      "saveList": "Save list for offline use",
+      "refreshList": "Refresh saved list",
+      "syncNow": "Send now",
+      "endSession": "End session and clear list"
+    },
+    "doorAdmin": {
+      "title": "Door check-in",
+      "none": "No door link yet. Create one for your door staff.",
+      "active": "A door link is active. It stops working the day after the event.",
+      "create": "Create door link",
+      "replace": "Replace door link",
+      "revoke": "Revoke",
+      "shownOnce": "Copy this link now. It is shown only once.",
+      "copy": "Copy link",
+      "report": "Check-in report"
+    },
+    "checkinReport": {
+      "back": "Back to guests",
+      "title": "Check-in: {event}",
+      "group": "Group",
+      "invited": "Invited",
+      "expected": "Expected people",
+      "checkedIn": "Checked in",
+      "arrived": "People arrived",
+      "noGroup": "No group",
+      "total": "Total",
+      "exportCsv": "Download CSV"
     }
   }
 }
