@@ -4,6 +4,43 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-09
+
+"Sell itself": clients can sign up for a trial on their own, the admin
+tracks manual payments with printable invoices, five invitation templates
+ship out of the box, invitations link to calendars and maps, event pages
+show a daily opens chart, and custom domains are supported (optional,
+off by default).
+
+### Added
+
+- **Self-signup with free trials** (alpha.1): a public `/signup` page the
+  admin gates from Settings (enable/disable, trial package, daily signup
+  cap). Trial subscriptions expire with the package duration and fall back
+  to grace. Email verification uses the email adapter when configured.
+- **Manual payments and invoices** (alpha.2): the admin issues invoices
+  per client from the Clients page; marking one paid records the transfer
+  method/reference and moves the client to the invoiced package for the
+  package's duration (upgrade/downgrade). Printable invoice view. No
+  payment provider integration yet, per the plan.
+- **Three new templates** (alpha.3): graduation-party,
+  engagement-elegance and corporate-event, each with full EN + AR
+  manifests and logical CSS. The seeded Free package offers all five
+  shipped templates.
+- **Calendar-add and map links** (alpha.4): "Add to calendar" (Google
+  Calendar URL, timed or all-day) and "Open in Maps" links on both
+  invitation pages, driven by the template's date/time/location fields
+  and localized EN/AR.
+- **Daily opens chart** (alpha.5): an `event_open_daily` aggregate table
+  (event, day, count) written by open tracking and a CSS bar chart of the
+  last 30 days on the event page. Aggregate only: no per-visitor data,
+  cookies or IPs.
+- **Custom domains** (alpha.6, optional): a `custom_domain` table maps a
+  verified host to an event or client (client domains show their latest
+  published event); verified hosts render the invitation in place. The
+  Vercel domains API sits behind config and is off by default; the
+  operator's token is an env var, never in the repo.
+
 ## [0.2.0] - 2026-12-09
 
 "Ready to sell": guests can reply, sharing is one tap, public routes are
