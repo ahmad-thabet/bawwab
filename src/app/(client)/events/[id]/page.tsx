@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 
+import { OpensChart } from "@/components/opens-chart";
 import { requireUser } from "@/server/guards";
+import { getDailyOpens } from "@/server/open-tracking";
 import { getEvent } from "@/server/services/events";
 import { getTemplate } from "@/templates";
 
@@ -19,8 +21,13 @@ export default async function EventEditorPage({
   if (!event) notFound();
   const template = getTemplate(event.templateKey);
   if (!template) notFound();
+  const dailyOpens = await getDailyOpens(event.id);
   return (
-    <Editor
+    <>
+      <div className="mx-auto max-w-6xl px-6 pt-6">
+        <OpensChart rows={dailyOpens} />
+      </div>
+      <Editor
       eventId={event.id}
       initialTitle={event.title}
       initialLocale={event.locale}
@@ -35,5 +42,6 @@ export default async function EventEditorPage({
       slug={event.slug}
       appUrl={process.env.APP_URL ?? ""}
     />
+    </>
   );
 }

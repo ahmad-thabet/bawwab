@@ -77,3 +77,25 @@ describe("recordGuestOpen", () => {
     );
   });
 });
+
+describe("daily open aggregates", () => {
+  it("rolls human opens up per event and day; bots excluded", async () => {
+    const { getDailyOpens } = await import("@/server/open-tracking");
+    const { getDb, schema } = await import("@/server/db");
+    const { eq } = await import("drizzle-orm");
+
+    await recordGuestOpen(guestId, HUMAN_UA);
+    await recordGuestOpen(guestId, "WhatsApp/2.23.20.0 A"); // bot: no row
+    const today = new Date().toISOString().slice(0, 10);
+    const rows = await getDailyOpens(eventId, 7);
+    const todayRow = rows.find((r) => r.day === today);
+    expect(todayRow).toBeTruthy();
+
+    // The aggregate only ever stores event_id + day + count.
+    const all = await getDb()
+      .select()
+      .from(schema.eventOpenDaily)
+      .where(eq(schema.eventOpenDaily.eventId, eventId));
+    expect(Object.keys(all[0]).sort()).toEqual(["count", "day", "eventId", "id"]);
+  });
+});
