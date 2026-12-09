@@ -22,7 +22,10 @@ export default async function ClientLayout({ children }: { children: ReactNode }
                 { href: "/dashboard", label: t.app.nav.myEvents },
                 { href: "/admin", label: t.app.nav.admin },
               ]
-            : [{ href: "/dashboard", label: t.app.nav.dashboard }]
+            : [
+                { href: "/dashboard", label: t.app.nav.dashboard },
+                { href: "/billing", label: t.app.nav.billing },
+              ]
         }
         right={
           <>
