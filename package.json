@@ -16,6 +16,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "create-admin": "tsx scripts/create-admin.ts",
+    "template:new": "node scripts/new-template.mjs",
     "db:seed": "tsx scripts/seed-demo.ts",
     "test:e2e": "playwright test"
   },

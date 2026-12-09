@@ -5,6 +5,11 @@ export const manifest: TemplateManifest = {
   name: { en: "Corporate Event", ar: "فعالية شركات" },
   category: "corporate",
   supportsRtl: true,
+  license: "Original layout built with CSS and system fonts. No third-party images or fonts.",
+  sample: {
+    en: { event_title: "Annual Meetup", date: "2027-06-20", time: "18:00", venue: "Main Office" },
+    ar: { event_title: "اللقاء السنوي", date: "2027-06-20", time: "18:00", venue: "المكتب الرئيسي" },
+  },
   fields: [
     {
       id: "event_title",

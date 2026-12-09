@@ -12,6 +12,12 @@ import { manifest as engagementEleganceManifest } from "./engagement-elegance/ma
 import { EngagementElegance } from "./engagement-elegance/Template";
 import { manifest as graduationPartyManifest } from "./graduation-party/manifest";
 import { GraduationParty } from "./graduation-party/Template";
+import { manifest as anniversaryManifest } from "./anniversary/manifest";
+import { Anniversary } from "./anniversary/Template";
+import { manifest as babyShowerManifest } from "./baby-shower/manifest";
+import { BabyShower } from "./baby-shower/Template";
+import { manifest as eidGatheringManifest } from "./eid-gathering/manifest";
+import { EidGathering } from "./eid-gathering/Template";
 import { manifest as weddingClassicManifest } from "./wedding-classic/manifest";
 import { WeddingClassic } from "./wedding-classic/Template";
 
@@ -27,6 +33,9 @@ const templates: RegisteredTemplate[] = [
   { manifest: validateManifest(graduationPartyManifest), Component: GraduationParty },
   { manifest: validateManifest(engagementEleganceManifest), Component: EngagementElegance },
   { manifest: validateManifest(corporateEventManifest), Component: CorporateEvent },
+  { manifest: validateManifest(babyShowerManifest), Component: BabyShower },
+  { manifest: validateManifest(anniversaryManifest), Component: Anniversary },
+  { manifest: validateManifest(eidGatheringManifest), Component: EidGathering },
 ];
 
 const byKey = new Map(templates.map((t) => [t.manifest.key, t]));

@@ -42,6 +42,29 @@ The component receives:
 That is all: the picker, editor, preview, validation, and public pages
 pick it up automatically.
 
+## Contributor kit
+
+Create a skeleton with `pnpm template:new my-template`. It writes
+`manifest.ts` (with English and Arabic sample data and a `license` note) and a
+`Template.tsx`. Register it in `src/templates/index.ts`.
+
+Preview it with dummy data at **Admin > Templates**, path
+`/admin/templates/preview/<key>?lang=en` (or `ar`).
+
+Checklist before opening a pull request:
+
+- [ ] English and Arabic for the name and every field label.
+- [ ] `license` says where fonts and images come from, and that they allow
+      redistribution and commercial use. Prefer your own artwork and system fonts.
+- [ ] `sample` content in both languages (dummy data only).
+- [ ] Logical CSS properties and `dir` set from the locale.
+- [ ] White text on a colored band has contrast 4.5:1 or more.
+- [ ] Small page weight: no remote images or fonts.
+- [ ] Look at it in both languages on a phone-sized screen.
+
+`pnpm test` fails if a template lacks Arabic strings, a license note or valid
+sample content.
+
 ## Rules
 
 - Use logical CSS properties (`ms-*`, `ps-*`, `text-start`) so RTL works.
