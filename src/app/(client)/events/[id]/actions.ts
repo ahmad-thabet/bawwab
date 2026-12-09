@@ -70,14 +70,15 @@ export async function uploadImageAction(
   eventId: string,
   formData: FormData,
 ): Promise<{ url?: string; error?: string }> {
+  // `error` is a code; the editor shows it in the user's language.
   const user = await requireUser();
   // Fails closed: 20 uploads per minute per user.
   const { allowed } = await consumeRateLimit(`upload:${user.id}`, 60, 20);
-  if (!allowed) return { error: "Too many uploads. Wait a minute and try again." };
+  if (!allowed) return { error: "too_many" };
   const file = formData.get("file");
-  if (!(file instanceof File)) return { error: "Choose an image file." };
+  if (!(file instanceof File)) return { error: "choose_file" };
   const data = new Uint8Array(await file.arrayBuffer());
   const result = await uploadImage(user.id, eventId, { data, mime: file.type });
-  if (!result.ok) return { error: result.message };
+  if (!result.ok) return { error: result.error };
   return { url: result.upload.url };
 }

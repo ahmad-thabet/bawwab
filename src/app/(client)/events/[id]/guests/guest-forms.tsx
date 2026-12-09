@@ -2,42 +2,50 @@
 
 import { useState, type FormEvent } from "react";
 
+import { useI18n } from "@/i18n/provider";
+import { plural } from "@/i18n/format";
+
 import { addGuestAction, importGuestsAction } from "./actions";
+import { guestErrorText } from "./guest-errors";
 
 import { buttonPrimary, buttonSecondary, inputClass, labelClass } from "@/components/ui";
 
 export function AddGuestForm({ eventId }: { eventId: string }) {
+  const { t } = useI18n();
+  const g = t.app.guests;
   const [error, setError] = useState<string | null>(null);
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const result = await addGuestAction(eventId, new FormData(form));
-    setError(result.error ?? null);
+    setError(result.error ? guestErrorText(t, result.error) : null);
     if (!result.error) form.reset();
   }
   return (
     <form onSubmit={onSubmit} className="mt-3 space-y-3">
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div>
-        <label htmlFor="name" className={labelClass}>Name</label>
+        <label htmlFor="name" className={labelClass}>{g.name}</label>
         <input id="name" name="name" required className={inputClass} />
       </div>
       <div>
-        <label htmlFor="group" className={labelClass}>Group (optional)</label>
+        <label htmlFor="group" className={labelClass}>{g.group}</label>
         <input id="group" name="group" className={inputClass} />
       </div>
       <div>
-        <label htmlFor="notes" className={labelClass}>Notes (optional)</label>
+        <label htmlFor="notes" className={labelClass}>{g.notes}</label>
         <input id="notes" name="notes" className={inputClass} />
       </div>
       <button type="submit" className={buttonPrimary}>
-        Add guest
+        {g.addGuest}
       </button>
     </form>
   );
 }
 
 export function ImportForm({ eventId }: { eventId: string }) {
+  const { t, locale } = useI18n();
+  const g = t.app.guests;
   const [message, setMessage] = useState<string | null>(null);
   const [isError, setIsError] = useState(false);
 
@@ -45,7 +53,9 @@ export function ImportForm({ eventId }: { eventId: string }) {
     const result = await importGuestsAction(eventId, mode, text);
     setIsError(Boolean(result.error));
     setMessage(
-      result.error ?? `Imported ${result.imported ?? 0} guests.`,
+      result.error
+        ? guestErrorText(t, result.error)
+        : plural(g.imported, result.imported ?? 0, locale),
     );
   }
 
@@ -58,7 +68,7 @@ export function ImportForm({ eventId }: { eventId: string }) {
       )}
       <div>
         <label htmlFor="paste" className={labelClass}>
-          Paste a list (one name per line)
+          {g.pasteLabel}
         </label>
         <textarea id="paste" rows={4} className={inputClass} />
         <button
@@ -68,12 +78,12 @@ export function ImportForm({ eventId }: { eventId: string }) {
             run("paste", (document.getElementById("paste") as HTMLTextAreaElement).value)
           }
         >
-          Import list
+          {g.importList}
         </button>
       </div>
       <div>
         <label htmlFor="csv" className={labelClass}>
-          CSV file (name[,group][,notes], max 500 rows)
+          {g.csvLabel}
         </label>
         <input
           id="csv"
@@ -85,7 +95,7 @@ export function ImportForm({ eventId }: { eventId: string }) {
             if (!file) return;
             if (file.size > 500_000) {
               setIsError(true);
-              setMessage("File too large (max 500 KB).");
+              setMessage(g.fileTooLarge);
               return;
             }
             await run("csv", await file.text());

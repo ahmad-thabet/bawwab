@@ -35,15 +35,15 @@ function readForm(formData: FormData) {
 }
 
 function validate(input: ReturnType<typeof readForm>): string | null {
-  if (!input.name) return "Name is required.";
+  if (!input.name) return "name_required";
   if (!Number.isInteger(input.maxEvents) || input.maxEvents < 1) {
-    return "Max events must be a positive number.";
+    return "max_events";
   }
   if (!Number.isInteger(input.maxGuestsPerEvent) || input.maxGuestsPerEvent < 1) {
-    return "Max guests per event must be a positive number.";
+    return "max_guests";
   }
   if (input.allowedTemplates.length === 0) {
-    return "List at least one allowed template key.";
+    return "templates_required";
   }
   return null;
 }
@@ -71,7 +71,7 @@ export async function updatePackageAction(
   const error = validate(input);
   if (error) return { error };
   const pkg = await updatePackage(id, input);
-  if (!pkg) return { error: "Package not found." };
+  if (!pkg) return { error: "package_not_found" };
   await logAudit(admin.id, "package.update", id, pkg.name);
   revalidatePath("/admin/packages");
   return { ok: true };

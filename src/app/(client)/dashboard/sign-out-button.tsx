@@ -3,10 +3,12 @@
 import { useRouter } from "next/navigation";
 
 import { authClient } from "@/lib/auth-client";
+import { useI18n } from "@/i18n/provider";
 import { buttonSecondary } from "@/components/ui";
 
 export function SignOutButton() {
   const router = useRouter();
+  const { t } = useI18n();
   return (
     <button
       type="button"
@@ -16,7 +18,7 @@ export function SignOutButton() {
       }}
       className={buttonSecondary}
     >
-      Sign out
+      {t.app.common.signOut}
     </button>
   );
 }

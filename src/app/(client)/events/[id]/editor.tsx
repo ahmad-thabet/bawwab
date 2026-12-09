@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { useI18n } from "@/i18n/provider";
 import type { EventContent, TemplateField, TemplateManifest } from "@/templates/types";
 
 import {
@@ -21,6 +22,20 @@ import {
   labelClass,
 } from "@/components/ui";
 
+function uploadError(e: Record<string, string>, code: string): string {
+  const map: Record<string, string> = {
+    too_many: e.upTooMany,
+    choose_file: e.upChoose,
+    feature_off: e.upFeatureOff,
+    invalid_type: e.upInvalidType,
+    file_too_large: e.upTooLarge,
+    limit_exceeded: e.upLimit,
+    store_unavailable: e.upStore,
+    not_found: e.errNotFound,
+  };
+  return map[code] ?? e.errGeneric;
+}
+
 function ImageFieldInput({
   label,
   value,
@@ -32,6 +47,8 @@ function ImageFieldInput({
   onChange: (value: string) => void;
   eventId: string;
 }) {
+  const { t } = useI18n();
+  const e = t.app.editor;
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,9 +68,9 @@ function ImageFieldInput({
           type="file"
           accept="image/jpeg,image/png,image/webp,image/gif"
           className="hidden"
-          onChange={async (e) => {
-            const file = e.target.files?.[0];
-            e.target.value = "";
+          onChange={async (ev) => {
+            const file = ev.target.files?.[0];
+            ev.target.value = "";
             if (!file) return;
             setUploading(true);
             setError(null);
@@ -61,7 +78,7 @@ function ImageFieldInput({
             formData.set("file", file);
             const result = await uploadImageAction(eventId, formData);
             setUploading(false);
-            if (result.error) setError(result.error);
+            if (result.error) setError(uploadError(e, result.error));
             else if (result.url) onChange(result.url);
           }}
         />
@@ -71,7 +88,7 @@ function ImageFieldInput({
           className={`${buttonSecondary} ${buttonSmall} disabled:opacity-50`}
           onClick={() => fileRef.current?.click()}
         >
-          {uploading ? "Uploading..." : "Upload image"}
+          {uploading ? e.uploading : e.uploadImage}
         </button>
         {error && <span className="text-xs text-red-600">{error}</span>}
       </div>
@@ -182,6 +199,11 @@ export function Editor({
   slug: string;
   appUrl: string;
 }) {
+  const { t, locale: uiLocale } = useI18n();
+  const e = t.app.editor;
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [title, setTitle] = useState(initialTitle);
   const [locale, setLocale] = useState(initialLocale);
   const [rsvpEnabled, setRsvpEnabled] = useState(initialRsvpEnabled);
@@ -218,7 +240,14 @@ export function Editor({
     };
   }, [eventId, title, locale, content, rsvpEnabled, rsvpDeadline, maxPartySize]);
 
-  const labelLocale = (locale === "ar" ? "ar" : "en") as "en" | "ar";
+  const labelLocale = uiLocale;
+  const errorText = (code?: string) =>
+    ({
+      invalid_content: e.errInvalidContent,
+      no_subscription: e.errNoSubscription,
+      limit_exceeded: e.errLimit,
+      not_found: e.errNotFound,
+    })[code ?? ""] ?? e.errGeneric;
 
   return (
     <main className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-2">
@@ -226,68 +255,81 @@ export function Editor({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-display text-2xl font-bold tracking-tight">
-              Edit invitation
+              {e.heading}
             </h1>
             <a
               href={`/events/${eventId}/guests`}
               className={`${buttonSecondary} ${buttonSmall}`}
             >
-              Guests
+              {e.guests}
             </a>
           </div>
           <p className="flex flex-wrap items-center gap-2 text-sm text-stone-500">
-            {saveState === "saving" && "Saving..."}
-            {saveState === "saved" && "Saved"}
-            {saveState === "error" && "Could not save"}
+            <span role="status" aria-live="polite">
+              {saveState === "saving" && e.saving}
+              {saveState === "saved" && e.saved}
+              {saveState === "error" && e.saveError}
+            </span>
             <span className={status === "published" ? badgeSuccess : badgeNeutral}>
-              {status}
+              {status === "published" ? e.statusPublished : e.statusDraft}
             </span>
             {status === "draft" ? (
               <button
                 type="button"
                 onClick={async () => {
                   const r = await publishEventAction(eventId);
-                  if (r.status === "saved") setStatus("published");
+                  if (r.status === "saved") {
+                    setStatus("published");
+                    setActionError(null);
+                  } else setActionError(errorText(r.error));
                 }}
                 className={`${buttonPrimary} ${buttonSmall}`}
               >
-                Publish
+                {e.publish}
               </button>
             ) : (
               <button
                 type="button"
                 onClick={async () => {
                   const r = await unpublishEventAction(eventId);
-                  if (r.status === "saved") setStatus("draft");
+                  if (r.status === "saved") {
+                    setStatus("draft");
+                    setActionError(null);
+                  } else setActionError(errorText(r.error));
                 }}
                 className={`${buttonSecondary} ${buttonSmall}`}
               >
-                Unpublish
+                {e.unpublish}
               </button>
             )}
           </p>
         </div>
+        {actionError && (
+          <p role="alert" className="mt-2 text-sm text-red-600">
+            {actionError}
+          </p>
+        )}
         <div className="mt-4 space-y-4">
           <div>
             <label htmlFor="title" className={labelClass}>
-              Event title
+              {e.eventTitle}
             </label>
             <input
               id="title"
               className={inputClass}
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(ev) => setTitle(ev.target.value)}
             />
           </div>
           <div>
             <label htmlFor="locale" className={labelClass}>
-              Invitation language
+              {e.language}
             </label>
             <select
               id="locale"
               className={inputClass}
               value={locale}
-              onChange={(e) => setLocale(e.target.value)}
+              onChange={(ev) => setLocale(ev.target.value)}
             >
               <option value="en">English</option>
               <option value="ar">العربية</option>
@@ -299,27 +341,27 @@ export function Editor({
                 type="checkbox"
                 className="accent-brand-700"
                 checked={rsvpEnabled}
-                onChange={(e) => setRsvpEnabled(e.target.checked)}
+                onChange={(ev) => setRsvpEnabled(ev.target.checked)}
               />
-              Collect RSVPs on personal links
+              {e.rsvpToggle}
             </label>
             {rsvpEnabled && (
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="rsvpDeadline" className={labelClass}>
-                    RSVP deadline (optional)
+                    {e.rsvpDeadline}
                   </label>
                   <input
                     id="rsvpDeadline"
                     type="date"
                     className={inputClass}
                     value={rsvpDeadline}
-                    onChange={(e) => setRsvpDeadline(e.target.value)}
+                    onChange={(ev) => setRsvpDeadline(ev.target.value)}
                   />
                 </div>
                 <div>
                   <label htmlFor="maxPartySize" className={labelClass}>
-                    Max party size (optional)
+                    {e.maxParty}
                   </label>
                   <input
                     id="maxPartySize"
@@ -328,7 +370,7 @@ export function Editor({
                     max={100}
                     className={inputClass}
                     value={maxPartySize}
-                    onChange={(e) => setMaxPartySize(e.target.value)}
+                    onChange={(ev) => setMaxPartySize(ev.target.value)}
                   />
                 </div>
               </div>
@@ -336,15 +378,19 @@ export function Editor({
           </div>
           {status === "published" && (
             <div className="rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm">
-              <p className="font-medium text-brand-900">Your invitation is live</p>
+              <p className="font-medium text-brand-900">{e.live}</p>
               <div className="mt-1 flex items-center gap-2">
-                <code className="min-w-0 flex-1 truncate text-brand-800">{publicUrl}</code>
+                <code dir="ltr" className="min-w-0 flex-1 truncate text-brand-800">{publicUrl}</code>
                 <button
                   type="button"
-                  onClick={() => navigator.clipboard.writeText(publicUrl)}
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(publicUrl);
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 1500);
+                  }}
                   className={`${buttonSecondary} ${buttonSmall}`}
                 >
-                  Copy
+                  {copied ? e.copied : e.copy}
                 </button>
               </div>
             </div>
@@ -357,7 +403,7 @@ export function Editor({
               </label>
               <FieldInput
                 field={field}
-                label={field.label.en}
+                label={field.label[labelLocale] ?? field.label.en}
                 eventId={eventId}
                 value={content[field.id] ?? ""}
                 onChange={(value) =>
@@ -368,15 +414,38 @@ export function Editor({
           ))}
         </div>
       </section>
-      <section aria-label="Preview" className="min-w-0">
-        <h2 className="mb-3 text-sm font-semibold text-stone-700 lg:hidden">Preview</h2>
-        <div className="lg:sticky lg:top-6">
-          <div className="mx-auto w-full max-w-[390px] rounded-[2rem] border-8 border-neutral-900 bg-white shadow-xl">
+      <button
+        type="button"
+        onClick={() => setPreviewOpen(true)}
+        className={`${buttonPrimary} fixed bottom-4 end-4 z-30 shadow-lg lg:hidden`}
+      >
+        {e.showPreview}
+      </button>
+      <section
+        aria-label={e.preview}
+        className={
+          previewOpen
+            ? "fixed inset-0 z-50 flex flex-col bg-stone-100 p-3 lg:static lg:block lg:bg-transparent lg:p-0"
+            : "hidden min-w-0 lg:block"
+        }
+      >
+        <div className="mb-2 flex items-center justify-between lg:hidden">
+          <h2 className="text-sm font-semibold text-stone-700">{e.preview}</h2>
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(false)}
+            className={`${buttonSecondary} ${buttonSmall}`}
+          >
+            {e.closePreview}
+          </button>
+        </div>
+        <div className="min-h-0 flex-1 lg:sticky lg:top-6 lg:flex-none">
+          <div className="mx-auto h-full w-full max-w-[390px] rounded-[2rem] border-8 border-neutral-900 bg-white shadow-xl lg:h-auto">
             <iframe
               key={previewVersion}
-              title="Invitation preview"
+              title={e.previewFrame}
               src={`/preview/${eventId}?v=${previewVersion}`}
-              className="h-[700px] w-full rounded-[1.6rem]"
+              className="h-full min-h-[500px] w-full rounded-[1.6rem] lg:h-[700px]"
             />
           </div>
         </div>

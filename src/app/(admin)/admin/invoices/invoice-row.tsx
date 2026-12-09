@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { adminError } from "@/i18n/admin-errors";
+import { useI18n } from "@/i18n/provider";
+import { fmt, formatDateTime } from "@/i18n/format";
 import type { InvoiceRow } from "@/server/services/billing";
 import { formatAmount, invoiceNumber } from "@/lib/billing";
 
@@ -17,6 +20,8 @@ const statusStyle: Record<string, string> = {
 };
 
 export function InvoiceRowItem({ row }: { row: InvoiceRow }) {
+  const { t, locale } = useI18n();
+  const a = t.app.admin;
   const [message, setMessage] = useState<string | null>(null);
   const inv = row.invoice;
   return (
@@ -41,7 +46,7 @@ export function InvoiceRowItem({ row }: { row: InvoiceRow }) {
           <span
             className={`ms-2 rounded-full px-2 py-0.5 text-xs ${statusStyle[inv.status]}`}
           >
-            {inv.status}
+            {inv.status === "open" ? a.statusOpen : inv.status === "paid" ? a.statusPaid : a.statusVoid}
           </span>
         </div>
         {inv.status === "open" && (
@@ -51,37 +56,35 @@ export function InvoiceRowItem({ row }: { row: InvoiceRow }) {
               className={btn}
               onClick={async () => {
                 const method = window.prompt(
-                  "Payment method: bank_transfer, wallet, cash or other",
+                  a.promptMethod,
                   "bank_transfer",
                 );
                 if (!method) return;
                 const reference =
-                  window.prompt("Transfer reference (optional):") ?? "";
+                  window.prompt(a.promptRef) ?? "";
                 const result = await markPaidAction(inv.id, method.trim(), reference);
-                setMessage(
-                  result.error ?? "Marked paid; the client's package was updated.",
-                );
+                setMessage(result.error ? adminError(t, result.error) : a.markedPaid);
               }}
             >
-              Mark paid
+              {a.markPaid}
             </button>
             <button
               type="button"
               className={btn}
               onClick={async () => {
-                if (!window.confirm(`Void ${invoiceNumber(inv.number)}?`)) return;
+                if (!window.confirm(fmt(a.confirmVoid, { number: invoiceNumber(inv.number) }))) return;
                 const result = await voidInvoiceAction(inv.id);
-                setMessage(result.error ?? "Voided.");
+                setMessage(result.error ? adminError(t, result.error) : a.voided);
               }}
             >
-              Void
+              {a.void}
             </button>
           </div>
         )}
       </div>
       <p className="mt-1 text-xs text-stone-500">
-        Created {inv.createdAt.toLocaleString()}
-        {inv.paidAt && ` · paid ${inv.paidAt.toLocaleString()}`}
+        {fmt(a.created, { when: formatDateTime(inv.createdAt, locale) })}
+        {inv.paidAt && ` · ${fmt(a.paidOn, { when: formatDateTime(inv.paidAt, locale) })}`}
         {inv.note && ` · ${inv.note}`}
       </p>
       {message && <p className="mt-1 text-xs text-stone-500">{message}</p>}

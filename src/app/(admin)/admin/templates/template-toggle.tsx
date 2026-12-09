@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { useI18n } from "@/i18n/provider";
+
 import { setTemplateEnabledAction } from "./actions";
 
 export function TemplateToggle({
@@ -11,6 +13,7 @@ export function TemplateToggle({
   templateKey: string;
   enabled: boolean;
 }) {
+  const { t } = useI18n();
   const [on, setOn] = useState(enabled);
   return (
     <button
@@ -24,7 +27,7 @@ export function TemplateToggle({
         await setTemplateEnabledAction(templateKey, next);
       }}
     >
-      {on ? "Enabled" : "Disabled"}
+      {on ? t.app.admin.enabled : t.app.admin.disabledTpl}
     </button>
   );
 }

@@ -1,4 +1,6 @@
 import { PageHeader } from "@/components/ui";
+import { getT } from "@/i18n/server";
+import { formatDateTime, fmt } from "@/i18n/format";
 import { requireAdmin } from "@/server/guards";
 import { listAuditLog, usageOverview } from "@/server/services/admin";
 
@@ -12,36 +14,40 @@ export default async function AdminPage() {
   const user = await requireAdmin();
   const overview = await usageOverview();
   const audit = await listAuditLog(20);
+  const { t, locale } = await getT();
+  const a = t.app.admin;
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <PageHeader title="Admin" subtitle={`Signed in as ${user.name}.`} />
+      <PageHeader title={a.title} subtitle={fmt(a.signedInAs, { name: user.name })} />
       <div className="mt-6 grid gap-4 sm:grid-cols-4">
         <div className={card}>
           <p className={statNumber}>{overview.clients}</p>
-          <p className="text-sm text-stone-600">Clients</p>
+          <p className="text-sm text-stone-600">{a.clients}</p>
         </div>
         <div className={card}>
           <p className={statNumber}>{overview.events}</p>
-          <p className="text-sm text-stone-600">Events</p>
+          <p className="text-sm text-stone-600">{a.events}</p>
         </div>
         <div className={card}>
           <p className={statNumber}>{overview.guests}</p>
-          <p className="text-sm text-stone-600">Guests</p>
+          <p className="text-sm text-stone-600">{a.guests}</p>
         </div>
         <div className={card}>
           <p className={statNumber}>{overview.opens}</p>
-          <p className="text-sm text-stone-600">Opens</p>
+          <p className="text-sm text-stone-600">{a.opens}</p>
         </div>
       </div>
-      <h2 className="mt-8 font-semibold">Recent admin actions</h2>
+      <h2 className="mt-8 font-semibold">{a.recent}</h2>
       <ul className="mt-2 space-y-1 text-sm">
-        {audit.length === 0 && <li className="text-stone-500">No actions yet.</li>}
+        {audit.length === 0 && <li className="text-stone-500">{a.noActions}</li>}
         {audit.map((row) => (
           <li key={row.id} className="text-stone-700">
             <span className="text-stone-400">
-              {row.createdAt.toLocaleString()}
+              {formatDateTime(row.createdAt, locale)}
             </span>{" "}
-            <span className="font-medium">{row.action}</span> on{" "}
+            <span className="font-medium">
+              {(a.audit as Record<string, string>)[row.action] ?? row.action}
+            </span>{" "}
             <span className="font-mono text-xs">{row.target}</span>
             {row.detail ? ` (${row.detail})` : ""}
           </li>

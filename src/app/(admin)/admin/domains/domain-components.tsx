@@ -2,6 +2,9 @@
 
 import { useActionState, useState } from "react";
 
+import { adminError } from "@/i18n/admin-errors";
+import { useI18n } from "@/i18n/provider";
+import { fmt } from "@/i18n/format";
 import type { CustomDomain } from "@/server/services/domains";
 
 import { addDomainAction, removeDomainAction, verifyDomainAction } from "./actions";
@@ -19,16 +22,18 @@ export function DomainForm({
   clients: { id: string; name: string }[];
   vercelConfigured: boolean;
 }) {
+  const { t } = useI18n();
+  const a = t.app.admin;
   const [state, formAction, pending] = useActionState(addDomainAction, {});
   return (
     <form action={formAction} className="mt-3 grid gap-3 sm:grid-cols-3">
-      {state.error && <p className="text-sm text-red-600 sm:col-span-3">{state.error}</p>}
+      {state.error && <p className="text-sm text-red-600 sm:col-span-3">{adminError(t, state.error)}</p>}
       {state.ok && (
-        <p className="text-sm text-green-700 sm:col-span-3">Domain added.</p>
+        <p className="text-sm text-green-700 sm:col-span-3">{a.domainAdded}</p>
       )}
       <div>
         <label htmlFor="host" className="text-sm font-medium">
-          Host
+          {a.host}
         </label>
         <input
           id="host"
@@ -40,21 +45,21 @@ export function DomainForm({
       </div>
       <div>
         <label htmlFor="target" className="text-sm font-medium">
-          Points to
+          {a.pointsTo}
         </label>
         <select id="target" name="target" required className={inputClass}>
-          <option value="">Pick an event or client...</option>
-          <optgroup label="Events">
+          <option value="">{a.pickTarget}</option>
+          <optgroup label={a.eventsGroup}>
             {events.map((e) => (
               <option key={e.id} value={`event:${e.id}`}>
                 {e.title} ({e.clientName})
               </option>
             ))}
           </optgroup>
-          <optgroup label="Clients">
+          <optgroup label={a.clientsGroup}>
             {clients.map((c) => (
               <option key={c.id} value={`client:${c.id}`}>
-                {c.name} (latest published event)
+                {c.name} ({a.latestEvent})
               </option>
             ))}
           </optgroup>
@@ -66,14 +71,12 @@ export function DomainForm({
           disabled={pending}
           className="rounded-full bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800 disabled:opacity-50"
         >
-          {pending ? "Adding..." : "Add domain"}
+          {pending ? a.adding : a.addDomain}
         </button>
       </div>
       {!vercelConfigured && (
         <p className="text-xs text-stone-500 sm:col-span-3">
-          Vercel integration is off (no VERCEL_TOKEN/VERCEL_PROJECT_ID). Domains
-          are stored now and can be registered and verified once the operator
-          configures the provider.
+          {a.vercelOff}
         </p>
       )}
     </form>
@@ -81,6 +84,8 @@ export function DomainForm({
 }
 
 export function DomainRow({ domain }: { domain: CustomDomain }) {
+  const { t } = useI18n();
+  const a = t.app.admin;
   const [message, setMessage] = useState<string | null>(null);
   return (
     <li className="rounded-lg border border-stone-200 p-3">
@@ -94,7 +99,7 @@ export function DomainRow({ domain }: { domain: CustomDomain }) {
                 : "bg-amber-100 text-amber-800"
             }`}
           >
-            {domain.verifiedAt ? "verified" : "unverified"}
+            {domain.verifiedAt ? a.verified : a.unverified}
           </span>
         </div>
         <div className="flex items-center gap-1">
@@ -104,22 +109,22 @@ export function DomainRow({ domain }: { domain: CustomDomain }) {
               className={btn}
               onClick={async () => {
                 const result = await verifyDomainAction(domain.id);
-                setMessage(result.error ?? "Verified.");
+                setMessage(result.error ? adminError(t, result.error) : a.verifiedMsg);
               }}
             >
-              Verify
+              {a.verify}
             </button>
           )}
           <button
             type="button"
             className={btn}
             onClick={async () => {
-              if (!window.confirm(`Remove ${domain.host}?`)) return;
+              if (!window.confirm(fmt(a.confirmRemove, { host: domain.host }))) return;
               await removeDomainAction(domain.id);
-              setMessage("Removed.");
+              setMessage(a.removed);
             }}
           >
-            Remove
+            {a.remove}
           </button>
         </div>
       </div>

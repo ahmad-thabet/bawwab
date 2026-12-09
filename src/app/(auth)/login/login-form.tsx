@@ -4,9 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { authClient } from "@/lib/auth-client";
+import { useI18n } from "@/i18n/provider";
 import { buttonPrimary, inputClass, labelClass } from "@/components/ui";
 
 export function LoginForm() {
+  const { t } = useI18n();
+  const a = t.app.auth;
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -22,13 +25,13 @@ export function LoginForm() {
     });
     if (signInError) {
       setPending(false);
-      setError("Invalid email or password.");
+      setError(a.invalidLogin);
       return;
     }
     if (session?.user?.disabled) {
       await authClient.signOut();
       setPending(false);
-      setError("This account is disabled. Contact your administrator.");
+      setError(a.invalidLogin);
       return;
     }
     router.push(session?.user?.role === "admin" ? "/admin" : "/dashboard");
@@ -39,7 +42,7 @@ export function LoginForm() {
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div>
         <label htmlFor="email" className={labelClass}>
-          Email
+          {a.email}
         </label>
         <input
           id="email"
@@ -51,7 +54,7 @@ export function LoginForm() {
       </div>
       <div>
         <label htmlFor="password" className={labelClass}>
-          Password
+          {a.password}
         </label>
         <input
           id="password"
@@ -66,7 +69,7 @@ export function LoginForm() {
         disabled={pending}
         className={`${buttonPrimary} w-full`}
       >
-        {pending ? "Signing in..." : "Sign in"}
+        {pending ? a.signingIn : a.signIn}
       </button>
     </form>
   );
