@@ -4,6 +4,13 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.5.1] - 2026-12-09
+
+### Changed
+
+- README: CI, release and license badges and a Tests section, matching the
+  owner's other projects. No app behavior change.
+
 ## [0.5.0] - 2026-12-09
 
 "Works in your hand": admins create events directly, every page fits a
