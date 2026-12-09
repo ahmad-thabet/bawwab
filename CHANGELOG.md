@@ -4,6 +4,39 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-09
+
+"Arabic and mobile": the signed-in app speaks Arabic and works on a phone.
+
+### Added
+
+- The whole signed-in app (login, signup, dashboard, guests, event editor,
+  admin) is translated to Arabic with right-to-left layout. A language
+  switcher sits in the header and on the auth pages; the choice is kept in a
+  cookie and on the user's profile. Numbers use Western digits in both
+  languages. Dates, numbers and plurals use one format helper.
+- Server actions return error codes; messages (including admin audit log
+  entries) are rendered in the viewer's language.
+- Phone navigation: bottom tabs for clients, a drawer with focus trap and
+  Escape for the admin menu.
+- Guest rows keep the main actions visible and move the rest into a "More"
+  menu, so there is no horizontal scroll.
+- Editor: full-screen preview sheet on phones, save status in words, publish
+  errors shown to the user.
+- Loading skeletons and error boundaries for the signed-in areas.
+
+### Changed
+
+- Dependabot now opens at most 3 pull requests per ecosystem.
+- Dependency updates: drizzle-orm 0.45, actions/checkout 7, setup-node 7,
+  pnpm/action-setup 6, gitleaks-action 3.
+- Package version corrected (it was still 0.5.2).
+
+### Notes
+
+- Arabic strings were written by the builder and are not reviewed by a native
+  reviewer.
+
 ## [0.5.2] - 2026-12-09
 
 ### Added
