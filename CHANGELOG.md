@@ -4,6 +4,29 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.4.1] - 2026-12-09
+
+"Every door works": login and guest links follow the domain the visitor
+actually opened, instead of the single domain `APP_URL` named.
+
+### Fixed
+
+- Login failed with 403 "Invalid origin" on every domain of the Vercel
+  project except the one `APP_URL` pointed at (e.g. the
+  `bawwab-alpha.vercel.app` alias rejected logins that worked on
+  `bawwab-ahmad-thabets-projects.vercel.app`). Auth now resolves its base
+  URL and trusted origins from the request host, checked against an
+  allow-list: the project's `*.vercel.app` domains, operator-configured
+  hosts (`APP_URL`, Vercel's own env), loopback in dev, and verified
+  custom domains from the database.
+- Guest links and the guest CSV export now build absolute URLs from the
+  request host, falling back to `APP_URL` when set.
+
+### Changed
+
+- `APP_URL` is optional. It remains as an operator override and the
+  fallback for non-Vercel deploys.
+
 ## [0.4.0] - 2026-12-09
 
 "Look the part": a real public landing page and a full UI/UX overhaul on

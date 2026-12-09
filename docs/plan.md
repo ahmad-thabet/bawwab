@@ -223,7 +223,7 @@ templates/wedding-classic/
    - `DATABASE_URL`: Neon pooled connection string
    - `DATABASE_URL_UNPOOLED`: direct connection, used for migrations
    - `AUTH_SECRET`: long random string
-   - `APP_URL`: public URL of the deployment
+   - `APP_URL`: optional fixed public URL (v0.4.1+ derives the base URL from the request host)
    - `SETUP_TOKEN`: one-time token for first-admin setup
    - Optional: `BLOB_READ_WRITE_TOKEN`, SMTP settings
 4. **Migrations**: run `drizzle-kit migrate` in the Vercel build command, or in a GitHub Action. Document both.

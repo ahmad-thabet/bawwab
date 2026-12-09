@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { OpensChart } from "@/components/opens-chart";
+import { requestAppUrl } from "@/server/app-url";
 import { requireUser } from "@/server/guards";
 import { getDailyOpens } from "@/server/open-tracking";
 import { getEvent } from "@/server/services/events";
@@ -40,7 +41,7 @@ export default async function EventEditorPage({
       manifest={template.manifest}
       status={event.status}
       slug={event.slug}
-      appUrl={process.env.APP_URL ?? ""}
+      appUrl={await requestAppUrl()}
     />
     </>
   );
