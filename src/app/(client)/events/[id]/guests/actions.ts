@@ -72,6 +72,7 @@ export async function addGuestAction(
     name,
     group: String(formData.get("group") ?? "").trim() || undefined,
     notes: String(formData.get("notes") ?? "").trim() || undefined,
+    phone: String(formData.get("phone") ?? "").trim() || undefined,
   });
   if (!result.ok) return { error: friendlyError(result.error) };
   revalidatePath(`/events/${eventId}/guests`);

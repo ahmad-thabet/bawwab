@@ -125,6 +125,9 @@ export const event = pgTable("event", {
   rsvpDeadline: timestamp("rsvp_deadline", { withTimezone: true, mode: "date" }),
   /** IANA zone the event happens in (null = floating local time). */
   timeZone: text("time_zone"),
+  /** Client-edited invitation message per language (null = built-in text). */
+  messageEn: text("message_en"),
+  messageAr: text("message_ar"),
   maxPartySize: integer("max_party_size"), // nullable = no cap (plan Q2 default: client can cap)
   slug: text("slug").notNull().unique(),
   status: text("status", { enum: ["draft", "published"] })
@@ -147,6 +150,8 @@ export const guest = pgTable("guest", {
   name: text("name").notNull(),
   group: text("group"),
   notes: text("notes"),
+  /** WhatsApp number, digits only with country code; never logged. */
+  phone: text("phone"),
   /** Largest party this guest may RSVP for; null = use the event maximum. */
   maxParty: integer("max_party"),
   /** Set by the client once the invitation was sent to this guest. */
