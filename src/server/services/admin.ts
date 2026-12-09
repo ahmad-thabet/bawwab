@@ -34,10 +34,15 @@ export async function revokeUserSessions(userId: string): Promise<void> {
 
 // --- Clients ---
 
-/** Admin-created clients only (plan section 2: no self-signup in MVP). */
+/**
+ * Admin-created clients only (plan section 2: no self-signup in MVP). With
+ * no password the client has no credential yet: the caller issues an invite
+ * link (plan v0.6.0). A password is the fallback for when invites cannot be
+ * delivered.
+ */
 export async function createClient(
   adminId: string,
-  input: { name: string; email: string; password: string; locale?: string },
+  input: { name: string; email: string; password?: string; locale?: string },
 ): Promise<AdminResult> {
   const db = getDb();
   const existing = await db
@@ -47,7 +52,7 @@ export async function createClient(
     .limit(1);
   if (existing.length > 0) return { ok: false, error: "email_taken" };
   const userId = randomUUID();
-  const passwordHash = await hashPassword(input.password);
+  const passwordHash = input.password ? await hashPassword(input.password) : null;
   await db.transaction(async (tx) => {
     await tx.insert(schema.user).values({
       id: userId,
@@ -56,13 +61,15 @@ export async function createClient(
       role: "client",
       locale: input.locale ?? "en",
     });
-    await tx.insert(schema.account).values({
-      id: randomUUID(),
-      accountId: userId,
-      providerId: "credential",
-      userId,
-      password: passwordHash,
-    });
+    if (passwordHash) {
+      await tx.insert(schema.account).values({
+        id: randomUUID(),
+        accountId: userId,
+        providerId: "credential",
+        userId,
+        password: passwordHash,
+      });
+    }
   });
   await logAudit(adminId, "client.create", userId, input.email);
   const rows = await db

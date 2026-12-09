@@ -2,23 +2,69 @@
 
 import { revalidatePath } from "next/cache";
 
+import { getMessages, isLocale } from "@/i18n";
+import { requestAppUrl } from "@/server/app-url";
 import { requireAdmin } from "@/server/guards";
 import { isEmailConfigured, sendEmail } from "@/server/email";
 import {
   createClient,
+  listClients,
   resetClientPassword,
   getUserEmail,
   setClientDisabled,
   logAudit,
 } from "@/server/services/admin";
+import { issueInvite } from "@/server/services/invites";
 import { assignPackage, listPackages } from "@/server/services/packages";
 
 export type AdminFormState = {
   error?: string;
   ok?: boolean;
+  /** One-time invite link, shown to the admin once. */
+  inviteUrl?: string;
+  /** Prepared WhatsApp message (no number; the admin picks the chat). */
+  whatsappUrl?: string;
   emailed?: boolean;
   emailFailed?: boolean;
 };
+
+function format(template: string, values: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
+}
+
+/** Issues an invite and delivers it: link for the admin, email if configured. */
+async function inviteResult(
+  adminId: string,
+  user: { id: string; name: string; email: string; locale: string },
+): Promise<AdminFormState> {
+  const { token } = await issueInvite(user.id);
+  const url = `${await requestAppUrl()}/invite/${token}`;
+  const locale = isLocale(user.locale) ? user.locale : "en";
+  const t = getMessages(locale).invite;
+  const values = { name: user.name, url };
+  await logAudit(adminId, "client.invite", user.id, user.email);
+  let emailed = false;
+  let emailFailed = false;
+  if (isEmailConfigured()) {
+    try {
+      await sendEmail({
+        to: user.email,
+        subject: t.emailSubject,
+        text: format(t.emailBody, values),
+      });
+      emailed = true;
+    } catch {
+      emailFailed = true;
+    }
+  }
+  return {
+    ok: true,
+    inviteUrl: url,
+    whatsappUrl: `https://wa.me/?text=${encodeURIComponent(format(t.whatsapp, values))}`,
+    emailed,
+    emailFailed,
+  };
+}
 
 export async function createClientAction(
   _prev: AdminFormState,
@@ -27,17 +73,24 @@ export async function createClientAction(
   const admin = await requireAdmin();
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
   const locale = String(formData.get("locale") ?? "en");
-  if (!name || !email || password.length < 8) {
-    return { error: "Name, email and a password of 8+ characters are required." };
-  }
-  const result = await createClient(admin.id, { name, email, password, locale });
-  if (!result.ok) {
-    return { error: result.error === "email_taken" ? "Email already in use." : "Failed." };
+  if (!name || !email) return { error: "Name and email are required." };
+  const result = await createClient(admin.id, { name, email, locale });
+  if (!result.ok || !result.user) {
+    return { error: result.ok === false && result.error === "email_taken" ? "Email already in use." : "Failed." };
   }
   revalidatePath("/admin/clients");
-  return { ok: true };
+  return inviteResult(admin.id, result.user);
+}
+
+/** New invite link for a client who has not set a password yet (or lost the link). */
+export async function reinviteAction(userId: string): Promise<AdminFormState> {
+  const admin = await requireAdmin();
+  const email = await getUserEmail(userId);
+  if (!email) return { error: "Client not found." };
+  const client = (await listClients()).find((c) => c.id === userId);
+  if (!client) return { error: "Client not found." };
+  return inviteResult(admin.id, client);
 }
 
 export async function resetPasswordAction(

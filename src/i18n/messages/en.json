@@ -109,5 +109,24 @@
       "engagement": "Engagement",
       "corporate": "Corporate"
     }
+  },
+  "invite": {
+    "title": "Set your password",
+    "welcome": "Welcome to Bawwab, {name}. Choose a password to finish setting up your account.",
+    "password": "New password",
+    "passwordHint": "At least 8 characters.",
+    "confirm": "Repeat the password",
+    "submit": "Save password and continue",
+    "saving": "Saving...",
+    "mismatch": "The two passwords do not match.",
+    "tooShort": "The password must be at least 8 characters.",
+    "expired": "This invite link has expired. Ask your administrator for a new one.",
+    "used": "This invite link was already used. Sign in instead, or ask your administrator for a new link.",
+    "invalid": "This invite link is not valid. Ask your administrator for a new one.",
+    "tooMany": "Too many attempts. Try again in a few minutes.",
+    "signIn": "Sign in",
+    "whatsapp": "Hello {name}, your Bawwab account is ready. Open this link to set your password (valid for 7 days): {url}",
+    "emailSubject": "Your Bawwab invite",
+    "emailBody": "Hello {name},\n\nYour Bawwab account is ready. Open this link to set your password (valid for 7 days):\n\n{url}\n\nIf you did not expect this, you can ignore this message."
   }
 }
