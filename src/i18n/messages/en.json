@@ -677,7 +677,15 @@
       "expected": "Expected: {n}",
       "arrived": "Arrived",
       "arrivedAt": "{n} arrived at {time}",
-      "checkIn": "Check in"
+      "checkIn": "Check in",
+      "offlineNoList": "No connection and no saved list",
+      "offlineNow": "No connection.",
+      "cacheWarning": "A copy of the guest list is saved on this phone. Check-ins made offline are sent when the connection returns. If another phone checked the same guest in first, its time is kept. End the session when you are done to remove the list.",
+      "pending": "Waiting to send: {n}",
+      "saveList": "Save list for offline use",
+      "refreshList": "Refresh saved list",
+      "syncNow": "Send now",
+      "endSession": "End session and clear list"
     },
     "doorAdmin": {
       "title": "Door check-in",
