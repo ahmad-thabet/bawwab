@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseGuestCsv, parseGuestList, sanitizeCell } from "@/server/csv";
+import { escapeCsvCell, parseGuestCsv, parseGuestList, sanitizeCell } from "@/server/csv";
 
 describe("sanitizeCell", () => {
   it("strips spreadsheet formula triggers", () => {
@@ -59,5 +59,19 @@ describe("parseGuestList", () => {
       { name: "HACK" },
       { name: "Sara" },
     ]);
+  });
+});
+
+describe("escapeCsvCell", () => {
+  it.each(["=1+1", "+1", "-1", "@SUM(A1)", "\tcmd", "\rcmd"])(
+    "prefixes a quote on %j",
+    (value) => {
+      expect(escapeCsvCell(value)).toBe(`"'${value}"`);
+    },
+  );
+
+  it("quotes plain values and doubles inner quotes", () => {
+    expect(escapeCsvCell('Guest "One"')).toBe('"Guest ""One"""');
+    expect(escapeCsvCell("ضيف أول")).toBe('"ضيف أول"');
   });
 });

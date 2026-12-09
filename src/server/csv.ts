@@ -3,6 +3,16 @@ export function sanitizeCell(value: string): string {
   return value.trim().replace(/^[=+\-@]+/, "");
 }
 
+/**
+ * Makes one value safe to put in an exported CSV cell. Spreadsheet apps run
+ * cells that start with = + - @ tab or CR as formulas, so those get a
+ * leading quote. The result is always wrapped in double quotes.
+ */
+export function escapeCsvCell(value: string): string {
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return `"${safe.replaceAll('"', '""')}"`;
+}
+
 export type GuestRow = { name: string; group?: string; notes?: string };
 
 export const CSV_MAX_ROWS = 500;
