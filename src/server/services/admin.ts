@@ -60,6 +60,8 @@ export async function createClient(
       email: input.email,
       role: "client",
       locale: input.locale ?? "en",
+      // An admin-chosen password is temporary: force a change at first login.
+      mustChangePassword: Boolean(passwordHash),
     });
     if (passwordHash) {
       await tx.insert(schema.account).values({
@@ -99,9 +101,21 @@ export async function resetClientPassword(
     .where(eq(schema.account.userId, userId))
     .returning({ id: schema.account.id });
   if (rows.length === 0) return { ok: false, error: "not_found" };
+  await db
+    .update(schema.user)
+    .set({ mustChangePassword: true, updatedAt: new Date() })
+    .where(eq(schema.user.id, userId));
   await revokeUserSessions(userId);
   await logAudit(adminId, "client.reset_password", userId);
   return { ok: true };
+}
+
+/** Clears the must-change flag after the user chose their own password. */
+export async function clearMustChangePassword(userId: string): Promise<void> {
+  await getDb()
+    .update(schema.user)
+    .set({ mustChangePassword: false, updatedAt: new Date() })
+    .where(eq(schema.user.id, userId));
 }
 
 /** Returns a user's login email, or null when the user does not exist. */

@@ -195,3 +195,27 @@ describe("admin service", () => {
     expect(await failure(email)).toEqual(await failure(`nobody-${stamp}@example.com`));
   });
 });
+
+describe("temporary passwords", () => {
+  it("flags admin-chosen passwords and clears the flag when the client sets their own", async () => {
+    const email = `flag-${stamp}@example.com`;
+    const created = await createClient(adminId, { name: "Flag", email, password: "temp-pass-123" });
+    const user = (created as { user: { id: string } }).user;
+    const flag = async () =>
+      (await getDb().select().from(schema.user).where(eq(schema.user.id, user.id)))[0]
+        .mustChangePassword;
+    expect(flag()).resolves.toBe(true);
+    const { clearMustChangePassword } = await import("@/server/services/admin");
+    await clearMustChangePassword(user.id);
+    expect(await flag()).toBe(false);
+    await resetClientPassword(adminId, user.id, "temp-pass-456");
+    expect(await flag()).toBe(true);
+  });
+
+  it("does not flag invite-created clients", async () => {
+    const email = `noflag-${stamp}@example.com`;
+    const created = await createClient(adminId, { name: "No Flag", email });
+    const user = (created as { user: { mustChangePassword: boolean } }).user;
+    expect(user.mustChangePassword).toBe(false);
+  });
+});
