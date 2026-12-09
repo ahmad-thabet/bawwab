@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 
 import { authClient } from "@/lib/auth-client";
+import { buttonSecondary } from "@/components/ui";
 
 export function SignOutButton() {
   const router = useRouter();
@@ -13,7 +14,7 @@ export function SignOutButton() {
         await authClient.signOut();
         router.push("/login");
       }}
-      className="mt-6 rounded-md border border-neutral-300 px-3 py-2 text-sm"
+      className={buttonSecondary}
     >
       Sign out
     </button>

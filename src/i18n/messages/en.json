@@ -18,5 +18,96 @@
   "cancel": "Cancel",
   "delete": "Delete",
   "create": "Create",
-  "loading": "Loading..."
+  "loading": "Loading...",
+  "landing": {
+    "nav": {
+      "features": "Features",
+      "how": "How it works",
+      "templates": "Templates",
+      "signIn": "Sign in"
+    },
+    "hero": {
+      "eyebrow": "Open-source digital invitations",
+      "title": "Invitations your guests will love to open",
+      "subtitle": "Create beautiful digital invitations for weddings, birthdays, graduations and every occasion in between. Share them with a link, collect RSVPs and follow every open, in English and Arabic.",
+      "primary": "Start creating",
+      "secondary": "Sign in",
+      "mock": {
+        "eyebrow": "Wedding invitation",
+        "names": "Layla & Omar",
+        "date": "June 20, 2026",
+        "venue": "Grand Hall",
+        "invited": "You are invited",
+        "rsvp": "RSVP",
+        "opened": "Opened 2 min ago"
+      }
+    },
+    "features": {
+      "title": "Everything your event needs",
+      "subtitle": "From the first draft to the last RSVP, Bawwab covers the whole invitation.",
+      "items": [
+        {
+          "title": "Polished templates",
+          "description": "Curated designs for weddings, birthdays, graduations, engagements and corporate events."
+        },
+        {
+          "title": "Personal guest links",
+          "description": "Every guest gets their own link with a personal greeting, so you know exactly who opened what."
+        },
+        {
+          "title": "RSVP collection",
+          "description": "Guests answer in one tap. Track attendance and party size without a spreadsheet."
+        },
+        {
+          "title": "Open insights",
+          "description": "A daily chart shows when your invitation was opened: privacy-friendly, aggregate-only."
+        },
+        {
+          "title": "English and Arabic",
+          "description": "Every template and page works in both languages, with full right-to-left layout."
+        },
+        {
+          "title": "Yours to run",
+          "description": "Open source and self-hostable. Offer it to your own clients with packages and invoices."
+        }
+      ]
+    },
+    "how": {
+      "title": "Three steps to the door",
+      "steps": [
+        {
+          "title": "Pick a template",
+          "description": "Choose a design and fill in your names, date and venue."
+        },
+        {
+          "title": "Add your guests",
+          "description": "Type them in or import a list; each one gets a personal link."
+        },
+        {
+          "title": "Share and relax",
+          "description": "Send one public link or personal ones, and watch the RSVPs come in."
+        }
+      ]
+    },
+    "templates": {
+      "title": "A template for every occasion",
+      "subtitle": "Each one ships in English and Arabic."
+    },
+    "cta": {
+      "title": "Ready to open the gate?",
+      "subtitle": "Your first invitation is a few minutes away.",
+      "button": "Create your invitation"
+    },
+    "footer": {
+      "openSource": "Open source under the MIT license",
+      "github": "GitHub"
+    },
+    "categories": {
+      "wedding": "Wedding",
+      "birthday": "Birthday",
+      "graduation": "Graduation",
+      "engagement": "Engagement",
+      "corporate": "Corporate"
+    }
+  }
 }

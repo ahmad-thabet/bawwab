@@ -1,3 +1,15 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-sand-50 text-stone-900;
+  }
+  ::selection {
+    @apply bg-brand-200 text-brand-950;
+  }
+}
