@@ -630,6 +630,23 @@
       "done": "All done. Everyone in the queue was opened.",
       "marked": "Marked {name} as sent.",
       "undo": "Undo"
+    },
+    "upgrade": {
+      "warn": "You have used 80% or more of your package limit.",
+      "full": "You have reached your package limit.",
+      "request": "Request an upgrade",
+      "requested": "Upgrade requested. We will get back to you."
+    },
+    "operator": {
+      "markHandled": "Mark handled",
+      "upgradeRequests": "Upgrade requests",
+      "nearLimit": "Clients near a limit (80% or more)",
+      "expiring": "Subscriptions ending in 30 days",
+      "paidPerMonth": "Paid invoices per month",
+      "none": "Nothing to show.",
+      "levelWarn": "80%+",
+      "levelFull": "At limit",
+      "paidLine": "{n} paid, {total} {currency}"
     }
   }
 }
