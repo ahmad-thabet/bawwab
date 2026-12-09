@@ -64,7 +64,7 @@ export async function doorLinkStatus(eventId: string, ownerId: string, now = new
   return active ? { active: true as const, expiresAt: active.expiresAt } : { active: false as const };
 }
 
-export type DoorEvent = { id: string; title: string; maxPartySize: number | null };
+export type DoorEvent = { id: string; title: string; maxPartySize: number | null; expiresAt: Date };
 
 /** The event a valid, unrevoked, unexpired token opens, or null. */
 export async function resolveDoor(token: string, now = new Date()): Promise<DoorEvent | null> {
@@ -77,7 +77,7 @@ export async function resolveDoor(token: string, now = new Date()): Promise<Door
     .limit(1);
   const row = rows[0];
   if (!row || row.link.revokedAt || row.link.expiresAt <= now) return null;
-  return { id: row.event.id, title: row.event.title, maxPartySize: row.event.maxPartySize };
+  return { id: row.event.id, title: row.event.title, maxPartySize: row.event.maxPartySize, expiresAt: row.link.expiresAt };
 }
 
 export type DoorGuest = { code: string; name: string; group: string | null; expected: number };
@@ -188,7 +188,7 @@ export async function checkinReport(eventId: string, ownerId: string) {
     .leftJoin(schema.rsvpResponse, eq(schema.rsvpResponse.guestId, schema.guest.id))
     .leftJoin(schema.checkin, eq(schema.checkin.guestId, schema.guest.id))
     .where(and(eq(schema.guest.eventId, eventId), isNull(schema.guest.revokedAt)));
-  const de: DoorEvent = { id: event.id, title: event.title, maxPartySize: event.maxPartySize };
+  const de: DoorEvent = { id: event.id, title: event.title, maxPartySize: event.maxPartySize, expiresAt: new Date(0) };
   const by = new Map<string, CheckinReportRow>();
   for (const r of rows) {
     const key = r.guest.group ?? "";
@@ -207,4 +207,31 @@ export async function checkinReport(eventId: string, ownerId: string) {
     { invited: 0, expected: 0, checkedIn: 0, arrived: 0 },
   );
   return { groups, total };
+}
+
+export type OfflineGuest = DoorGuest & { checkedIn: { at: string; arrived: number } | null };
+
+/**
+ * The full door list for offline use (plan v0.10.0 item 4). Same token and
+ * rate-limit gate as every door call; revoked guests are left out.
+ */
+export async function doorOfflineList(
+  token: string,
+): Promise<{ guests: OfflineGuest[]; expiresAt: Date } | { error: "link_invalid" | "rate_limited" }> {
+  const g = await gate(token);
+  if ("error" in g) return g;
+  const rows = await getDb()
+    .select({ guest: schema.guest, rsvp: schema.rsvpResponse, checkin: schema.checkin })
+    .from(schema.guest)
+    .leftJoin(schema.rsvpResponse, eq(schema.rsvpResponse.guestId, schema.guest.id))
+    .leftJoin(schema.checkin, eq(schema.checkin.guestId, schema.guest.id))
+    .where(and(eq(schema.guest.eventId, g.event.id), isNull(schema.guest.revokedAt)))
+    .limit(5000);
+  return {
+    expiresAt: g.event.expiresAt,
+    guests: rows.map((r) => ({
+      ...toGuest(g.event, r),
+      checkedIn: r.checkin ? { at: r.checkin.checkedInAt.toISOString(), arrived: r.checkin.arrived } : null,
+    })),
+  };
 }

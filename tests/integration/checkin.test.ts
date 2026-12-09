@@ -7,6 +7,7 @@ import {
   createDoorLink,
   doorCheckIn,
   doorLookup,
+  doorOfflineList,
   doorSearch,
   resolveDoor,
   revokeDoorLink,
@@ -119,5 +120,26 @@ describe("check-in", () => {
     const g1 = r!.groups.find((g) => g.group === "G1")!;
     expect(g1).toMatchObject({ invited: 1, checkedIn: 1, arrived: 2 });
     expect(await checkinReport(eventId, otherOwnerId)).toBeNull();
+  });
+});
+
+describe("offline list and queued check-ins", () => {
+  it("returns the event's guests only, and keeps the first time on a late sync", async () => {
+    const g = await addGuest(eventId, ownerId, { name: "Dummy Offline", group: "G2" });
+    if (!g.ok || !g.guest) throw new Error("setup failed");
+    const list = await doorOfflineList(token);
+    if ("error" in list) throw new Error("list failed");
+    expect(list.guests.some((x) => x.code === g.guest!.code)).toBe(true);
+    expect(list.guests.some((x) => x.name === "Dummy Elsewhere")).toBe(false);
+
+    const early = new Date(Date.now() - 60_000);
+    const late = new Date(Date.now() - 30_000);
+    const a = await doorCheckIn(token, g.guest.code, 1, early);
+    expect(a.kind).toBe("checked_in");
+    const b = await doorCheckIn(token, g.guest.code, 4, late);
+    expect(b.kind).toBe("duplicate");
+    if (b.kind === "duplicate") expect(b.at.getTime()).toBe(early.getTime());
+    const future = await doorCheckIn(token, "nonexistent", 1, new Date(Date.now() + 86_400_000));
+    expect(future.kind).toBe("invalid");
   });
 });
