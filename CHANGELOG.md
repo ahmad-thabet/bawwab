@@ -4,6 +4,13 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.12.2] - 2026-12-10
+
+### Fixed
+- Dependency audit is green again: postcss forced to >= 8.5.23 (two high
+  advisories reaching it through next) and zod upgraded to ^4.6.6 (high
+  memory-exhaustion advisory), via overrides in pnpm-workspace.yaml (#171).
+
 ## [0.12.1] - 2026-12-09
 
 ### Fixed
