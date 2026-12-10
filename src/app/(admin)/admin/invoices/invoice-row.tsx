@@ -30,7 +30,7 @@ export function InvoiceRowItem({ row }: { row: InvoiceRow }) {
         <div>
           <Link
             href={`/admin/invoices/${inv.id}`}
-            className="font-medium text-brand-700 hover:underline"
+            className="inline-flex min-h-11 items-center font-medium text-brand-700 hover:underline sm:min-h-0"
           >
             {invoiceNumber(inv.number)}
           </Link>
@@ -50,7 +50,7 @@ export function InvoiceRowItem({ row }: { row: InvoiceRow }) {
           </span>
         </div>
         {inv.status === "open" && (
-          <div className="flex flex-wrap items-center gap-1">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               className={btn}

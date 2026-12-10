@@ -9,9 +9,9 @@ import { HandleUpgrade } from "./handle-upgrade";
 
 export const dynamic = "force-dynamic";
 
-const card = "rounded-2xl border border-stone-200 bg-white p-5 shadow-card";
+const card = "rounded-2xl border border-stone-200 bg-white p-4 shadow-card sm:p-5";
 
-const statNumber = "font-display text-3xl font-bold text-brand-800";
+const statNumber = "font-display text-2xl sm:text-3xl font-bold text-brand-800";
 
 export default async function AdminPage() {
   const user = await requireAdmin();
@@ -25,7 +25,7 @@ export default async function AdminPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
       <PageHeader title={a.title} subtitle={fmt(a.signedInAs, { name: user.name })} />
-      <div className="mt-6 grid gap-4 sm:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         <div className={card}>
           <p className={statNumber}>{overview.clients}</p>
           <p className="text-sm text-stone-600">{a.clients}</p>
@@ -49,7 +49,7 @@ export default async function AdminPage() {
           <ul className="mt-2 space-y-2 text-sm">
             {requests.length === 0 && <li className="text-stone-500">{o.none}</li>}
             {requests.map((r) => (
-              <li key={r.id} className="flex items-center justify-between gap-2">
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2">
                 <span>
                   {r.name} <span className="text-stone-400">{r.email}</span>
                 </span>

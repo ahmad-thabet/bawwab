@@ -4,6 +4,12 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.12.3] - 2026-12-10
+
+### Fixed
+- The admin panel fits narrow screens in English and Arabic. Its scrollable
+  mobile menu includes account controls, and forms and actions are easier to tap (#174).
+
 ## [0.12.2] - 2026-12-10
 
 ### Fixed

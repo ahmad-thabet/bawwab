@@ -64,3 +64,44 @@ test("language switch flips the page to Arabic RTL, and admin nav opens as a dra
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
 });
+
+test("admin navigation stays usable at 320px, in landscape, and in Arabic", async ({ page }) => {
+  const noOverflow = () => expect.poll(() => page.evaluate(
+    () => document.documentElement.scrollWidth <= window.innerWidth,
+  )).toBe(true);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: /sign in/i }).click();
+  await page.waitForURL("**/admin");
+
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  const drawer = page.getByRole("dialog");
+  await noOverflow();
+  await menu.click();
+  await expect(drawer.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
+  await expect(drawer.getByRole("button", { name: "Close menu" })).toBeFocused();
+  await page.setViewportSize({ width: 640, height: 320 });
+  await expect.poll(() => drawer.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  await drawer.getByRole("link", { name: "Payments" }).click();
+  await expect(page).toHaveURL(/\/admin\/payments$/);
+  await expect(drawer).toBeHidden();
+  await expect(menu).toBeFocused();
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  await menu.click();
+  await drawer.locator("button[lang=ar]").click();
+  await expect(page.locator("[dir=rtl][lang=ar]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await noOverflow();
+  for (const path of ["clients", "invoices", "payments", "domains", "packages", "templates", "settings", "security"]) {
+    await page.goto(`/admin/${path}`);
+    await expect(page.getByRole("main")).toBeVisible();
+    await noOverflow();
+  }
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(page.getByRole("navigation").locator('a[aria-current="page"]')).toHaveAttribute("href", "/admin/security");
+  await noOverflow();
+});

@@ -132,3 +132,19 @@
 @media (prefers-color-scheme: dark) {
 [data-theme="system"] .border-stone-200\/70, [data-theme="system"] .border-stone-200\/80 { border-color: #44403c; }
 }
+
+/* Keep form fields readable and avoid iOS focus zoom on narrow admin screens. */
+@media (max-width: 639px) {
+  .admin-content :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+  .admin-content :is(button, summary) {
+    min-height: 2.75rem;
+  }
+}
+
+/* The native modal handles focus and Escape; keep the page still under it. */
+html:has(.admin-nav-dialog[open]) { overflow: hidden; }

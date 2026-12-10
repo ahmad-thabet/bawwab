@@ -43,12 +43,12 @@ export function ClientRow({
           >
             {client.name}
           </span>
-          <span className="ms-2 break-all text-sm text-stone-500">{client.email}</span>
+          <span className="ms-2 text-sm text-stone-500">{client.email}</span>
           <span className="ms-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs">
             {client.role === "admin" ? a.roleAdmin : a.roleClient}
           </span>
           {packageName && (
-            <span className="ms-2 break-all rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-800">
+            <span className="ms-2 rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-800">
               {packageName}
             </span>
           )}
@@ -58,9 +58,10 @@ export function ClientRow({
             </span>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           <select
-            className="rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-semibold text-stone-700 transition hover:border-brand-400 hover:text-brand-800"
+            aria-label={a.assignPackage}
+            className="max-w-full rounded-full border border-stone-300 bg-white px-3 py-1 text-xs font-semibold text-stone-700 transition hover:border-brand-400 hover:text-brand-800"
             defaultValue=""
             onChange={async (e) => {
               if (!e.target.value) return;
