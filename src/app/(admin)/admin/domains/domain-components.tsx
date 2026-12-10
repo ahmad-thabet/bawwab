@@ -102,7 +102,7 @@ export function DomainRow({ domain }: { domain: CustomDomain }) {
             {domain.verifiedAt ? a.verified : a.unverified}
           </span>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-2">
           {!domain.verifiedAt && (
             <button
               type="button"

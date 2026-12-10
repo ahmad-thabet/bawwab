@@ -30,7 +30,7 @@ export default async function TemplatesPage() {
         {templates.map((tpl) => (
           <li
             key={tpl.manifest.key}
-            className="flex items-center justify-between rounded-lg border border-stone-200 p-3"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200 p-3"
           >
             <div>
               <span className="font-medium">{templateName(tpl, locale)}</span>

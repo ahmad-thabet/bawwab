@@ -6,18 +6,9 @@ import { useEffect, useRef, useState } from "react";
 
 import { useI18n } from "@/i18n/provider";
 
-import type { NavItem } from "./app-header";
+import { isActive, type NavItem } from "./nav-items";
 
 const linkBase = "rounded-full px-3 py-2 text-sm font-medium transition";
-
-function isActive(pathname: string, href: string, all: NavItem[]): boolean {
-  if (pathname === href) return true;
-  // Longest matching prefix wins, so /admin does not light up on /admin/clients.
-  const best = all
-    .filter((i) => pathname.startsWith(`${i.href}/`))
-    .sort((a, b) => b.href.length - a.href.length)[0];
-  return best?.href === href;
-}
 
 /** Phone navigation (hidden from md up): bottom tabs for a few links, a drawer for many. */
 export function MobileNav({ items }: { items: NavItem[] }) {

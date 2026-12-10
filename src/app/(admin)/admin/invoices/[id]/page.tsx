@@ -24,16 +24,16 @@ export default async function InvoicePage({
   if (!detail) notFound();
   const { invoice: inv, payment } = detail;
   return (
-    <main className="mx-auto max-w-2xl p-6 print:p-0">
-      <div className="flex items-center justify-between print:hidden">
+    <main className="mx-auto w-full max-w-2xl p-4 sm:p-6 print:p-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Link href="/admin/invoices" className="text-sm font-medium text-stone-500 transition hover:text-brand-700">
           {a.backInvoices}
         </Link>
         <PrintButton />
       </div>
 
-      <article className="mt-4 rounded-lg border border-stone-200 p-8 print:mt-0 print:border-0">
-        <header className="flex items-baseline justify-between border-b border-stone-200 pb-4">
+      <article className="mt-4 rounded-lg border border-stone-200 p-4 sm:p-8 print:mt-0 print:border-0">
+        <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stone-200 pb-4">
           <div>
             <h1 className="font-display text-2xl font-bold tracking-tight">Bawwab</h1>
             <p className="text-sm text-stone-500">{a.billTitle}</p>
@@ -61,7 +61,7 @@ export default async function InvoicePage({
           </thead>
           <tbody>
             <tr className="border-b border-stone-100">
-              <td className="py-2">
+              <td className="py-2 pe-3">
                 {detail.packageName
                   ? fmt(a.packageSub, { name: detail.packageName })
                   : (inv.note ?? a.manualPayment)}

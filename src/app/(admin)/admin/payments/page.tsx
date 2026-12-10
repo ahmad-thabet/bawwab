@@ -77,9 +77,9 @@ export default async function PaymentsPage({
                   <input type="hidden" name="id" value={r.submission.id} />
                   <button className={btn}>{p.markReceived}</button>
                 </form>
-                <form action={rejectSubmissionAction} className="flex items-end gap-2">
+                <form action={rejectSubmissionAction} className="flex w-full flex-wrap items-end gap-2 sm:w-auto">
                   <input type="hidden" name="id" value={r.submission.id} />
-                  <label className="text-xs text-stone-600">
+                  <label className="min-w-0 flex-1 text-xs text-stone-600">
                     {p.reason}
                     <input name="reason" required maxLength={300} className={input} />
                   </label>
@@ -148,7 +148,7 @@ export default async function PaymentsPage({
                   <textarea name="instructionsAr" rows={3} dir="rtl" defaultValue={m?.instructionsAr} maxLength={2000} className={input} />
                 </label>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <label className="flex items-center gap-1 text-sm">
                   <input type="checkbox" name="enabled" defaultChecked={m?.enabled ?? true} /> {p.enabled}
                 </label>

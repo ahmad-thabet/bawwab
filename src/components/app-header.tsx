@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { MobileNav } from "./mobile-nav";
 import { BrandLockup } from "./ui";
 
-export type NavItem = { href: string; label: string };
+import type { NavItem } from "./nav-items";
 
 /**
  * Branded top navigation for the signed-in areas (v0.4.0 design system).
