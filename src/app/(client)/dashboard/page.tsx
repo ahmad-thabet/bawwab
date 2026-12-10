@@ -22,6 +22,7 @@ import { usageLevel, worstLevel } from "@/lib/usage";
 import { hasOpenUpgradeRequest } from "@/server/services/upgrades";
 
 import { createEventAction } from "./actions";
+import { TemplateFields } from "./template-fields";
 import { UpgradeBanner } from "./upgrade-banner";
 
 export const dynamic = "force-dynamic";
@@ -92,25 +93,9 @@ export default async function DashboardPage({
             <label htmlFor="title" className={labelClass}>{d.fieldTitle}</label>
             <input id="title" name="title" required className={inputClass} />
           </div>
-          <div>
-            <label htmlFor="templateKey" className={labelClass}>{d.fieldTemplate}</label>
-            <select id="templateKey" name="templateKey" className={inputClass}>
-              {templates.map((tpl) => (
-                <option key={tpl.manifest.key} value={tpl.manifest.key}>
-                  {templateName(tpl, locale)}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="locale" className={labelClass}>{d.fieldLanguage}</label>
-            <select id="locale" name="locale" defaultValue={locale} className={inputClass}>
-              <option value="en">English</option>
-              <option value="ar">العربية</option>
-            </select>
-          </div>
+          <TemplateFields templates={templates.map((tpl) => ({ key: tpl.manifest.key, name: templateName(tpl, locale) }))} />
           <div className="sm:col-span-2">
-            <button type="submit" className={buttonPrimary}>
+            <button type="submit" disabled={templates.length === 0} className={buttonPrimary}>
               {d.createEvent}
             </button>
           </div>

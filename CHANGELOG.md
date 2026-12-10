@@ -4,6 +4,13 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.13.0] - 2026-12-10
+
+### Added
+- Preview an invitation template in English or Arabic before creating an event.
+  The sample opens separately so the event form stays intact. Admins can also
+  open previews from the template list (#175).
+
 ## [0.12.3] - 2026-12-10
 
 ### Fixed
