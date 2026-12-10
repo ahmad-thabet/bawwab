@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { buttonSecondary } from "@/components/ui";
 import { getT } from "@/i18n/server";
 import { requireAdmin } from "@/server/guards";
 import { listTemplateSettings } from "@/server/services/admin";
@@ -38,10 +39,19 @@ export default async function TemplatesPage() {
                 {tpl.manifest.key}
               </span>
             </div>
-            <TemplateToggle
-              templateKey={tpl.manifest.key}
-              enabled={settings[tpl.manifest.key] ?? true}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={`/admin/templates/preview/${encodeURIComponent(tpl.manifest.key)}?lang=${locale}`}
+                className={`${buttonSecondary} min-h-11`}
+                aria-label={`${t.app.dashboard.previewTemplate}: ${templateName(tpl, locale)}`}
+              >
+                {t.app.dashboard.previewTemplate}
+              </Link>
+              <TemplateToggle
+                templateKey={tpl.manifest.key}
+                enabled={settings[tpl.manifest.key] ?? true}
+              />
+            </div>
           </li>
         ))}
       </ul>
