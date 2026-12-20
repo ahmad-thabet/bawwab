@@ -11,6 +11,9 @@ What Bawwab does today, and what operators should know.
 - Resetting a password or disabling an account signs that user out
   everywhere. A disabled account cannot start a session.
 - Session cookies are HttpOnly, SameSite=Lax, and Secure in production.
+- Disabling a client and deleting an admin-owned event require fresh
+  confirmation for that action. Admins can use their password or, when
+  enrolled, an authenticator code or an unused recovery code.
 
 ## Guest links
 
@@ -19,8 +22,9 @@ What Bawwab does today, and what operators should know.
   with more than 30 failed lookups in a minute is blocked for a while.
 - Guest pages send `Referrer-Policy: no-referrer` and
   `Cache-Control: private, no-store`.
-- Request logs on your host contain full URLs, so they contain guest
-  codes. Check your host's log retention.
+- Request-path logs on a host or proxy may include guest codes. See
+  [guest-link codes in host logs](../SECURITY.md#guest-link-codes-in-host-logs)
+  for controls and current provider references.
 
 ## Rate limits
 

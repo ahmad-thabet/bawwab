@@ -1,6 +1,6 @@
 {
   "name": "bawwab",
-  "version": "0.13.1",
+  "version": "0.13.2",
   "private": true,
   "description": "Bawwab - open-source digital invitation system",
   "license": "MIT",
@@ -48,6 +48,7 @@
     "drizzle-kit": "^0.31.5",
     "eslint": "^9.35.0",
     "eslint-config-next": "^15.5.6",
+    "otpauth": "9.6.0",
     "postcss": "^8.5.6",
     "react-dom": "^19.3.1",
     "tailwindcss": "^3.4.17",

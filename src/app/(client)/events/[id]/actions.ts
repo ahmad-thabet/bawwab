@@ -2,7 +2,9 @@
 
 import { updateEvent } from "@/server/services/events";
 import { uploadImage } from "@/server/services/uploads";
-import { requireUser } from "@/server/guards";
+import { headers } from "next/headers";
+import { confirmAdminMutation, type AdminProof } from "@/server/admin-confirmation";
+import { requireAdmin, requireUser } from "@/server/guards";
 import { consumeRateLimit } from "@/server/rate-limit";
 
 export type SaveState = {
@@ -90,9 +92,14 @@ export async function uploadImageAction(
 }
 
 /** Permanently deletes the event with its guests and images (v0.8.0). */
-export async function deleteEventAction(id: string): Promise<SaveState> {
+export async function deleteEventAction(id: string, proof?: AdminProof): Promise<SaveState> {
   const user = await requireUser();
   const { deleteEventAndData } = await import("@/server/services/privacy");
+  if (user.role === "admin") {
+    const admin = await requireAdmin();
+    const result = await confirmAdminMutation(admin, await headers(), proof, () => deleteEventAndData(id, admin.id));
+    return result === "ok" ? { status: "saved" } : { status: "error", error: result };
+  }
   const ok = await deleteEventAndData(id, user.id);
   return ok ? { status: "saved" } : { status: "error", error: "not_found" };
 }
