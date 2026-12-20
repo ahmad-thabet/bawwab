@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 
 import { setLocaleAction } from "@/i18n/actions";
 import { useI18n } from "@/i18n/provider";
@@ -11,11 +11,13 @@ export function LocaleSwitcher() {
   const { locale, t } = useI18n();
   const router = useRouter();
   const [pending, start] = useTransition();
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const target = locale === "ar" ? "en" : "ar";
   return (
     <button
       type="button"
-      disabled={pending}
+      disabled={!ready || pending}
       lang={target}
       aria-label={t.app.common.switchLanguage}
       onClick={() =>

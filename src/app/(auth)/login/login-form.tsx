@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { authClient } from "@/lib/auth-client";
 import { useI18n } from "@/i18n/provider";
@@ -13,6 +13,8 @@ export function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [needCode, setNeedCode] = useState(false);
   const [useBackup, setUseBackup] = useState(false);
 
@@ -112,7 +114,7 @@ export function LoginForm() {
       )}
       <button
         type="submit"
-        disabled={pending}
+        disabled={!ready || pending}
         className={`${buttonPrimary} w-full`}
       >
         {pending ? a.signingIn : a.signIn}

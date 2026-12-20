@@ -21,7 +21,7 @@ async function signIn(page: Page) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: /sign in/i }).click();
-  await page.waitForURL("**/admin");
+  await expect(page).toHaveURL(/\/admin$/, { timeout: 15_000 });
 }
 
 async function makeFixture(key: string, locale: "en" | "ar") {
@@ -51,9 +51,14 @@ for (const locale of ["en", "ar"] as const) {
   test(`preview parity and stable links for ${locale}`, async ({ page, browser, baseURL }) => {
     const { listTemplates } = (tsxRequire("../../src/templates", __filename) as typeof import("../../src/templates"));
     const { addGuest, revokeGuest } = (tsxRequire("../../src/server/services/guests", __filename) as typeof import("../../src/server/services/guests"));
-    const { updateEvent } = (tsxRequire("../../src/server/services/events", __filename) as typeof import("../../src/server/services/events"));
+    const { createEvent, updateEvent } = (tsxRequire("../../src/server/services/events", __filename) as typeof import("../../src/server/services/events"));
     const { publishEvent, unpublishEvent } = (tsxRequire("../../src/server/services/publish", __filename) as typeof import("../../src/server/services/publish"));
     await signIn(page);
+    const incomplete = await createEvent({ ownerId, templateKey: "wedding-classic", title: "Draft fixture", locale });
+    if (!incomplete.ok) throw new Error("Draft fixture failed");
+    const draftPreview = await page.goto(`/preview/${incomplete.event.id}`);
+    expect(draftPreview?.status()).toBe(200);
+    await expect(page.getByText(ar ? "أكمل الحقول المطلوبة لعرض معاينة الدعوة." : "Complete the required fields to preview your invitation.")).toBeVisible();
     const publicContext = await browser.newContext({ baseURL, viewport: { width: 360, height: 800 } });
     const publicPage = await publicContext.newPage();
     for (const template of listTemplates()) {
