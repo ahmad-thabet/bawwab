@@ -14,11 +14,12 @@ export type RsvpFormState = {
     | "rate_limited";
   saved?: boolean;
   confirmedStatus?: "yes" | "no";
+  revision?: number;
 };
 
 export async function submitRsvpAction(
   code: string,
-  _prev: RsvpFormState,
+  prev: RsvpFormState,
   formData: FormData,
 ): Promise<RsvpFormState> {
   const headerList = await headers();
@@ -34,5 +35,5 @@ export async function submitRsvpAction(
     note: String(formData.get("note") ?? ""),
   });
   if (!result.ok) return { error: result.error };
-  return { saved: true, confirmedStatus: result.rsvp.status === "yes" ? "yes" : "no" };
+  return { saved: true, confirmedStatus: result.rsvp.status === "yes" ? "yes" : "no", revision: (prev.revision ?? 0) + 1 };
 }
