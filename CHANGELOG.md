@@ -4,6 +4,19 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.13.2] - 2026-12-20
+
+"Hardening":
+
+### Fixed
+- Disabling a client account and deleting an admin-owned event require fresh
+  password or enrolled second-factor confirmation (#160).
+
+### Documentation
+- Explain guest-link codes, retention, redaction and log access (#159).
+- Document optional sender DNS setup and test delivery (#163). No providers
+  were activated. Physical authenticator and phone checks remain unverified.
+
 ## [0.13.1] - 2026-12-20
 
 "Door Ready":
