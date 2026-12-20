@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { IcsDownloadLink } from "@/components/event-links";
 import { buttonPrimary, inputClass, labelClass } from "@/components/ui";
 import type { Rsvp } from "@/server/services/rsvp";
 
@@ -58,12 +59,14 @@ export function RsvpForm({
   code,
   locale,
   existing,
+  icsUrl,
   maxPartySize,
   deadline,
 }: {
   code: string;
   locale: "en" | "ar";
   existing: Pick<Rsvp, "status" | "partySize" | "note"> | null;
+  icsUrl: string | null;
   maxPartySize: number | null;
   deadline: Date | null;
 }) {
@@ -71,6 +74,7 @@ export function RsvpForm({
   const action = submitRsvpAction.bind(null, code);
   const [state, formAction] = useActionState<RsvpFormState, FormData>(action, {});
   const cap = maxPartySize ?? 10;
+  const attending = (state.confirmedStatus ?? existing?.status) === "yes";
   const invalidParty = state.error === "invalid_input";
   const deadlinePassed = deadline != null && new Date(deadline) < new Date();
 
@@ -92,6 +96,11 @@ export function RsvpForm({
         <p role="status" className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-center text-sm text-brand-800">
           {t.thanks}
         </p>
+      )}
+      {attending && icsUrl && (
+        <div className="mt-3 text-center">
+          <IcsDownloadLink url={icsUrl} locale={locale} />
+        </div>
       )}
       {state.error && (
         <p id="rsvp-error" role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-center text-sm text-red-800">

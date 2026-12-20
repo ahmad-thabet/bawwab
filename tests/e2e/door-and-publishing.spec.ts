@@ -3,6 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { require as tsxRequire } from "tsx/cjs/api";
 
 import { addFixtureSession } from "./auth-fixture";
+import arMessages from "../../src/i18n/messages/ar.json";
+import enMessages from "../../src/i18n/messages/en.json";
 
 process.env.AUTH_SECRET ??= "e2e-secret-e2e-secret-e2e-secret";
 const email = `e2e-door-${crypto.randomUUID()}@example.invalid`;
@@ -155,48 +157,74 @@ for (const locale of ["en", "ar"] as const) {
   });
 }
 
-test("reads a fixture QR from a simulated camera without a connection", async ({ page, context }) => {
-  const { default: QRCode } = await import("qrcode");
-  const { createDoorLink } = (tsxRequire("../../src/server/services/checkin", __filename) as typeof import("../../src/server/services/checkin"));
-  const { addGuest } = (tsxRequire("../../src/server/services/guests", __filename) as typeof import("../../src/server/services/guests"));
-  const { event } = await makeFixture("wedding-classic", "en");
-  const made = await addGuest(event.id, ownerId, { name: "Test Guest Camera" });
-  const door = await createDoorLink(event.id, ownerId);
-  if (!made.ok || !made.guest || !door) throw new Error("Camera fixture failed");
-  const guest = made.guest;
-  const url = await QRCode.toDataURL(guest.code, { width: 320 });
-  await context.addInitScript((fixtureUrl) => {
-    Object.defineProperty(navigator.mediaDevices, "getUserMedia", { value: async () => {
-      const frame = document.createElement("canvas");
-      frame.width = frame.height = 320;
-      const image = new Image();
-      image.src = fixtureUrl;
-      await image.decode();
-      const graphics = frame.getContext("2d")!;
-      const stream = frame.captureStream(10);
-      // Redraw several frames so the captured stream is live when video starts.
-      const timer = window.setInterval(() => {
-        if (stream.getTracks().some((track) => track.readyState === "live")) graphics.drawImage(image, 0, 0);
-        else window.clearInterval(timer);
-      }, 100);
-      return stream;
-    } });
-  }, url);
-  await page.goto(`/door/${door.token}`);
-  await page.getByRole("button", { name: "Save list for offline use" }).click();
-  await expect(page.getByText("Waiting to send: 0")).toBeVisible();
-  try {
-    await context.setOffline(true);
-    await page.getByRole("button", { name: "Scan QR code" }).click();
-    await expect(page.getByText("Test Guest Camera")).toBeVisible();
-    await page.getByRole("button", { name: "Check in", exact: true }).click();
-    await expect(page.getByText("Waiting to send: 1")).toBeVisible();
-  } finally {
-    await context.setOffline(false);
-  }
-  await expect(page.getByText("Waiting to send: 0")).toBeVisible();
-  const code = page.getByRole("textbox", { name: "Guest code" });
-  await code.fill(guest.code);
-  await code.press("Enter");
-  await expect(page.getByText("Already checked in", { exact: false })).toBeVisible();
-});
+for (const locale of ["en", "ar"] as const) {
+  const d = (locale === "ar" ? arMessages : enMessages).app.door;
+  test(`reads a fixture QR offline and retries interrupted sync (${locale})`, async ({ page, context, baseURL }) => {
+    const { default: QRCode } = await import("qrcode");
+    const { createDoorLink } = (tsxRequire("../../src/server/services/checkin", __filename) as typeof import("../../src/server/services/checkin"));
+    const { addGuest } = (tsxRequire("../../src/server/services/guests", __filename) as typeof import("../../src/server/services/guests"));
+    const { event } = await makeFixture("wedding-classic", locale);
+    const made = await addGuest(event.id, ownerId, { name: "Test Guest Camera" });
+    const door = await createDoorLink(event.id, ownerId);
+    if (!made.ok || !made.guest || !door) throw new Error("Camera fixture failed");
+    const guest = made.guest;
+    const url = await QRCode.toDataURL(guest.code, { width: 320 });
+    await context.addInitScript((fixtureUrl) => {
+      Object.defineProperty(navigator.mediaDevices, "getUserMedia", { value: async () => {
+        const frame = document.createElement("canvas");
+        frame.width = frame.height = 320;
+        const image = new Image();
+        image.src = fixtureUrl;
+        await image.decode();
+        const graphics = frame.getContext("2d")!;
+        const stream = frame.captureStream(10);
+        // Redraw several frames so the captured stream is live when video starts.
+        const timer = window.setInterval(() => {
+          if (stream.getTracks().some((track) => track.readyState === "live")) graphics.drawImage(image, 0, 0);
+          else window.clearInterval(timer);
+        }, 100);
+        return stream;
+      } });
+    }, url);
+    const path = `/door/${door.token}`;
+    await context.addCookies([{ name: "bw_locale", value: locale, url: baseURL! }]);
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(path);
+    await page.getByRole("status").filter({ hasText: d.onlineNow }).waitFor();
+    await page.getByRole("button", { name: d.saveList }).click();
+    await expect(page.getByText(d.pending.replace("{n}", "0"))).toBeVisible();
+    let firstSendFailed = false;
+    await page.route((requestUrl) => requestUrl.pathname === path, async (route) => {
+      if (!firstSendFailed && route.request().method() === "POST") {
+        firstSendFailed = true;
+        await route.abort("failed");
+      } else {
+        await route.continue();
+      }
+    });
+    try {
+      await context.setOffline(true);
+      await expect(page.getByText(d.offlineNow)).toBeVisible();
+      await page.getByRole("button", { name: d.scan }).click();
+      await expect(page.getByText("Test Guest Camera")).toBeVisible();
+      await page.getByRole("button", { name: d.checkIn, exact: true }).click();
+      await expect(page.getByText(d.pending.replace("{n}", "1"))).toBeVisible();
+    } finally {
+      await context.setOffline(false);
+    }
+    await expect(page.getByText(d.syncFailed)).toBeVisible();
+    await expect(page.getByText(d.pending.replace("{n}", "1"))).toBeVisible();
+    await expect(page.getByText(`${d.lastSynced} ${d.notSynced}`)).toBeVisible();
+    await page.getByRole("button", { name: d.retrySync }).click();
+    await expect(page.getByText(d.pending.replace("{n}", "0"))).toBeVisible();
+    const lastSync = page.getByText(d.lastSynced, { exact: false });
+    await expect(lastSync).not.toContainText(d.notSynced);
+    const savedSync = await lastSync.innerText();
+    await page.reload();
+    await expect(lastSync).toHaveText(savedSync);
+    const code = page.getByRole("textbox", { name: d.codeLabel });
+    await code.fill(guest.code);
+    await code.press("Enter");
+    await expect(page.getByText(d.duplicate)).toBeVisible();
+  });
+}

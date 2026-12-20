@@ -13,6 +13,7 @@ export type RsvpFormState = {
     | "invalid_input"
     | "rate_limited";
   saved?: boolean;
+  confirmedStatus?: "yes" | "no";
 };
 
 export async function submitRsvpAction(
@@ -33,5 +34,5 @@ export async function submitRsvpAction(
     note: String(formData.get("note") ?? ""),
   });
   if (!result.ok) return { error: result.error };
-  return { saved: true };
+  return { saved: true, confirmedStatus: result.rsvp.status === "yes" ? "yes" : "no" };
 }
