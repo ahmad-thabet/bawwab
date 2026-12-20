@@ -11,7 +11,7 @@ import { ClientRow } from "./client-row";
 export const dynamic = "force-dynamic";
 
 export default async function ClientsPage() {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const { t } = await getT();
   const a = t.app.admin;
   const [clients, packages] = await Promise.all([listClients(), listPackages()]);
@@ -43,6 +43,7 @@ export default async function ClientsPage() {
           <ClientRow
             key={client.id}
             client={client}
+            allowTwoFactor={admin.twoFactorEnabled}
             packageName={subs.get(client.id) ?? null}
             packages={packages.map((p) => ({ id: p.id, name: p.name }))}
           />

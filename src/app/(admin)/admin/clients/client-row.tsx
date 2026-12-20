@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { AdminConfirmDialog } from "@/components/admin-confirm-dialog";
+
 import type { ClientRow as Client } from "@/server/services/admin";
 
 import { adminError } from "@/i18n/admin-errors";
@@ -24,8 +26,10 @@ export function ClientRow({
   client,
   packageName,
   packages,
+  allowTwoFactor,
 }: {
   client: Client;
+  allowTwoFactor: boolean;
   packageName: string | null;
   packages: { id: string; name: string }[];
 }) {
@@ -119,22 +123,30 @@ export function ClientRow({
           >
             {a.newInvoice}
           </button>
-          <button
-            type="button"
-            className={btn}
-            onClick={async () => {
-              await setDisabledAction(client.id, !client.disabled);
-              setMessage(client.disabled ? a.enabledMsg : a.disabledMsg);
-            }}
-          >
-            {client.disabled ? a.enable : a.disable}
-          </button>
+          {client.disabled ? (
+            <button type="button" className={btn} onClick={async () => {
+              const result = await setDisabledAction(client.id, false);
+              setMessage(result === "ok" ? a.enabledMsg : t.app.adminConfirm.failed);
+            }}>{a.enable}</button>
+          ) : (
+            <AdminConfirmDialog
+              className={btn}
+              actionLabel={a.disable}
+              detail={t.app.adminConfirm.disableClient}
+              allowTwoFactor={allowTwoFactor}
+              onConfirm={async (proof) => {
+                const result = await setDisabledAction(client.id, true, proof);
+                if (result === "ok") setMessage(a.disabledMsg);
+                return result;
+              }}
+            />
+          )}
         </div>
       </div>
       {invite?.error && <p className="mt-1 text-xs text-red-600">{adminError(t, invite.error)}</p>}
       {invite?.ok && <InviteBox state={invite} />}
       {showInvoiceForm && <InvoiceForm userId={client.id} packages={packages} />}
-      {message && <p className="mt-1 text-xs text-stone-500">{message}</p>}
+      {message && <p role="status" className="mt-1 text-xs text-stone-500">{message}</p>}
     </li>
   );
 }

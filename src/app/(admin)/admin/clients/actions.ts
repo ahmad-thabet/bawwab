@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 
 import { getMessages, isLocale } from "@/i18n";
 import { requestAppUrl } from "@/server/app-url";
+import { confirmAdminMutation, type AdminProof, type ConfirmationResult } from "@/server/admin-confirmation";
 import { requireAdmin } from "@/server/guards";
 import { isEmailConfigured, sendEmail } from "@/server/email";
 import {
@@ -137,10 +139,15 @@ export async function resetPasswordAction(
 export async function setDisabledAction(
   userId: string,
   disabled: boolean,
-): Promise<void> {
+  proof?: AdminProof,
+): Promise<ConfirmationResult> {
   const admin = await requireAdmin();
-  await setClientDisabled(admin.id, userId, disabled);
-  revalidatePath("/admin/clients");
+  const apply = async () => (await setClientDisabled(admin.id, userId, disabled)).ok;
+  const result = disabled
+    ? await confirmAdminMutation(admin, await headers(), proof, apply)
+    : await apply() ? "ok" : "failed";
+  if (result === "ok") revalidatePath("/admin/clients");
+  return result;
 }
 
 export async function assignPackageAction(
