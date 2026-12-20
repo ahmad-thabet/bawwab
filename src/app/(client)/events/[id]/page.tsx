@@ -47,7 +47,7 @@ export default async function EventEditorPage({
       slug={event.slug}
       appUrl={await requestAppUrl()}
     />
-      <DeleteEvent eventId={event.id} />
+      <DeleteEvent eventId={event.id} admin={user.role === "admin"} allowTwoFactor={user.twoFactorEnabled} />
     </>
   );
 }

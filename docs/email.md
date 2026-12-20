@@ -27,15 +27,37 @@ If both providers are set, Resend wins.
 
 ### Resend
 
-1. Create an API key at resend.com (free tier covers this volume).
-2. Verify the sending domain, or use their test domain while trying it out.
-3. Set `RESEND_API_KEY` and `EMAIL_FROM` in the Vercel project env.
+1. Create an API key at Resend for a dedicated sending domain or subdomain.
+2. Follow [Resend's domain verification guide](https://resend.com/docs/add-a-domain)
+   and copy the DNS records from your domain dashboard. Wait until it says
+   Verified before using that address as `EMAIL_FROM`.
+3. For an intentional opt-in, set `RESEND_API_KEY` and `EMAIL_FROM` as private
+   environment variables on the deployment that should send. Leave them unset
+   on deployments that should not send.
 
 ### SMTP
 
 Any SMTP provider works (transactional providers, a mailbox provider, or a
 self-hosted relay). Put the full connection string in `SMTP_URL`, including
 credentials: `smtps://user:password@smtp.provider.example:465`.
+
+## Verify your sender before inviting guests
+
+1. Verify SPF and DKIM using the records your actual provider gives you. SPF
+   lists authorized senders; DKIM lets receivers check the message's signature.
+   Reuse the existing SPF policy when the provider uses the same DNS name; do
+   not publish multiple SPF TXT policies at one name.
+2. Check that the visible From domain aligns with SPF or DKIM under your
+   domain's DMARC policy. Work with the domain owner before changing an existing
+   policy, since it may apply to other senders. See [Resend's DMARC guide](https://resend.com/docs/dashboard/domains/dmarc)
+   for a monitoring-first example and report handling.
+3. Use a separate test deployment with dummy guest data and a test inbox you
+   control. Send a single test invitation after opting in, then inspect the inbox
+   and the message's authentication results for SPF, DKIM and DMARC. If any
+   check fails, fix the DNS or sender address before sending to guests. Do not
+   enable reminders just to test delivery.
+
+This guide does not turn on email, configure a domain, or send a message.
 
 ## Notes
 

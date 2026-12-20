@@ -633,6 +633,21 @@
       "empty": "No guests yet, so there is nothing to summarize.",
       "back": "Back to editor"
     },
+    "adminConfirm": {
+      "title": "Confirm this admin action",
+      "method": "Confirm using",
+      "password": "Your current password",
+      "totp": "Authenticator code",
+      "backup": "Recovery code",
+      "confirm": "Confirm action",
+      "cancel": "Cancel",
+      "pending": "Checking…",
+      "invalid": "That confirmation did not work. Try again.",
+      "limited": "Too many attempts. Wait a minute and try again.",
+      "failed": "No change was made. Try again.",
+      "disableClient": "This disables the account and signs it out.",
+      "deleteEvent": "This permanently deletes the event, guest list, and responses."
+    },
     "deleteEvent": {
       "start": "Delete this event",
       "warning": "This permanently deletes the event, its guests, RSVPs and uploaded images. It cannot be undone.",
