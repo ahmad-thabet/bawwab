@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { useI18n } from "@/i18n/provider";
 import { fmt, plural } from "@/i18n/format";
@@ -19,6 +19,8 @@ export function AddGuestForm({ eventId, groups }: { eventId: string; groups: str
   const { t } = useI18n();
   const g = t.app.guests;
   const [error, setError] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -58,7 +60,7 @@ export function AddGuestForm({ eventId, groups }: { eventId: string; groups: str
         <input name="remindOptIn" type="checkbox" />
         {g.remindOptIn}
       </label>
-      <button type="submit" className={buttonPrimary}>
+      <button type="submit" disabled={!ready} className={buttonPrimary}>
         {g.addGuest}
       </button>
     </form>

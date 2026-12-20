@@ -9,18 +9,17 @@ import { useI18n } from "@/i18n/provider";
 import { isActive, type NavItem } from "./nav-items";
 import { buttonSecondary } from "./ui";
 
-function AdminLinks({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
+function AdminLinks({ items, inDrawer = false }: { items: NavItem[]; inDrawer?: boolean }) {
   const { t } = useI18n();
   const pathname = usePathname();
   return (
-    <nav aria-label={t.app.nav2.mainNav} className={onNavigate ? "grid gap-1" : "flex flex-wrap gap-1"}>
+    <nav aria-label={t.app.nav2.mainNav} className={inDrawer ? "grid gap-1" : "flex flex-wrap gap-1"}>
       {items.map(({ href, label }) => {
         const active = isActive(pathname, href, items);
         return (
           <Link
             key={href}
             href={href}
-            onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 ${
               active ? "bg-brand-50 text-brand-800" : "text-stone-700 hover:bg-stone-100"
@@ -86,7 +85,7 @@ export function AdminNav({ items, controls }: { items: NavItem[]; controls: Reac
                 {t.app.nav2.close}
               </button>
             </div>
-            <AdminLinks items={items} onNavigate={close} />
+            <AdminLinks items={items} inDrawer />
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-stone-200 pt-3 [&_button]:min-h-11">
               {controls}
             </div>
