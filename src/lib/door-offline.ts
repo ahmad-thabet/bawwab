@@ -16,6 +16,7 @@ export type DoorCache = {
   savedAt: string;
   queue: QueueItem[];
   reviewCount?: number;
+  lastSyncedAt?: string;
 };
 
 export type LocalResult =
@@ -67,4 +68,10 @@ export function rejectSynced(cache: DoorCache, code: string): DoorCache {
     queue: cache.queue.filter((item) => item.code !== code),
     reviewCount: (cache.reviewCount ?? 0) + 1,
   };
+}
+
+/** Record a time only when an actual queued send completed without pending work or rejection. */
+export function recordOfflineSync(cache: DoorCache, complete: boolean, now = new Date()): DoorCache {
+  if (!complete || cache.queue.length) return cache;
+  return { ...cache, lastSyncedAt: now.toISOString() };
 }

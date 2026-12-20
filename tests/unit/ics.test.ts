@@ -46,4 +46,13 @@ describe("buildIcs", () => {
     const ics = buildIcs({ uid: "a@b", title: "x".repeat(200), date: "2026-07-10", now });
     for (const line of ics.split("\r\n")) expect(Buffer.byteLength(line)).toBeLessThanOrEqual(75);
   });
+
+  it("preserves a long Arabic title with emoji across UTF-8 line folds", () => {
+    const title = "مناسبة تجريبية 🎉".repeat(18);
+    const ics = buildIcs({ uid: "fixture@bawwab", title, date: "2027-01-20", now });
+    for (const line of ics.split("\r\n")) expect(Buffer.byteLength(line)).toBeLessThanOrEqual(75);
+    const transmitted = Buffer.from(ics, "utf8").toString("utf8");
+    expect(transmitted.replaceAll("\r\n ", "")).toContain(`SUMMARY:${title}`);
+  });
+
 });
