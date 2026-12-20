@@ -4,6 +4,21 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.14.0] - 2026-12-20
+
+"Smoother Door":
+
+### Added
+- Door connectivity, pending check-ins, last successful offline sync, and
+  retry feedback (#185).
+- Keyboard-accessible calendar download after a Yes RSVP in English and
+  Arabic, with no guest identity in the file (#186).
+
+### Documentation
+- A preview-only plan for a future nonce-based CSP (#164). The current policy,
+  production settings and providers are unchanged. Physical device and calendar
+  app checks remain unverified.
+
 ## [0.13.2] - 2026-12-20
 
 "Hardening":
