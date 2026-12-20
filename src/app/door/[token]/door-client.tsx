@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import jsQR from "jsqr";
 
 import { buttonPrimary, buttonSecondary, inputClass } from "@/components/ui";
 import { fmt } from "@/i18n/format";
@@ -50,13 +51,15 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
   const [matches, setMatches] = useState<Guest[]>([]);
   const [scanning, setScanning] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
-  const stream = useRef<MediaStream | null>(null);
+  const codeInput = useRef<HTMLInputElement>(null);
+  const [cameraAvailable, setCameraAvailable] = useState<boolean | null>(null);
+  const [cameraFailed, setCameraFailed] = useState(false);
   const [cache, setCache] = useState<DoorCache | null>(null);
   const [online, setOnline] = useState(true);
   const syncInProgress = useRef(false);
   const [lostCount, setLostCount] = useState(0);
   const cacheRef = useRef<DoorCache | null>(null);
-  const canScan = typeof window !== "undefined" && "BarcodeDetector" in window;
+
 
   function saveCache(next: DoorCache | null) {
     cacheRef.current = next;
@@ -176,6 +179,7 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
 
   useEffect(() => {
     setOnline(navigator.onLine);
+    setCameraAvailable(Boolean(navigator.mediaDevices?.getUserMedia));
     const raw = localStorage.getItem(storageKey(token));
     if (raw) {
       try {
@@ -208,32 +212,55 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
   useEffect(() => {
     if (!scanning) return;
     let stop = false;
+    let media: MediaStream | undefined;
+    const reportFailure = () => {
+      if (stop) return;
+      setCameraFailed(true);
+      setScanning(false);
+      codeInput.current?.focus();
+    };
     (async () => {
       try {
-        const media = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        stream.current = media;
-        if (video.current) {
-          video.current.srcObject = media;
-          await video.current.play();
+        media = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } } });
+        if (stop) {
+          media.getTracks().forEach((track) => track.stop());
+          return;
         }
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const detector = new (window as any).BarcodeDetector({ formats: ["qr_code"] });
-        while (!stop && video.current) {
-          const found = await detector.detect(video.current).catch(() => []);
-          if (found.length > 0) {
-            setScanning(false);
-            await lookup(String(found[0].rawValue));
-            break;
+        media.getVideoTracks().forEach((track) => track.addEventListener("ended", reportFailure, { once: true }));
+        const frame = video.current;
+        if (!frame) return;
+        frame.srcObject = media;
+        await frame.play();
+        // Use a small local frame: scan remains available offline and on browsers
+        // without BarcodeDetector. Frames never leave this device.
+        const canvas = document.createElement("canvas");
+        const pixels = canvas.getContext("2d", { willReadFrequently: true });
+        if (!pixels) throw new Error("Camera frame unavailable");
+        while (!stop) {
+          if (frame.readyState >= 2 && frame.videoWidth && frame.videoHeight) {
+            const scale = Math.min(1, 640 / Math.max(frame.videoWidth, frame.videoHeight));
+            const width = Math.max(1, Math.round(frame.videoWidth * scale));
+            const height = Math.max(1, Math.round(frame.videoHeight * scale));
+            if (canvas.width !== width) canvas.width = width;
+            if (canvas.height !== height) canvas.height = height;
+            pixels.drawImage(frame, 0, 0, width, height);
+            const image = pixels.getImageData(0, 0, width, height);
+            const qr = jsQR(image.data, width, height);
+            if (qr) {
+              setScanning(false);
+              await lookup(qr.data);
+              break;
+            }
           }
-          await new Promise((r) => setTimeout(r, 300));
+          await new Promise((resolve) => setTimeout(resolve, 250));
         }
       } catch {
-        setScanning(false);
+        reportFailure();
       }
     })();
     return () => {
       stop = true;
-      stream.current?.getTracks().forEach((tr) => tr.stop());
+      media?.getTracks().forEach((track) => track.stop());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scanning]);
@@ -259,7 +286,7 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
           {cache && (
             <>
               <p>{d.cacheWarning}</p>
-              <p>{fmt(d.listSavedAt, { time: new Date(cache.savedAt).toLocaleString(locale) })}</p>
+              <p>{d.listSavedAt}{" "}<bdi className="whitespace-nowrap">{new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" }).format(new Date(cache.savedAt))}</bdi></p>
               <p className="mt-1">{fmt(d.pending, { n: cache.queue.length })}</p>
             </>
           )}
@@ -293,8 +320,9 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
         className="flex gap-2"
       >
         <input
+          ref={codeInput}
           aria-label={d.codeLabel}
-          className={inputClass}
+          className={`${inputClass} min-w-0`}
           dir="ltr"
           autoComplete="off"
           autoCapitalize="off"
@@ -302,16 +330,22 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
           onChange={(e) => setCode(e.target.value)}
           placeholder={d.codeLabel}
         />
-        <button type="submit" className={buttonPrimary}>
+        <button type="submit" className={`${buttonPrimary} shrink-0 whitespace-nowrap`}>
           {d.lookup}
         </button>
       </form>
-      {canScan && (
-        <button type="button" className={buttonSecondary} onClick={() => setScanning((s) => !s)}>
+      {cameraAvailable && (
+        <button type="button" className={buttonSecondary} onClick={() => {
+          setCameraFailed(false);
+          setScanning((s) => !s);
+        }}>
           {scanning ? d.stopScan : d.scan}
         </button>
       )}
-      {scanning && <video ref={video} playsInline muted className="w-full rounded-xl bg-black" />}
+      {(cameraFailed || cameraAvailable === false) && (
+        <p role="status" className="text-sm">{cameraFailed ? d.cameraFailed : d.cameraUnavailable}</p>
+      )}
+      {scanning && <video ref={video} playsInline muted aria-label={d.scan} className="w-full rounded-xl bg-black" />}
       <div>
         <input
           aria-label={d.searchLabel}
@@ -320,8 +354,12 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
           value={query}
           onChange={async (e) => {
             setQuery(e.target.value);
-            const r = await doorSearchAction(token, e.target.value);
-            setMatches("guests" in r && r.guests ? r.guests : []);
+            try {
+              const r = await doorSearchAction(token, e.target.value);
+              setMatches("guests" in r && r.guests ? r.guests : []);
+            } catch {
+              setMatches([]);
+            }
           }}
         />
         <ul className="mt-2 space-y-1">

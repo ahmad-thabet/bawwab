@@ -22,5 +22,9 @@ export default async function PreviewPage({
   if (!template) notFound();
   const content = validateContent(template.manifest, JSON.parse(event.content));
   const locale = isLocale(event.locale) ? event.locale : "en";
-  return <template.Component content={content} locale={locale} />;
+  return (
+    <main lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+      <article><template.Component content={content} locale={locale} /></article>
+    </main>
+  );
 }

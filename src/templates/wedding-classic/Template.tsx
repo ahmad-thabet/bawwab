@@ -12,7 +12,7 @@ export function WeddingClassic({ content, guestName, locale }: TemplateProps) {
       dir={isAr ? "rtl" : "ltr"}
       className="flex min-h-screen flex-col items-center justify-center bg-[#faf7f2] p-8 text-center text-neutral-800"
     >
-      <p className="text-sm tracking-[0.3em] uppercase" style={{ color: accent }}>
+      <p className="text-sm tracking-[0.3em] uppercase text-neutral-800">
         {isAr ? "دعوة زفاف" : "Wedding Invitation"}
       </p>
       {guestName ? (
