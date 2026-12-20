@@ -1,36 +1,22 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { require as tsxRequire } from "tsx/cjs/api";
+
+import { addFixtureSession } from "./auth-fixture";
 
 process.env.AUTH_SECRET ??= "e2e-secret-e2e-secret-e2e-secret";
 const email = `e2e-door-${crypto.randomUUID()}@example.invalid`;
 const password = "password-123";
 let ownerId: string;
-let adminCookies: Awaited<ReturnType<BrowserContext["cookies"]>>;
 
-test.beforeAll(async ({ browser, baseURL }) => {
+test.beforeAll(async () => {
   const { eq } = await import("drizzle-orm");
   const { getDb, schema } = (tsxRequire("../../src/server/db", __filename) as typeof import("../../src/server/db"));
   const { createAdminUser } = (tsxRequire("../../src/server/services/setup", __filename) as typeof import("../../src/server/services/setup"));
   await createAdminUser({ name: "Test Event Owner", email, password });
   const [owner] = await getDb().select().from(schema.user).where(eq(schema.user.email, email));
   ownerId = owner.id;
-  const context = await browser.newContext({ baseURL });
-  try {
-    await signIn(await context.newPage());
-    adminCookies = await context.cookies();
-  } finally {
-    await context.close();
-  }
 });
-
-async function signIn(page: Page) {
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: /sign in/i }).click();
-  await expect(page).toHaveURL(/\/admin$/, { timeout: 15_000 });
-}
 
 async function makeFixture(key: string, locale: "en" | "ar") {
   const { getTemplate } = (tsxRequire("../../src/templates", __filename) as typeof import("../../src/templates"));
@@ -61,7 +47,7 @@ for (const locale of ["en", "ar"] as const) {
     const { addGuest, revokeGuest } = (tsxRequire("../../src/server/services/guests", __filename) as typeof import("../../src/server/services/guests"));
     const { createEvent, updateEvent } = (tsxRequire("../../src/server/services/events", __filename) as typeof import("../../src/server/services/events"));
     const { publishEvent, unpublishEvent } = (tsxRequire("../../src/server/services/publish", __filename) as typeof import("../../src/server/services/publish"));
-    await context.addCookies(adminCookies);
+    await addFixtureSession(context, baseURL, email, password);
     const incomplete = await createEvent({ ownerId, templateKey: "wedding-classic", title: "Draft fixture", locale });
     if (!incomplete.ok) throw new Error("Draft fixture failed");
     const draftPreview = await page.goto(`/preview/${incomplete.event.id}`);

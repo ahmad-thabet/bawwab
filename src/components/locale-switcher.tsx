@@ -26,7 +26,7 @@ export function LocaleSwitcher() {
           router.refresh();
         })
       }
-      className="rounded-full px-3 py-1 text-sm font-medium text-stone-600 transition hover:bg-stone-100 hover:text-stone-900 disabled:opacity-50"
+      className="rounded-full px-3 py-1 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 disabled:opacity-50"
     >
       {target === "ar" ? "العربية" : "English"}
     </button>
