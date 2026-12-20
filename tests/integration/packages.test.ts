@@ -2,8 +2,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { getDb, schema } from "@/server/db";
 import { createAdminUser } from "@/server/services/setup";
-import { createEvent, updateEvent } from "@/server/services/events";
-import { addGuest, addGuests, resolveGuestCode } from "@/server/services/guests";
+import { createEvent, listEvents, updateEvent } from "@/server/services/events";
+import { addGuest, addGuests, listGuests, resolveGuestCode } from "@/server/services/guests";
 import { publishEvent } from "@/server/services/publish";
 import {
   assignPackage,
@@ -120,6 +120,26 @@ describe("packages and limits", () => {
       ok: false,
       error: "limit_exceeded",
     });
+  });
+
+  it("holds account-wide limits when manual adds, imports and event creation overlap", async () => {
+    const ownerId = await makeUser("ConcurrentLimits");
+    const pkg = await createPackage({ name: `concurrent-${stamp}`, maxEvents: 2, maxGuestsPerEvent: 2, maxTotalGuests: 2, allowedTemplates: ["wedding-classic"], personalLinks: true, csvImport: true });
+    await assignPackage(ownerId, pkg.id);
+    const create = (title: string) => createEvent({ ownerId, templateKey: "wedding-classic", title, locale: "en" });
+    const initial = await Promise.all([create("One"), create("Two"), create("Three")]);
+    expect(initial.filter((result) => result.ok)).toHaveLength(2);
+    expect(initial.filter((result) => !result.ok)).toEqual([{ ok: false, error: "limit_exceeded" }]);
+    const [a, b] = await listEvents(ownerId);
+    const imports = await Promise.all([
+      addGuest(a.id, ownerId, { name: "Test Guest 01" }),
+      addGuests(b.id, ownerId, [{ name: "Test Guest 02" }, { name: "Test Guest 03" }]),
+      addGuest(b.id, ownerId, { name: "Test Guest 04" }),
+    ]);
+    const guests = [...((await listGuests(a.id, ownerId)) ?? []), ...((await listGuests(b.id, ownerId)) ?? [])];
+    expect(guests).toHaveLength(2);
+    expect(guests.filter((guest) => ["Test Guest 02", "Test Guest 03"].includes(guest.name))).toHaveLength(imports[1].ok ? 2 : 0);
+    expect(imports.some((result) => !result.ok && result.error === "limit_exceeded")).toBe(true);
   });
 
   it("enforces feature flags and the template allow-list", async () => {

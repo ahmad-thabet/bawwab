@@ -4,6 +4,24 @@ All notable changes to Bawwab. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [0.13.1] - 2026-12-20
+
+"Door Ready":
+
+### Fixed
+- One check-in per guest when offline scanners reconnect, with the earliest valid
+  scan time and the original arrival count. Rejected offline scans are visible
+  to door staff for host review (#180, #181).
+- Event creation and guest imports stay within package limits when requests
+  overlap (#182).
+- Better Arabic and English mobile RSVP keyboard feedback, and offline QR
+  scanning without a native barcode reader (#184).
+
+### Tests
+- Bilingual preview parity for all templates, stable publish/edit links, and
+  360 px door and RSVP browser fixtures (#183, #184).
+- Physical iPhone and Android checks are not yet verified.
+
 ## [0.13.0] - 2026-12-10
 
 ### Added

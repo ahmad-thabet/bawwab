@@ -132,32 +132,40 @@ export async function doorLookup(token: string, code: string): Promise<DoorResul
 }
 
 /**
- * Records a check-in. The first one wins: a second attempt (same phone or
- * another) returns "duplicate" with the original time. `at` lets an offline
- * phone send the time it scanned, clamped to the last 3 days and not the future.
+ * Keep one check-in per guest. Replays keep the original arrival count;
+ * the earliest valid offline scan may correct the recorded time.
  */
 export async function doorCheckIn(token: string, code: string, arrived?: number, at?: Date): Promise<DoorResult> {
-  const found = await doorLookup(token, code);
-  if (found.kind !== "ok") return found;
-  const event = (await resolveDoor(token)) as DoorEvent;
-  const now = new Date();
-  const when = at && at <= now && at.getTime() > now.getTime() - 3 * DAY ? at : now;
-  const count = Math.min(100, Math.max(1, Math.floor(arrived ?? found.guest.expected)));
-  const row = await findByCode(code);
-  if (!row) return { kind: "invalid" };
-  const inserted = await getDb()
-    .insert(schema.checkin)
-    .values({ id: randomUUID(), guestId: row.guest.id, eventId: event.id, arrived: count, checkedInAt: when })
-    .onConflictDoNothing()
-    .returning();
-  if (inserted.length === 0) {
-    const again = await findByCode(code);
-    if (again?.checkin) {
-      return { kind: "duplicate", guest: toGuest(event, again), at: again.checkin.checkedInAt, arrived: again.checkin.arrived };
+  const g = await gate(token);
+  if ("error" in g) return { kind: g.error };
+  const { event } = g;
+  if (!code.trim() || code.length > 64) return { kind: "invalid" };
+  return getDb().transaction(async (tx) => {
+    const [link] = await tx.select().from(schema.doorLink)
+      .where(eq(schema.doorLink.tokenHash, hashDoorToken(token))).for("share");
+    const now = new Date();
+    if (!link || link.revokedAt || link.expiresAt <= now) return { kind: "link_invalid" };
+    const [row] = await tx.select({ guest: schema.guest, rsvp: schema.rsvpResponse })
+      .from(schema.guest)
+      .leftJoin(schema.rsvpResponse, eq(schema.rsvpResponse.guestId, schema.guest.id))
+      .where(eq(schema.guest.code, code.trim())).for("update", { of: schema.guest });
+    if (!row) return { kind: "invalid" };
+    if (row.guest.eventId !== event.id) return { kind: "wrong_event" };
+    if (row.guest.revokedAt) return { kind: "revoked" };
+    const guest = toGuest(event, { ...row, checkin: null });
+    const when = at && at <= now && at.getTime() > now.getTime() - 3 * DAY ? at : now;
+    const [prior] = await tx.select().from(schema.checkin).where(eq(schema.checkin.guestId, row.guest.id));
+    if (prior) {
+      const earliest = when < prior.checkedInAt ? when : prior.checkedInAt;
+      if (earliest !== prior.checkedInAt) {
+        await tx.update(schema.checkin).set({ checkedInAt: earliest }).where(eq(schema.checkin.id, prior.id));
+      }
+      return { kind: "duplicate", guest, at: earliest, arrived: prior.arrived };
     }
-    return { kind: "invalid" };
-  }
-  return { kind: "checked_in", guest: found.guest, at: when, arrived: count };
+    const count = Math.min(100, Math.max(1, Number.isFinite(arrived) ? Math.floor(arrived!) : guest.expected));
+    await tx.insert(schema.checkin).values({ id: randomUUID(), guestId: row.guest.id, eventId: event.id, arrived: count, checkedInAt: when });
+    return { kind: "checked_in", guest, at: when, arrived: count };
+  });
 }
 
 /** Name search inside door mode only: at least 2 characters, at most 8 results. */

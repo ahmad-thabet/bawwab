@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { useI18n } from "@/i18n/provider";
 import { fmt, plural } from "@/i18n/format";
@@ -19,6 +19,8 @@ export function AddGuestForm({ eventId, groups }: { eventId: string; groups: str
   const { t } = useI18n();
   const g = t.app.guests;
   const [error, setError] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -28,7 +30,7 @@ export function AddGuestForm({ eventId, groups }: { eventId: string; groups: str
   }
   return (
     <form onSubmit={onSubmit} className="mt-3 space-y-3">
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       <div>
         <label htmlFor="name" className={labelClass}>{g.name}</label>
         <input id="name" name="name" required className={inputClass} />
@@ -58,7 +60,7 @@ export function AddGuestForm({ eventId, groups }: { eventId: string; groups: str
         <input name="remindOptIn" type="checkbox" />
         {g.remindOptIn}
       </label>
-      <button type="submit" className={buttonPrimary}>
+      <button type="submit" disabled={!ready} className={buttonPrimary}>
         {g.addGuest}
       </button>
     </form>
@@ -112,7 +114,7 @@ export function ImportForm({ eventId }: { eventId: string }) {
       <div className="mt-3 space-y-3 text-sm">
         <h3 className="font-semibold">{p.title}</h3>
         <p>{plural(p.rows, preview.total ?? 0, locale)}</p>
-        <p className={over ? "text-red-600" : "text-stone-600"}>
+        <p role={over ? "alert" : "status"} className={over ? "text-red-600" : "text-stone-600"}>
           {preview.remaining == null
             ? p.noLimit
             : fmt(over ? p.limitOver : p.limit, { n: preview.remaining })}
@@ -153,7 +155,7 @@ export function ImportForm({ eventId }: { eventId: string }) {
             {p.back}
           </button>
         </div>
-        {message && <p className={isError ? "text-red-600" : "text-green-700"}>{message}</p>}
+        {message && <p role={isError ? "alert" : "status"} className={isError ? "text-red-600" : "text-green-700"}>{message}</p>}
       </div>
     );
   }
@@ -161,7 +163,7 @@ export function ImportForm({ eventId }: { eventId: string }) {
   return (
     <div className="mt-3 space-y-3">
       {message && (
-        <p className={`text-sm ${isError ? "text-red-600" : "text-green-700"}`}>
+        <p role={isError ? "alert" : "status"} className={`text-sm ${isError ? "text-red-600" : "text-green-700"}`}>
           {message}
         </p>
       )}

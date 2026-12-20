@@ -15,6 +15,7 @@ export type DoorCache = {
   expiresAt: string;
   savedAt: string;
   queue: QueueItem[];
+  reviewCount?: number;
 };
 
 export type LocalResult =
@@ -55,4 +56,15 @@ export function applySynced(cache: DoorCache, code: string, server: { at: string
     ? cache.guests.map((g) => (g.code === code ? { ...g, checkedIn: { at: server.at, arrived: server.arrived } } : g))
     : cache.guests;
   return { ...cache, guests, queue: cache.queue.filter((q) => q.code !== code) };
+}
+
+/** A rejected queued check-in was never committed. Remove its stale guest record. */
+export function rejectSynced(cache: DoorCache, code: string): DoorCache {
+  if (!cache.queue.some((item) => item.code === code)) return cache;
+  return {
+    ...cache,
+    guests: cache.guests.filter((guest) => guest.code !== code),
+    queue: cache.queue.filter((item) => item.code !== code),
+    reviewCount: (cache.reviewCount ?? 0) + 1,
+  };
 }

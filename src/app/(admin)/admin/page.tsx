@@ -51,7 +51,7 @@ export default async function AdminPage() {
             {requests.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-2">
                 <span>
-                  {r.name} <span className="text-stone-400">{r.email}</span>
+                  {r.name} <span className="text-stone-600">{r.email}</span>
                 </span>
                 <HandleUpgrade id={r.id} />
               </li>
@@ -64,7 +64,7 @@ export default async function AdminPage() {
             {op.nearLimit.length === 0 && <li className="text-stone-500">{o.none}</li>}
             {op.nearLimit.map((c) => (
               <li key={c.id}>
-                {c.name} <span className="text-stone-400">{c.email}</span>{" "}
+                {c.name} <span className="text-stone-600">{c.email}</span>{" "}
                 <span className="font-medium">{c.level === "full" ? o.levelFull : o.levelWarn}</span>
               </li>
             ))}
@@ -76,7 +76,7 @@ export default async function AdminPage() {
             {op.expiring.length === 0 && <li className="text-stone-500">{o.none}</li>}
             {op.expiring.map((s) => (
               <li key={s.userId}>
-                {s.name} <span className="text-stone-400">{s.email}</span> - {formatDateTime(new Date(s.endsAt), locale)}
+                {s.name} <span className="text-stone-600">{s.email}</span> - {formatDateTime(new Date(s.endsAt), locale)}
               </li>
             ))}
           </ul>
@@ -98,7 +98,7 @@ export default async function AdminPage() {
         {audit.length === 0 && <li className="text-stone-500">{a.noActions}</li>}
         {audit.map((row) => (
           <li key={row.id} className="text-stone-700">
-            <span className="text-stone-400">
+            <span className="text-stone-600">
               {formatDateTime(row.createdAt, locale)}
             </span>{" "}
             <span className="font-medium">

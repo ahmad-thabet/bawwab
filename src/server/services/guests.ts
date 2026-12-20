@@ -2,11 +2,11 @@ import { randomUUID } from "node:crypto";
 
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 
-import { getDb, schema } from "../db";
+import { getDb, schema, type Db } from "../db";
 import { newGuestCode } from "../guest-code";
 import { normalizePhone, type GuestRow } from "../csv";
 import { getEvent } from "./events";
-import { assertWithinLimit, getEffectivePackage, hasFeature } from "./packages";
+import { assertWithinLimit, getEffectivePackage, hasFeature, withPackageWrite } from "./packages";
 
 export type Guest = typeof schema.guest.$inferSelect;
 
@@ -34,17 +34,17 @@ function cleanGroup(name: string | undefined | null): string | null {
 }
 
 /** Makes sure a group row exists for each name (used by add, import, edit). */
-async function ensureGroups(eventId: string, names: (string | undefined | null)[]) {
+async function ensureGroups(eventId: string, names: (string | undefined | null)[], db: Pick<Db, "insert"> = getDb()) {
   const unique = [...new Set(names.map(cleanGroup).filter((n): n is string => !!n))];
   if (unique.length === 0) return;
-  await getDb()
+  await db
     .insert(schema.guestGroup)
     .values(unique.map((name) => ({ id: randomUUID(), eventId, name })))
     .onConflictDoNothing();
 }
 
-async function ownedEvent(eventId: string, ownerId: string) {
-  return getEvent(eventId, ownerId);
+async function ownedEvent(eventId: string, ownerId: string, db?: Pick<Db, "select">) {
+  return getEvent(eventId, ownerId, db);
 }
 
 export async function listGuests(
@@ -70,32 +70,34 @@ export async function addGuest(
   ownerId: string,
   input: GuestRow,
 ): Promise<GuestResult> {
-  if (!(await ownedEvent(eventId, ownerId))) {
-    return { ok: false, error: "event_not_found" };
-  }
-  // Package enforcement (plan M8): guest limit (an expired package
-  // reports no_subscription), then the personal-links flag.
-  const within = await assertWithinLimit(ownerId, "add_guests", 1, eventId);
-  if (!within.ok) return { ok: false, error: within.error };
-  if (!(await hasFeature(ownerId, "personal_links"))) {
-    return { ok: false, error: "feature_disabled" };
-  }
-  await ensureGroups(eventId, [input.group]);
-  const rows = await getDb()
-    .insert(schema.guest)
-    .values({
-      id: randomUUID(),
-      eventId,
-      name: input.name,
-      group: cleanGroup(input.group),
-      notes: input.notes,
-      phone: normalizePhone(input.phone),
-      email: cleanEmail(input.email),
-      remindOptIn: Boolean(input.remindOptIn && cleanEmail(input.email)),
-      code: newGuestCode(),
-    })
-    .returning();
-  return { ok: true, guest: rows[0] };
+  return withPackageWrite(ownerId, async (db): Promise<GuestResult> => {
+    if (!(await ownedEvent(eventId, ownerId, db))) {
+      return { ok: false, error: "event_not_found" };
+    }
+    // Package enforcement (plan M8): guest limit (an expired package
+    // reports no_subscription), then the personal-links flag.
+    const within = await assertWithinLimit(ownerId, "add_guests", 1, eventId, db);
+    if (!within.ok) return { ok: false, error: within.error };
+    if (!(await hasFeature(ownerId, "personal_links", db))) {
+      return { ok: false, error: "feature_disabled" };
+    }
+    await ensureGroups(eventId, [input.group], db);
+    const rows = await db
+      .insert(schema.guest)
+      .values({
+        id: randomUUID(),
+        eventId,
+        name: input.name,
+        group: cleanGroup(input.group),
+        notes: input.notes,
+        phone: normalizePhone(input.phone),
+        email: cleanEmail(input.email),
+        remindOptIn: Boolean(input.remindOptIn && cleanEmail(input.email)),
+        code: newGuestCode(),
+      })
+      .returning();
+    return { ok: true, guest: rows[0] };
+  });
 }
 
 export async function addGuests(
@@ -103,41 +105,44 @@ export async function addGuests(
   ownerId: string,
   inputs: GuestRow[],
 ): Promise<GuestResult> {
-  if (!(await ownedEvent(eventId, ownerId))) {
-    return { ok: false, error: "event_not_found" };
-  }
-  // Package enforcement (plan M8): the per-event guest limit on the
-  // whole batch, then the personal-links and csv-import flags.
-  const within = await assertWithinLimit(
-    ownerId,
-    "add_guests",
-    inputs.length,
-    eventId,
-  );
-  if (!within.ok) return { ok: false, error: within.error };
-  if (!(await hasFeature(ownerId, "personal_links"))) {
-    return { ok: false, error: "feature_disabled" };
-  }
-  if (!(await hasFeature(ownerId, "csv_import"))) {
-    return { ok: false, error: "feature_disabled" };
-  }
-  if (inputs.length === 0) return { ok: true, guests: [], count: 0 };
-  await ensureGroups(eventId, inputs.map((i) => i.group));
-  const rows = await getDb()
-    .insert(schema.guest)
-    .values(
-      inputs.map((input) => ({
-        id: randomUUID(),
-        eventId,
-        name: input.name,
-        group: cleanGroup(input.group),
-        notes: input.notes,
-        phone: normalizePhone(input.phone),
-        code: newGuestCode(),
-      })),
-    )
-    .returning();
-  return { ok: true, guests: rows, count: rows.length };
+  return withPackageWrite(ownerId, async (db): Promise<GuestResult> => {
+    if (!(await ownedEvent(eventId, ownerId, db))) {
+      return { ok: false, error: "event_not_found" };
+    }
+    // Package enforcement (plan M8): the per-event guest limit on the
+    // whole batch, then the personal-links and csv-import flags.
+    const within = await assertWithinLimit(
+      ownerId,
+      "add_guests",
+      inputs.length,
+      eventId,
+      db,
+    );
+    if (!within.ok) return { ok: false, error: within.error };
+    if (!(await hasFeature(ownerId, "personal_links", db))) {
+      return { ok: false, error: "feature_disabled" };
+    }
+    if (!(await hasFeature(ownerId, "csv_import", db))) {
+      return { ok: false, error: "feature_disabled" };
+    }
+    if (inputs.length === 0) return { ok: true, guests: [], count: 0 };
+    await ensureGroups(eventId, inputs.map((i) => i.group), db);
+    const rows = await db
+      .insert(schema.guest)
+      .values(
+        inputs.map((input) => ({
+          id: randomUUID(),
+          eventId,
+          name: input.name,
+          group: cleanGroup(input.group),
+          notes: input.notes,
+          phone: normalizePhone(input.phone),
+          code: newGuestCode(),
+        })),
+      )
+      .returning();
+    return { ok: true, guests: rows, count: rows.length };
+  });
 }
 
 async function ownedGuest(

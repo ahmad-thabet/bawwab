@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { applySynced, checkInLocal, isExpired, lookupLocal, type DoorCache } from "@/lib/door-offline";
+import { applySynced, checkInLocal, isExpired, lookupLocal, rejectSynced, type DoorCache } from "@/lib/door-offline";
 
 const base = (): DoorCache => ({
   guests: [
@@ -39,4 +39,14 @@ describe("door offline cache", () => {
     expect(isExpired(base(), new Date("2026-01-02T00:00:00Z"))).toBe(false);
     expect(isExpired(base(), new Date("2026-01-03T00:00:01Z"))).toBe(true);
   });
+
+  it("removes a stale guest from local lookup and preserves the review count", () => {
+    const local = checkInLocal(base(), "AAA", 2, "2026-01-01T11:00:00.000Z").cache;
+    const reviewed = rejectSynced(local, "AAA");
+    expect(lookupLocal(reviewed, "AAA").kind).toBe("invalid");
+    expect(reviewed.queue).toHaveLength(0);
+    expect(reviewed.reviewCount).toBe(1);
+    expect(rejectSynced(reviewed, "AAA")).toEqual(reviewed);
+  });
+
 });

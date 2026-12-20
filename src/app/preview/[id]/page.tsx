@@ -20,7 +20,20 @@ export default async function PreviewPage({
   if (!event) notFound();
   const template = getTemplate(event.templateKey);
   if (!template) notFound();
-  const content = validateContent(template.manifest, JSON.parse(event.content));
   const locale = isLocale(event.locale) ? event.locale : "en";
-  return <template.Component content={content} locale={locale} />;
+  let content: ReturnType<typeof validateContent> | null = null;
+  try {
+    content = validateContent(template.manifest, JSON.parse(event.content));
+  } catch {
+    // Required content is normally missing while a new draft is being filled in.
+  }
+  return (
+    <main lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+      {content ? <article><template.Component content={content} locale={locale} /></article> : (
+        <p className="p-6 text-center text-sm text-stone-600">
+          {locale === "ar" ? "أكمل الحقول المطلوبة لعرض معاينة الدعوة." : "Complete the required fields to preview your invitation."}
+        </p>
+      )}
+    </main>
+  );
 }
