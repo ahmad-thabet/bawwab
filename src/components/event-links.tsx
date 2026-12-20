@@ -2,7 +2,7 @@ import type { Locale } from "@/i18n";
 
 const labels = {
   en: { calendar: "Add to calendar", maps: "Open in Maps", ics: "Download .ics" },
-  ar: { calendar: "أضف إلى التقويم", maps: "افتح في الخرائط", ics: "تنزيل ملف التقويم (.ics)" },
+  ar: { calendar: "أضف إلى التقويم", maps: "افتح في الخرائط", ics: "تنزيل ملف التقويم" },
 } as const;
 
 function CalendarIcon() {
@@ -48,7 +48,7 @@ export function IcsDownloadLink({ url, locale }: { url: string; locale: Locale }
   return (
     <a href={url} download className={linkClass}>
       <CalendarIcon />
-      {labels[locale].ics}
+      <span>{labels[locale].ics}{locale === "ar" && <> <bdi dir="ltr">(.ics)</bdi></>}</span>
     </a>
   );
 }

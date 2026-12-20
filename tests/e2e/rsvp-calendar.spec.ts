@@ -37,6 +37,7 @@ for (const locale of ["en", "ar"] as const) {
     await rsvp.getByText(ar ? "أقبل بفرح" : "Joyfully accept").click();
     await send.click();
     await expect(shortcut).toBeVisible();
+    await expect(rsvp.getByRole("radio", { name: ar ? "أقبل بفرح" : "Joyfully accept" })).toBeChecked();
     await expect(rsvp).toHaveAttribute("dir", ar ? "rtl" : "ltr");
     await shortcut.focus();
     await expect(shortcut).toBeFocused();
@@ -51,7 +52,7 @@ for (const locale of ["en", "ar"] as const) {
     expect(ics).not.toContain(made.guest.name);
     expect(ics).not.toContain(made.guest.code);
     await rsvp.getByText(ar ? "أعتذر عن الحضور" : "Regretfully decline").click();
-    await send.click();
+    await rsvp.getByRole("button", { name: ar ? "تحديث الرد" : "Update response" }).click();
     await expect(shortcut).toHaveCount(0);
   });
 }

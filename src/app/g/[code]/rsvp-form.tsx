@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { IcsDownloadLink } from "@/components/event-links";
@@ -73,6 +73,9 @@ export function RsvpForm({
   const t = STRINGS[locale];
   const action = submitRsvpAction.bind(null, code);
   const [state, formAction] = useActionState<RsvpFormState, FormData>(action, {});
+  const [selection, setSelection] = useState<"yes" | "no" | null>(existing?.status === "yes" || existing?.status === "no" ? existing.status : null);
+  const [party, setParty] = useState(Math.max(1, existing?.partySize ?? 1));
+  const [note, setNote] = useState(existing?.note ?? "");
   const cap = maxPartySize ?? 10;
   const attending = (state.confirmedStatus ?? existing?.status) === "yes";
   const invalidParty = state.error === "invalid_input";
@@ -113,23 +116,25 @@ export function RsvpForm({
       )}
       <form action={formAction} className="mt-4 space-y-4">
         <div className="grid grid-cols-2 gap-2">
-          <label className="flex cursor-pointer items-center justify-center rounded-xl border border-stone-300 px-3 py-2 text-sm font-medium transition motion-reduce:transition-none has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-800">
+          <label className="flex cursor-pointer items-center justify-center rounded-xl border border-stone-300 px-3 py-2 text-center text-sm font-medium transition motion-reduce:transition-none has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-800">
             <input
               type="radio"
               name="status"
               value="yes"
-              defaultChecked={existing?.status === "yes"}
+              checked={selection === "yes"}
+              onChange={() => setSelection("yes")}
               required
               className="sr-only"
             />
             {t.yes}
           </label>
-          <label className="flex cursor-pointer items-center justify-center rounded-xl border border-stone-300 px-3 py-2 text-sm font-medium transition motion-reduce:transition-none has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:checked]:border-red-500 has-[:checked]:bg-red-50 has-[:checked]:text-red-700">
+          <label className="flex cursor-pointer items-center justify-center rounded-xl border border-stone-300 px-3 py-2 text-center text-sm font-medium transition motion-reduce:transition-none has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:checked]:border-red-500 has-[:checked]:bg-red-50 has-[:checked]:text-red-700">
             <input
               type="radio"
               name="status"
               value="no"
-              defaultChecked={existing?.status === "no"}
+              checked={selection === "no"}
+              onChange={() => setSelection("no")}
               required
               className="sr-only"
             />
@@ -145,7 +150,8 @@ export function RsvpForm({
             name="partySize"
             aria-invalid={invalidParty || undefined}
             aria-describedby={invalidParty ? "rsvp-error" : undefined}
-            defaultValue={existing?.partySize ?? 1}
+            value={party}
+            onChange={(event) => setParty(Number(event.target.value))}
             className={inputClass}
           >
             {Array.from({ length: cap }, (_, i) => i + 1).map((n) => (
@@ -164,12 +170,13 @@ export function RsvpForm({
             name="note"
             rows={2}
             maxLength={500}
-            defaultValue={existing?.note ?? ""}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
             className={inputClass}
           />
         </div>
         <SubmitButton
-          label={existing ? t.update : t.submit}
+          label={state.saved || existing ? t.update : t.submit}
           pendingLabel={t.sending}
         />
       </form>
