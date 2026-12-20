@@ -13,6 +13,7 @@ import {
   isExpired,
   lookupLocal,
   rejectSynced,
+  recordOfflineSync,
   storageKey,
   type DoorCache,
   type LocalResult,
@@ -57,6 +58,7 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
   const [cache, setCache] = useState<DoorCache | null>(null);
   const [online, setOnline] = useState(true);
   const syncInProgress = useRef(false);
+  const [syncStatus, setSyncStatus] = useState<"idle" | "sending" | "retry">("idle");
   const [lostCount, setLostCount] = useState(0);
   const cacheRef = useRef<DoorCache | null>(null);
 
@@ -127,6 +129,10 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
     const saved = activeCache();
     if (syncInProgress.current || !navigator.onLine || !saved?.queue.length) return;
     syncInProgress.current = true;
+    setSyncStatus("sending");
+    let accepted = false;
+    let rejected = false;
+    let retry = false;
     try {
       for (const item of saved.queue) {
         if (!cacheRef.current?.queue.some((entry) => entry.code === item.code && entry.at === item.at)) continue;
@@ -139,19 +145,34 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
           setResult(r);
           break;
         }
-        if (r.kind === "rate_limited") break;
+        if (r.kind === "rate_limited") {
+          retry = true;
+          break;
+        }
         if (r.kind === "checked_in" || r.kind === "duplicate") {
+          accepted = true;
           saveCache(applySynced(current, item.code, r));
           if (r.kind === "duplicate") setResult(r);
         } else if (r.kind === "revoked" || r.kind === "invalid" || r.kind === "wrong_event") {
+          rejected = true;
           saveCache(rejectSynced(current, item.code));
           setResult(r);
+        } else {
+          retry = true;
+          break;
         }
+      }
+      const current = cacheRef.current;
+      if (current) {
+        const synced = recordOfflineSync(current, accepted && !rejected && !retry);
+        if (synced !== current) saveCache(synced);
       }
     } catch {
       // Keep pending work for the next attempt.
+      retry = true;
     } finally {
       syncInProgress.current = false;
+      setSyncStatus(retry && cacheRef.current?.queue.length ? "retry" : "idle");
     }
   }
 
@@ -166,7 +187,7 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
         const item = pending.get(guest.code);
         return item && !guest.checkedIn ? { ...guest, checkedIn: { at: item.at, arrived: item.arrived } } : guest;
       });
-      saveCache({ guests, expiresAt: r.expiresAt, savedAt: new Date().toISOString(), queue: current?.queue ?? [], reviewCount: current?.reviewCount });
+      saveCache({ guests, expiresAt: r.expiresAt, savedAt: new Date().toISOString(), queue: current?.queue ?? [], reviewCount: current?.reviewCount, lastSyncedAt: current?.lastSyncedAt });
     } catch {
       setResult({ kind: "offline" });
     }
@@ -174,6 +195,7 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
 
   function endSession() {
     setLostCount(0);
+    setSyncStatus("idle");
     saveCache(null);
   }
 
@@ -280,18 +302,19 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
   return (
     <div className="space-y-4">
       <h1 className="font-display text-xl font-bold">{title}</h1>
-      {(!online || cache) && (
-        <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-          {!online && <p className="font-semibold">{d.offlineNow}</p>}
-          {cache && (
-            <>
-              <p>{d.cacheWarning}</p>
-              <p>{d.listSavedAt}{" "}<bdi className="whitespace-nowrap">{new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" }).format(new Date(cache.savedAt))}</bdi></p>
-              <p className="mt-1">{fmt(d.pending, { n: cache.queue.length })}</p>
-            </>
-          )}
-        </div>
-      )}
+      <div role="status" aria-atomic="true" className={`rounded-xl border p-3 text-sm ${online ? "border-stone-200 bg-white text-stone-800" : "border-amber-300 bg-amber-50 text-amber-900"}`}>
+        <p className="font-semibold">{online ? d.onlineNow : d.offlineNow}</p>
+        {cache && (
+          <>
+            <p className="mt-1">{fmt(d.pending, { n: cache.queue.length })}</p>
+            <p>{d.lastSynced} {cache.lastSyncedAt ? <bdi className="whitespace-nowrap">{formatLocalDate(cache.lastSyncedAt, locale)}</bdi> : d.notSynced}</p>
+            <p>{d.listSavedAt} <bdi className="whitespace-nowrap">{formatLocalDate(cache.savedAt, locale)}</bdi></p>
+            {syncStatus === "sending" && <p>{d.sendingQueue}</p>}
+            {syncStatus === "retry" && online && <p>{d.syncFailed}</p>}
+          </>
+        )}
+      </div>
+      {cache && <p className="text-sm text-stone-600">{d.cacheWarning}</p>}
       {(lostCount > 0 || Boolean(cache?.reviewCount)) && (
         <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
           {fmt(d.hostReview, { n: lostCount + (cache?.reviewCount ?? 0) })}
@@ -303,8 +326,8 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
         </button>
         {cache && (
           <>
-            <button type="button" className={buttonSecondary} onClick={() => void sync()}>
-              {d.syncNow}
+            <button type="button" className={buttonSecondary} disabled={!online || !cache.queue.length || syncStatus === "sending"} onClick={() => void sync()}>
+              {syncStatus === "retry" ? d.retrySync : d.syncNow}
             </button>
             <button type="button" className={buttonSecondary} onClick={endSession}>
               {d.endSession}
@@ -411,4 +434,8 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
       )}
     </div>
   );
+}
+
+function formatLocalDate(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" }).format(new Date(value));
 }

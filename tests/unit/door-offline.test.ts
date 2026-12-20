@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { applySynced, checkInLocal, isExpired, lookupLocal, rejectSynced, type DoorCache } from "@/lib/door-offline";
+import { applySynced, checkInLocal, isExpired, lookupLocal, rejectSynced, recordOfflineSync, type DoorCache } from "@/lib/door-offline";
 
 const base = (): DoorCache => ({
   guests: [
@@ -47,6 +47,18 @@ describe("door offline cache", () => {
     expect(reviewed.queue).toHaveLength(0);
     expect(reviewed.reviewCount).toBe(1);
     expect(rejectSynced(reviewed, "AAA")).toEqual(reviewed);
+  });
+
+
+  it("timestamps only completed sends without a pending queue", () => {
+    const now = new Date("2026-01-01T11:00:00.000Z");
+    const initial = base();
+    const queued = checkInLocal(initial, "AAA", 1, now.toISOString()).cache;
+    expect(recordOfflineSync(initial, false, now)).toBe(initial);
+    expect(recordOfflineSync(queued, true, now)).toBe(queued);
+    const accepted = applySynced(queued, "AAA", { at: now.toISOString(), arrived: 1 });
+    expect(recordOfflineSync(accepted, false, now)).toBe(accepted);
+    expect(recordOfflineSync(accepted, true, now).lastSyncedAt).toBe(now.toISOString());
   });
 
 });

@@ -2,7 +2,7 @@ import type { Locale } from "@/i18n";
 
 const labels = {
   en: { calendar: "Add to calendar", maps: "Open in Maps", ics: "Download .ics" },
-  ar: { calendar: "أضف إلى التقويم", maps: "افتح في الخرائط", ics: "تنزيل ملف التقويم (.ics)" },
+  ar: { calendar: "أضف إلى التقويم", maps: "افتح في الخرائط", ics: "تنزيل ملف التقويم" },
 } as const;
 
 function CalendarIcon() {
@@ -41,6 +41,18 @@ function MapPinIcon() {
   );
 }
 
+const linkClass =
+  "inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 shadow-sm transition-colors hover:border-brand-400 hover:text-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
+
+export function IcsDownloadLink({ url, locale }: { url: string; locale: Locale }) {
+  return (
+    <a href={url} download className={linkClass}>
+      <CalendarIcon />
+      <span>{labels[locale].ics}{locale === "ar" && <> <bdi dir="ltr">(.ics)</bdi></>}</span>
+    </a>
+  );
+}
+
 /**
  * Calendar and map links shown under an invitation (plan v0.3.0). Rendered
  * by the public pages, driven by the template's date/time/location fields.
@@ -63,8 +75,6 @@ export function EventLinks({
 }) {
   if (!calendarUrl && !mapsUrl && !icsUrl) return null;
   const t = labels[locale];
-  const linkClass =
-    "inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 shadow-sm transition hover:border-brand-400 hover:text-brand-800";
   return (
     <div
       dir={locale === "ar" ? "rtl" : "ltr"}
@@ -76,12 +86,7 @@ export function EventLinks({
           {t.calendar}
         </a>
       )}
-      {icsUrl && (
-        <a href={icsUrl} download className={linkClass}>
-          <CalendarIcon />
-          {t.ics}
-        </a>
-      )}
+      {icsUrl && <IcsDownloadLink url={icsUrl} locale={locale} />}
       {whenLabel && <p className="w-full text-center text-xs text-stone-500">{whenLabel}</p>}
       {mapsUrl && (
         <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>

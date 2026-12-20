@@ -91,6 +91,7 @@ export default async function GuestInvitationPage({
           code={code}
           locale={locale}
           existing={existingRsvp}
+          icsUrl={when.date ? `/g/${code}/event.ics` : null}
           maxPartySize={
             [resolved.event.maxPartySize, resolved.guest.maxParty]
               .filter((n): n is number => n != null)
