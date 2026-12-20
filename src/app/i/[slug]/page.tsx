@@ -46,8 +46,10 @@ export default async function InvitationPage({
   const when = eventWhen(template.manifest, invitation.content);
   const tz = invitation.event.timeZone;
   return (
-    <>
-      <template.Component content={invitation.content} locale={locale} />
+    <main lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+      <article>
+        <template.Component content={invitation.content} locale={locale} />
+      </article>
       <EventLinks
         calendarUrl={links.calendarUrl}
         mapsUrl={links.mapsUrl}
@@ -55,6 +57,6 @@ export default async function InvitationPage({
         icsUrl={when.date ? `/i/${slug}/event.ics` : null}
         whenLabel={tz && when.date ? zoneLabel(when.date, when.time, tz, locale) : null}
       />
-    </>
+    </main>
   );
 }

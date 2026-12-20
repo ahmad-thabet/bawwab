@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type BrowserContext } from "@playwright/test";
 
 /**
  * v0.5.0: an admin on a phone can reach their own events from the nav,
@@ -10,22 +10,36 @@ process.env.AUTH_SECRET ??= "e2e-secret-e2e-secret-e2e-secret";
 const stamp = Date.now();
 const email = `e2e-mobile-${stamp}@example.com`;
 const password = "password-123";
+let adminCookies: Awaited<ReturnType<BrowserContext["cookies"]>>;
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-test.beforeAll(async () => {
+// Sign in once per worker. These layout tests then start from clean contexts
+// with the fixture session, rather than competing for the login rate limit.
+test.beforeAll(async ({ browser, baseURL }) => {
   const { createAdminUser } = await import("../../src/server/services/setup");
   await createAdminUser({ name: "Mobile Admin", email, password });
+  const context = await browser.newContext({ baseURL });
+  try {
+    const page = await context.newPage();
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password").fill(password);
+    const signedIn = page.waitForResponse((response) => new URL(response.url()).pathname === "/api/auth/sign-in/email");
+    await page.getByRole("button", { name: /sign in/i }).click();
+    expect((await signedIn).status()).toBe(200);
+    await expect(page).toHaveURL(/\/admin$/);
+    adminCookies = await context.cookies();
+  } finally {
+    await context.close();
+  }
 });
 
-test("admin creates an event on a phone; footer shows version and GitHub", async ({ page }) => {
-  await page.goto("/login");
+test("admin creates an event on a phone; footer shows version and GitHub", async ({ page, context }) => {
+  await context.addCookies(adminCookies);
+  await page.goto("/admin");
   await expect(page.getByText(/Bawwab v\d+\.\d+\.\d+/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Bawwab on GitHub" })).toBeVisible();
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: /sign in/i }).click();
-  await page.waitForURL("**/admin");
 
   // On a phone the admin nav is a drawer behind the Menu button.
   await page.getByRole("button", { name: "Menu" }).click();
@@ -42,7 +56,7 @@ test("admin creates an event on a phone; footer shows version and GitHub", async
   expect(overflow).toBe(false);
 });
 
-test("language switch flips the page to Arabic RTL, and admin nav opens as a drawer", async ({ page }) => {
+test("language switch flips the page to Arabic RTL, and admin nav opens as a drawer", async ({ page, context }) => {
   await page.goto("/login");
   await expect(page.locator("[dir=ltr][lang=en]").first()).toBeVisible();
   await page.locator("button[lang=ar]").click();
@@ -55,26 +69,21 @@ test("language switch flips the page to Arabic RTL, and admin nav opens as a dra
   await page.locator("button[lang=en]").click();
   await expect(page.locator("[dir=ltr][lang=en]").first()).toBeVisible();
 
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: /sign in/i }).click();
-  await page.waitForURL("**/admin");
+  await context.addCookies(adminCookies);
+  await page.goto("/admin");
   await page.getByRole("button", { name: "Menu" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
 });
 
-test("admin navigation stays usable at 320px, in landscape, and in Arabic", async ({ page }) => {
+test("admin navigation stays usable at 320px, in landscape, and in Arabic", async ({ page, context }) => {
   const noOverflow = () => expect.poll(() => page.evaluate(
     () => document.documentElement.scrollWidth <= window.innerWidth,
   )).toBe(true);
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: /sign in/i }).click();
-  await page.waitForURL("**/admin");
+  await context.addCookies(adminCookies);
+  await page.goto("/admin");
 
   const menu = page.getByRole("button", { name: "Menu", exact: true });
   const drawer = page.getByRole("dialog");

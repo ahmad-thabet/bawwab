@@ -21,6 +21,7 @@ const STRINGS = {
     update: "Update response",
     deadlinePassed: "The RSVP deadline has passed.",
     rateLimited: "Too many attempts. Please wait a minute and try again.",
+    invalidParty: "Choose a valid number of guests.",
     error: "Something went wrong. Please try again.",
   },
   ar: {
@@ -35,6 +36,7 @@ const STRINGS = {
     update: "تحديث الرد",
     deadlinePassed: "انتهى موعد الرد على الدعوة.",
     rateLimited: "محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.",
+    invalidParty: "اختر عددًا صالحًا للضيوف.",
     error: "حدث خطأ ما. حاول مرة أخرى.",
   },
 } as const;
@@ -69,6 +71,7 @@ export function RsvpForm({
   const action = submitRsvpAction.bind(null, code);
   const [state, formAction] = useActionState<RsvpFormState, FormData>(action, {});
   const cap = maxPartySize ?? 10;
+  const invalidParty = state.error === "invalid_input";
   const deadlinePassed = deadline != null && new Date(deadline) < new Date();
 
   if (deadlinePassed && !existing) {
@@ -86,22 +89,22 @@ export function RsvpForm({
     >
       <h2 className="text-center text-xl font-semibold">{t.heading}</h2>
       {state.saved && (
-        <p className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-center text-sm text-brand-800">
+        <p role="status" className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-center text-sm text-brand-800">
           {t.thanks}
         </p>
       )}
       {state.error && (
-        <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-center text-sm text-red-800">
+        <p id="rsvp-error" role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-center text-sm text-red-800">
           {state.error === "deadline_passed"
             ? t.deadlinePassed
             : state.error === "rate_limited"
               ? t.rateLimited
-              : t.error}
+              : invalidParty ? t.invalidParty : t.error}
         </p>
       )}
       <form action={formAction} className="mt-4 space-y-4">
         <div className="grid grid-cols-2 gap-2">
-          <label className="flex cursor-pointer items-center justify-center rounded-xl border border-stone-300 px-3 py-2 text-sm font-medium transition has-checked:border-brand-600 has-checked:bg-brand-50 has-checked:text-brand-800">
+          <label className="flex cursor-pointer items-center justify-center rounded-xl border border-stone-300 px-3 py-2 text-sm font-medium transition motion-reduce:transition-none has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-800">
             <input
               type="radio"
               name="status"
@@ -112,7 +115,7 @@ export function RsvpForm({
             />
             {t.yes}
           </label>
-          <label className="flex cursor-pointer items-center justify-center rounded-xl border border-stone-300 px-3 py-2 text-sm font-medium transition has-checked:border-red-500 has-checked:bg-red-50 has-checked:text-red-700">
+          <label className="flex cursor-pointer items-center justify-center rounded-xl border border-stone-300 px-3 py-2 text-sm font-medium transition motion-reduce:transition-none has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:checked]:border-red-500 has-[:checked]:bg-red-50 has-[:checked]:text-red-700">
             <input
               type="radio"
               name="status"
@@ -131,6 +134,8 @@ export function RsvpForm({
           <select
             id="partySize"
             name="partySize"
+            aria-invalid={invalidParty || undefined}
+            aria-describedby={invalidParty ? "rsvp-error" : undefined}
             defaultValue={existing?.partySize ?? 1}
             className={inputClass}
           >

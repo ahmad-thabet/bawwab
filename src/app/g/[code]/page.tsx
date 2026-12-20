@@ -67,12 +67,14 @@ export default async function GuestInvitationPage({
     ? await getRsvpForGuest(resolved.guest.id)
     : null;
   return (
-    <>
-      <template.Component
-        content={content}
-        guestName={resolved.guest.name}
-        locale={locale}
-      />
+    <main lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+      <article>
+        <template.Component
+          content={content}
+          guestName={resolved.guest.name}
+          locale={locale}
+        />
+      </article>
       <EventLinks
         calendarUrl={links.calendarUrl}
         mapsUrl={links.mapsUrl}
@@ -97,6 +99,6 @@ export default async function GuestInvitationPage({
           deadline={resolved.event.rsvpDeadline}
         />
       )}
-    </>
+    </main>
   );
 }
