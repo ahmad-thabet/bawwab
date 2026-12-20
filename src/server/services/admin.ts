@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { and, count, desc, eq, sql } from "drizzle-orm";
 
-import { getDb, schema } from "../db";
+import { getDb, schema, type Db } from "../db";
 import { hashPassword } from "../password";
 
 export type ClientRow = typeof schema.user.$inferSelect;
@@ -179,8 +179,8 @@ export async function setSetting(
 
 // --- Template enable/disable ---
 
-export async function isTemplateEnabled(key: string): Promise<boolean> {
-  const rows = await getDb()
+export async function isTemplateEnabled(key: string, db: Pick<Db, "select"> = getDb()): Promise<boolean> {
+  const rows = await db
     .select()
     .from(schema.templateSetting)
     .where(eq(schema.templateSetting.key, key))

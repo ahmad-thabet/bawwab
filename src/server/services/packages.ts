@@ -2,7 +2,18 @@ import { randomUUID } from "node:crypto";
 
 import { and, count, desc, eq } from "drizzle-orm";
 
-import { getDb, schema } from "../db";
+import { getDb, schema, type Db } from "../db";
+
+type PackageReader = Pick<Db, "select">;
+type PackageWriter = Pick<Db, "select" | "insert">;
+
+/** One account-wide lock covers per-event and total package counters. */
+export async function withPackageWrite<T>(userId: string, write: (db: PackageWriter) => Promise<T>): Promise<T> {
+  return getDb().transaction(async (tx) => {
+    await tx.select({ id: schema.user.id }).from(schema.user).where(eq(schema.user.id, userId)).for("update");
+    return write(tx);
+  });
+}
 
 export type Package = typeof schema.pkg.$inferSelect;
 export type Subscription = typeof schema.subscription.$inferSelect;
@@ -116,8 +127,7 @@ export async function assignPackage(
   return rows[0];
 }
 
-async function getDefaultPackage(): Promise<Package | null> {
-  const db = getDb();
+async function getDefaultPackage(db: PackageReader): Promise<Package | null> {
   const setting = await db
     .select()
     .from(schema.siteSetting)
@@ -142,8 +152,8 @@ async function getDefaultPackage(): Promise<Package | null> {
  */
 export async function getEffectivePackage(
   userId: string,
+  db: PackageReader = getDb(),
 ): Promise<{ pkg: Package; subscription: Subscription | null } | null> {
-  const db = getDb();
   const rows = await db
     .select({ pkg: schema.pkg, subscription: schema.subscription })
     .from(schema.subscription)
@@ -175,7 +185,7 @@ export async function getEffectivePackage(
     .where(eq(schema.subscription.userId, userId))
     .limit(1);
   if (expired.length > 0) return null;
-  const pkg = await getDefaultPackage();
+  const pkg = await getDefaultPackage(db);
   return pkg ? { pkg, subscription: null } : null;
 }
 
@@ -185,8 +195,7 @@ export async function getEffectivePackage(
  * limits (v0.5.0). An admin who is explicitly assigned a package is
  * limited by it like any client.
  */
-export async function isAdminUser(userId: string): Promise<boolean> {
-  const db = getDb();
+export async function isAdminUser(userId: string, db: PackageReader = getDb()): Promise<boolean> {
   const rows = await db
     .select({ role: schema.user.role })
     .from(schema.user)
@@ -218,9 +227,10 @@ export async function assertWithinLimit(
   action: LimitAction,
   delta: number,
   eventId?: string,
+  db: PackageReader = getDb(),
 ): Promise<LimitResult> {
-  if (await isAdminUser(userId)) return { ok: true };
-  const effective = await getEffectivePackage(userId);
+  if (await isAdminUser(userId, db)) return { ok: true };
+  const effective = await getEffectivePackage(userId, db);
   if (!effective) {
     return {
       ok: false,
@@ -229,7 +239,6 @@ export async function assertWithinLimit(
     };
   }
   const { pkg } = effective;
-  const db = getDb();
 
   if (action === "create_event" || action === "publish") {
     const rows = await db
@@ -317,9 +326,10 @@ export type FeatureFlag = "personal_links" | "csv_import" | "rsvp" | "uploads";
 export async function hasFeature(
   userId: string,
   flag: FeatureFlag,
+  db: PackageReader = getDb(),
 ): Promise<boolean> {
-  if (await isAdminUser(userId)) return true;
-  const effective = await getEffectivePackage(userId);
+  if (await isAdminUser(userId, db)) return true;
+  const effective = await getEffectivePackage(userId, db);
   if (!effective) return false;
   if (flag === "personal_links") return effective.pkg.personalLinks;
   if (flag === "csv_import") return effective.pkg.csvImport;
@@ -331,9 +341,10 @@ export async function hasFeature(
 export async function templateAllowed(
   userId: string,
   templateKey: string,
+  db: PackageReader = getDb(),
 ): Promise<boolean> {
-  if (await isAdminUser(userId)) return true;
-  const effective = await getEffectivePackage(userId);
+  if (await isAdminUser(userId, db)) return true;
+  const effective = await getEffectivePackage(userId, db);
   if (!effective) return false;
   const allowed = JSON.parse(effective.pkg.allowedTemplates) as string[];
   return allowed.includes(templateKey);
