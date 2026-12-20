@@ -43,6 +43,7 @@ for (const theme of ["light", "dark"] as const) {
     await addFixtureSession(context, baseURL, email, password);
     for (const path of ["/admin", "/admin/payments", "/admin/security", "/admin/invoices", "/billing", "/dashboard"]) {
       await page.goto(path);
+      expect(new URL(page.url()).pathname).toBe(path);
       await audit(page, `${path} ${theme}`);
     }
   });
