@@ -142,4 +142,19 @@ describe("offline list and queued check-ins", () => {
     const future = await doorCheckIn(token, "nonexistent", 1, new Date(Date.now() + 86_400_000));
     expect(future.kind).toBe("invalid");
   });
+
+  it("keeps one arrival and the earliest time when two devices sync in reverse order", async () => {
+    const made = await addGuest(eventId, ownerId, { name: "Test Guest Reconnect" });
+    if (!made.ok || !made.guest) throw new Error("fixture guest failed");
+    const guest = made.guest;
+    const later = new Date(Date.now() - 15_000);
+    const earlier = new Date(Date.now() - 30_000);
+    expect(await doorCheckIn(token, guest.code, 2, later)).toMatchObject({ kind: "checked_in", at: later });
+    expect(await doorCheckIn(token, guest.code, 4, earlier)).toMatchObject({ kind: "duplicate", at: earlier, arrived: 2 });
+    await Promise.all([doorCheckIn(token, guest.code, 2, later), doorCheckIn(token, guest.code, 4, earlier)]);
+    const rows = await getDb().select().from(schema.checkin).where(eq(schema.checkin.guestId, guest.id));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ checkedInAt: earlier, arrived: 2 });
+  });
+
 });

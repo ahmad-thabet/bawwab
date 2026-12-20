@@ -11,6 +11,7 @@ import {
   checkInLocal,
   isExpired,
   lookupLocal,
+  rejectSynced,
   storageKey,
   type DoorCache,
   type LocalResult,
@@ -52,7 +53,8 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
   const stream = useRef<MediaStream | null>(null);
   const [cache, setCache] = useState<DoorCache | null>(null);
   const [online, setOnline] = useState(true);
-  const [syncing, setSyncing] = useState(false);
+  const syncInProgress = useRef(false);
+  const [lostCount, setLostCount] = useState(0);
   const cacheRef = useRef<DoorCache | null>(null);
   const canScan = typeof window !== "undefined" && "BarcodeDetector" in window;
 
@@ -71,6 +73,16 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
     } else setResult({ kind: r.kind, guest: r.guest, at: r.at, arrived: r.arrived });
   }
 
+  function activeCache() {
+    const saved = cacheRef.current;
+    if (saved && isExpired(saved)) {
+      setLostCount(saved.queue.length + (saved.reviewCount ?? 0));
+      saveCache(null);
+      return null;
+    }
+    return saved;
+  }
+
   async function lookup(value: string) {
     const c = value.trim();
     if (!c) return;
@@ -81,7 +93,8 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
       setResult(r);
       if (r.kind === "ok") setArrived(r.guest.expected);
     } catch {
-      if (cacheRef.current) showLocal(lookupLocal(cacheRef.current, c));
+      const saved = activeCache();
+      if (saved) showLocal(lookupLocal(saved, c));
       else setResult({ kind: "offline" });
     }
   }
@@ -89,46 +102,75 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
   async function checkIn(guestCode: string, count: number) {
     try {
       if (!navigator.onLine) throw new Error("offline");
-      setResult(await doorCheckInAction(token, guestCode, count));
+      const response = await doorCheckInAction(token, guestCode, count);
+      setResult(response);
+      const saved = activeCache();
+      if (saved && (response.kind === "checked_in" || response.kind === "duplicate")) {
+        saveCache(applySynced(saved, guestCode, response));
+      }
     } catch {
-      if (!cacheRef.current) {
+      const saved = activeCache();
+      if (!saved) {
         setResult({ kind: "offline" });
         return;
       }
-      const done = checkInLocal(cacheRef.current, guestCode, count, new Date().toISOString());
+      const done = checkInLocal(saved, guestCode, count, new Date().toISOString());
       saveCache(done.cache);
       showLocal(done.result);
     }
   }
 
   async function sync() {
-    if (syncing || !cacheRef.current || cacheRef.current.queue.length === 0) return;
-    setSyncing(true);
+    const saved = activeCache();
+    if (syncInProgress.current || !navigator.onLine || !saved?.queue.length) return;
+    syncInProgress.current = true;
     try {
-      for (const item of [...cacheRef.current.queue]) {
+      for (const item of saved.queue) {
+        if (!cacheRef.current?.queue.some((entry) => entry.code === item.code && entry.at === item.at)) continue;
         const r = await doorCheckInAction(token, item.code, item.arrived, item.at);
+        const current = cacheRef.current;
+        if (!current?.queue.some((entry) => entry.code === item.code && entry.at === item.at)) break;
         if (r.kind === "link_invalid") {
+          setLostCount(current.queue.length + (current.reviewCount ?? 0));
           saveCache(null);
+          setResult(r);
           break;
         }
         if (r.kind === "rate_limited") break;
-        const server = r.kind === "checked_in" || r.kind === "duplicate" ? { at: r.at, arrived: r.arrived } : null;
-        saveCache(applySynced(cacheRef.current as DoorCache, item.code, server));
+        if (r.kind === "checked_in" || r.kind === "duplicate") {
+          saveCache(applySynced(current, item.code, r));
+          if (r.kind === "duplicate") setResult(r);
+        } else if (r.kind === "revoked" || r.kind === "invalid" || r.kind === "wrong_event") {
+          saveCache(rejectSynced(current, item.code));
+          setResult(r);
+        }
       }
     } catch {
-      // still offline: keep the queue and try again later
+      // Keep pending work for the next attempt.
+    } finally {
+      syncInProgress.current = false;
     }
-    setSyncing(false);
   }
 
   async function saveForOffline() {
-    const r = await doorOfflineListAction(token);
-    if ("error" in r || !r.guests) return;
-    const prior = cacheRef.current?.queue ?? [];
-    saveCache({ guests: r.guests, expiresAt: r.expiresAt, savedAt: new Date().toISOString(), queue: prior });
+    const prior = cacheRef.current;
+    try {
+      const r = await doorOfflineListAction(token);
+      if ("error" in r || !r.guests || (prior && !cacheRef.current)) return;
+      const current = cacheRef.current;
+      const pending = new Map(current?.queue.map((item) => [item.code, item]));
+      const guests = r.guests.map((guest) => {
+        const item = pending.get(guest.code);
+        return item && !guest.checkedIn ? { ...guest, checkedIn: { at: item.at, arrived: item.arrived } } : guest;
+      });
+      saveCache({ guests, expiresAt: r.expiresAt, savedAt: new Date().toISOString(), queue: current?.queue ?? [], reviewCount: current?.reviewCount });
+    } catch {
+      setResult({ kind: "offline" });
+    }
   }
 
   function endSession() {
+    setLostCount(0);
     saveCache(null);
   }
 
@@ -212,15 +254,21 @@ export function DoorClient({ token, title }: { token: string; title: string }) {
     <div className="space-y-4">
       <h1 className="font-display text-xl font-bold">{title}</h1>
       {(!online || cache) && (
-        <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
           {!online && <p className="font-semibold">{d.offlineNow}</p>}
           {cache && (
             <>
               <p>{d.cacheWarning}</p>
+              <p>{fmt(d.listSavedAt, { time: new Date(cache.savedAt).toLocaleString(locale) })}</p>
               <p className="mt-1">{fmt(d.pending, { n: cache.queue.length })}</p>
             </>
           )}
         </div>
+      )}
+      {(lostCount > 0 || Boolean(cache?.reviewCount)) && (
+        <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          {fmt(d.hostReview, { n: lostCount + (cache?.reviewCount ?? 0) })}
+        </p>
       )}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={buttonSecondary} onClick={() => void saveForOffline()}>
